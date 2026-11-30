@@ -71,7 +71,7 @@ function toTitleCase(str: string): string {
 		.join(" ");
 }
 
-export function CountryComboboxField<
+export function CountryField<
 	T extends FieldValues = FieldValues,
 	TOutput = T,
 >({

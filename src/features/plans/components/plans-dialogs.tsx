@@ -1,8 +1,6 @@
 // #/features/plans/components/plans-dialogs.tsx
 
 import { useEffect, useRef } from "react";
-
-import { FeaturesManagerDialog } from "#/features/plans/components/dialogs/features-manager-dialog.tsx";
 import { PlansActionDialog } from "#/features/plans/components/dialogs/plans-action-dialog.tsx";
 import { PlansDeleteDialog } from "#/features/plans/components/dialogs/plans-delete-dialog.tsx";
 import { PlansViewDialog } from "#/features/plans/components/dialogs/plans-view-dialog.tsx";
@@ -36,13 +34,6 @@ export function PlansDialogs() {
 
 	return (
 		<>
-			<FeaturesManagerDialog
-				open={open === "feature-manager"}
-				onOpenChange={(nextOpen) =>
-					setOpen(nextOpen ? "feature-manager" : null)
-				}
-			/>
-
 			<PlansActionDialog
 				key="plans-add"
 				open={open === "add"}
