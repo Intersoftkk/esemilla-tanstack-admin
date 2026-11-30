@@ -1,25 +1,18 @@
 // #/features/auth/components/otp-form.tsx
-import { useForm } from "@tanstack/react-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeft, Loader, MailCheck, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
+import { InputField } from "#/components/fields/input-field.tsx";
 import { Button } from "#/components/ui/button";
-import { Field, FieldError, FieldLabel } from "#/components/ui/field";
-import { Input } from "#/components/ui/input";
-import { otpSchema } from "#/features/auth/schema/otp.schema";
+import { otpSchema, type OtpFormData } from "#/features/auth/schema/otp.schema";
 import { sendOtpFn, verifyOtpFn } from "#/features/auth/server/auth.functions";
 
 const RESEND_COOLDOWN = 30;
-
-function errorMessage(error: unknown) {
-	if (typeof error === "string") return error;
-	if (error && typeof error === "object" && "message" in error)
-		return String(error.message);
-	return null;
-}
 
 /** Masks an address for display: `ama.owusu@school.edu` → `a•••••••@school.edu`. */
 function maskEmail(email: string) {
@@ -36,6 +29,10 @@ export function OtpForm() {
 	const sendOtp = useServerFn(sendOtpFn);
 	const [secondsLeft, setSecondsLeft] = useState(RESEND_COOLDOWN);
 	const [resending, setResending] = useState(false);
+	const form = useForm<OtpFormData>({
+		defaultValues: { email, otp: "" },
+		resolver: zodResolver(otpSchema),
+	});
 
 	useEffect(() => {
 		if (secondsLeft <= 0) return;
@@ -43,35 +40,25 @@ export function OtpForm() {
 		return () => clearTimeout(timer);
 	}, [secondsLeft]);
 
-	const form = useForm({
-		defaultValues: { email, otp: "" },
-		validators: { onSubmit: otpSchema },
-		onSubmit: async ({ value }) => {
-			try {
-				await verifyOtp({ data: value });
-				toast.success("Email verified — please sign in.");
-				await navigate({ to: "/sign-in" });
-			} catch (error: unknown) {
-				const err = error as {
-					message?: string;
-					errors?: Record<string, Array<string>>;
-				};
-				const message =
-					err.errors?.otp?.[0] ??
-					(err.message?.toLowerCase().includes("otp")
-						? err.message
-						: undefined);
-				if (message) {
-					form.setFieldMeta("otp", (meta) => ({
-						...meta,
-						errorMap: { ...meta.errorMap, onSubmit: message },
-					}));
-				}
-				form.setErrorMap({
-					onSubmit: { form: err.message || "Verification failed.", fields: {} },
-				});
-			}
-		},
+	const onSubmit = form.handleSubmit(async (value) => {
+		try {
+			await verifyOtp({ data: value });
+			toast.success("Email verified — please sign in.");
+			await navigate({ to: "/sign-in" });
+		} catch (error: unknown) {
+			const err = error as {
+				message?: string;
+				errors?: Record<string, Array<string>>;
+			};
+			const message =
+				err.errors?.otp?.[0] ??
+				(err.message?.toLowerCase().includes("otp") ? err.message : undefined);
+			if (message) form.setError("otp", { type: "server", message });
+			form.setError("root.server", {
+				type: "server",
+				message: err.message || "Verification failed.",
+			});
+		}
 	});
 
 	const handleResend = async () => {
@@ -112,92 +99,54 @@ export function OtpForm() {
 				</p>
 			</div>
 
-			<form
-				className="space-y-5"
-				onSubmit={(event) => {
-					event.preventDefault();
-					event.stopPropagation();
-					void form.handleSubmit();
-				}}
-			>
-				<form.Subscribe selector={(state) => state.errorMap.onSubmit}>
-					{(error) => {
-						const message =
-							error &&
-							typeof error === "object" &&
-							"form" in error &&
-							typeof error.form === "string"
-								? error.form
-								: null;
-						return message ? (
-							<div
-								role="alert"
-								className="rounded-md border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive"
-							>
-								{message}
-							</div>
-						) : null;
-					}}
-				</form.Subscribe>
+			<form className="space-y-5" onSubmit={onSubmit}>
+				<input type="hidden" {...form.register("email")} />
 
-				<form.Field name="otp">
-					{(field) => {
-						const message = field.state.meta.errors
-							.map(errorMessage)
-							.find(Boolean);
-						return (
-							<Field data-invalid={message ? "true" : undefined}>
-								<FieldLabel htmlFor={field.name}>
-									Verification code{" "}
-									<span className="ml-1 text-destructive">*</span>
-								</FieldLabel>
-								<div className="relative">
-									<ShieldCheck
-										className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-										aria-hidden="true"
-									/>
-									<Input
-										id={field.name}
-										name={field.name}
-										inputMode="numeric"
-										autoComplete="one-time-code"
-										placeholder="123456"
-										maxLength={6}
-										autoFocus
-										className="pl-10 text-center tracking-[0.35em] tabular-nums"
-										value={field.state.value}
-										onBlur={field.handleBlur}
-										onChange={(event) =>
-											field.handleChange(
-												event.target.value.replace(/\D/g, "").slice(0, 6),
-											)
-										}
-										aria-invalid={!!message}
-									/>
-								</div>
-								{message && <FieldError>{message}</FieldError>}
-							</Field>
-						);
-					}}
-				</form.Field>
+				{form.formState.errors.root?.server?.message ? (
+					<div
+						role="alert"
+						className="rounded-md border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive"
+					>
+						{form.formState.errors.root.server.message}
+					</div>
+				) : null}
 
-				<form.Subscribe selector={(state) => state.isSubmitting}>
-					{(isSubmitting) => (
-						<Button type="submit" className="w-full" disabled={isSubmitting}>
-							{isSubmitting ? (
-								<>
-									<Loader
-										className="mr-2 h-4 w-4 animate-spin"
-										aria-hidden="true"
-									/>
-									Verifying...
-								</>
-							) : (
-								"Verify email"
-							)}
-						</Button>
+				<InputField
+					control={form.control}
+					name="otp"
+					label="Verification code"
+					inputMode="numeric"
+					autoComplete="one-time-code"
+					placeholder="123456"
+					maxLength={6}
+					autoFocus
+					leftIcon={ShieldCheck}
+					inputClassName="text-center tracking-[0.35em] tabular-nums"
+					onChange={(event) => {
+						const value = event.target.value.replace(/\D/g, "").slice(0, 6);
+						form.setValue("otp", value, { shouldDirty: true });
+						form.clearErrors();
+					}}
+					required
+				/>
+
+				<Button
+					type="submit"
+					className="w-full"
+					disabled={form.formState.isSubmitting}
+				>
+					{form.formState.isSubmitting ? (
+						<>
+							<Loader
+								className="mr-2 h-4 w-4 animate-spin"
+								aria-hidden="true"
+							/>
+							Verifying...
+						</>
+					) : (
+						"Verify email"
 					)}
-				</form.Subscribe>
+				</Button>
 			</form>
 
 			<div className="mt-5 space-y-3 text-center">
