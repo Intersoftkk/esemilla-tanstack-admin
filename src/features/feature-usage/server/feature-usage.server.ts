@@ -7,7 +7,9 @@ import {
 } from "#/features/platform/schema/admin-list.schema.ts";
 import { api } from "#/server/api.server.ts";
 
-/** `GET /admin/feature-usage` */
+/**
+ * Fetches paginated feature usage counters.
+ */
 export async function fetchFeatureUsages(
 	params: AdminListParams,
 ): Promise<AdminListResult<FeatureUsageRecord>> {
@@ -18,7 +20,9 @@ export async function fetchFeatureUsages(
 	return data;
 }
 
-/** `POST /admin/feature-usage/{featureUsage}/reset` */
+/**
+ * Resets the feature usage counter identified by ID.
+ */
 export async function resetFeatureUsageRequest(id: string): Promise<void> {
 	await api.post(`/admin/feature-usage/${encodeURIComponent(id)}/reset`);
 }

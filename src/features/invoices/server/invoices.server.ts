@@ -12,7 +12,9 @@ import { buildQueryParams } from "#/lib/query-builder.ts";
 import { api } from "#/server/api.server.ts";
 import type { PaginatedResponse } from "#/types";
 
-/** Fetches a paginated list of invoices from the backend. */
+/**
+ * Fetches a paginated list of invoices from the backend.
+ */
 export async function fetchInvoices(
 	params: InvoicesListParams,
 ): Promise<PaginatedResponse<InvoiceRecord>> {
@@ -27,7 +29,9 @@ export async function fetchInvoices(
 	return data;
 }
 
-/** Fetches a single invoice by ID. */
+/**
+ * Fetches a single invoice by ID.
+ */
 export async function fetchInvoice(id: string): Promise<InvoiceRecord> {
 	const { data } = await api.get<{ data: InvoiceRecord }>(
 		`/invoices/${encodeURIComponent(id)}`,
@@ -35,7 +39,9 @@ export async function fetchInvoice(id: string): Promise<InvoiceRecord> {
 	return data.data;
 }
 
-/** Creates an invoice in the backend. */
+/**
+ * Creates an invoice in the backend.
+ */
 export async function createInvoiceRequest(
 	payload: InvoiceFormData,
 ): Promise<InvoiceRecord> {
@@ -43,7 +49,9 @@ export async function createInvoiceRequest(
 	return data.data;
 }
 
-/** Updates an existing invoice in the backend. */
+/**
+ * Updates an existing invoice in the backend.
+ */
 export async function updateInvoiceRequest(
 	id: string,
 	payload: InvoiceFormData,
@@ -55,12 +63,16 @@ export async function updateInvoiceRequest(
 	return data.data;
 }
 
-/** Deletes an invoice from the backend. */
+/**
+ * Deletes an invoice from the backend.
+ */
 export async function deleteInvoiceRequest(id: string): Promise<void> {
 	await api.delete(`/invoices/${encodeURIComponent(id)}`);
 }
 
-/** Fetches companies available for invoice assignment. */
+/**
+ * Fetches companies available for invoice assignment.
+ */
 export async function fetchCompanies(): Promise<CompanyOption[]> {
 	try {
 		const { data } = await api.get<CompanyOption[]>("/companies", {
@@ -73,7 +85,9 @@ export async function fetchCompanies(): Promise<CompanyOption[]> {
 	}
 }
 
-/** Fetches the feature catalog from the Laravel `features` resource. */
+/**
+ * Fetches the feature catalog from the Laravel `features` resource.
+ */
 export async function fetchFeatures(): Promise<FeatureRecord[]> {
 	const { data } = await api.get<FeatureRecord[]>("/features", {
 		params: { per_page: 100 },
@@ -81,7 +95,9 @@ export async function fetchFeatures(): Promise<FeatureRecord[]> {
 	return data;
 }
 
-/** Fetches the features currently assigned to an invoice. */
+/**
+ * Fetches the features currently assigned to an invoice.
+ */
 export async function fetchInvoiceFeatures(
 	id: string,
 ): Promise<FeatureRecord[]> {
@@ -92,7 +108,9 @@ export async function fetchInvoiceFeatures(
 	return data.data.features ?? [];
 }
 
-/** Attaches features to an invoice without removing existing ones. */
+/**
+ * Attaches features to an invoice without removing existing ones.
+ */
 export async function attachInvoiceFeatures(
 	id: string,
 	featureIds: string[],
@@ -104,7 +122,9 @@ export async function attachInvoiceFeatures(
 	return data.data;
 }
 
-/** Replaces an invoice's features with exactly the given list. */
+/**
+ * Replaces an invoice's features with exactly the given list.
+ */
 export async function syncInvoiceFeatures(
 	id: string,
 	featureIds: string[],
@@ -116,7 +136,9 @@ export async function syncInvoiceFeatures(
 	return data.data;
 }
 
-/** Creates a feature in the catalog. */
+/**
+ * Creates a feature in the catalog.
+ */
 export async function createFeatureRequest(
 	payload: FeatureFormData,
 ): Promise<FeatureRecord> {
@@ -127,7 +149,9 @@ export async function createFeatureRequest(
 	return data.data;
 }
 
-/** Updates a feature in the catalog. */
+/**
+ * Updates a feature in the catalog.
+ */
 export async function updateFeatureRequest(
 	id: string,
 	payload: FeatureFormData,
@@ -139,7 +163,9 @@ export async function updateFeatureRequest(
 	return data.data;
 }
 
-/** Deletes a feature from the catalog. */
+/**
+ * Deletes a feature from the catalog.
+ */
 export async function deleteFeatureRequest(id: string): Promise<void> {
 	await api.delete(`/features/${encodeURIComponent(id)}`);
 }

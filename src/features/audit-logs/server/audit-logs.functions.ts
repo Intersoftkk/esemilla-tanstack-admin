@@ -12,12 +12,16 @@ const idSchema = z.union([z.string(), z.number()]).transform(String);
 
 const recordSchema = z.object({ type: idSchema, id: idSchema });
 
-/** Server function: paginated audit trail. */
+/**
+ * Server function: paginated audit trail.
+ */
 export const getAuditLogsFn = createServerFn({ method: "GET" })
 	.validator((data: unknown) => adminListParamsSchema.parse(data ?? {}))
 	.handler(async ({ data }) => fetchAuditLogs(data));
 
-/** Server function: the audit trail of a single record. */
+/**
+ * Server function: the audit trail of a single record.
+ */
 export const getRecordAuditLogsFn = createServerFn({ method: "GET" })
 	.validator((data: unknown) => recordSchema.parse(data))
 	.handler(async ({ data }) => fetchAuditLogsForRecord(data.type, data.id));

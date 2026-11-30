@@ -7,7 +7,9 @@ import {
 } from "#/features/platform/schema/admin-list.schema.ts";
 import { api } from "#/server/api.server.ts";
 
-/** `GET /admin/audit-logs` */
+/**
+ * Fetches paginated audit log entries.
+ */
 export async function fetchAuditLogs(
 	params: AdminListParams,
 ): Promise<AdminListResult<AuditLogRecord>> {
@@ -18,7 +20,9 @@ export async function fetchAuditLogs(
 	return data;
 }
 
-/** `GET /admin/audit-logs/record/{type}/{id}` */
+/**
+ * Fetches audit history for a specific record.
+ */
 export async function fetchAuditLogsForRecord(
 	type: string,
 	id: string,

@@ -10,7 +10,9 @@ import { buildQueryParams } from "#/lib/query-builder.ts";
 import { api } from "#/server/api.server.ts";
 import type { PaginatedResponse } from "#/types";
 
-/** Fetches a paginated list of role permissions from the backend. */
+/**
+ * Fetches a paginated list of role permissions from the backend.
+ */
 export async function fetchRolePermissions(
 	params: RolePermissionsListParams,
 ): Promise<PaginatedResponse<RolePermissionRecord>> {
@@ -25,7 +27,9 @@ export async function fetchRolePermissions(
 	return data;
 }
 
-/** Fetches a single role permission by ID. */
+/**
+ * Fetches a single role permission by ID.
+ */
 export async function fetchRolePermission(
 	id: string,
 ): Promise<RolePermissionRecord> {
@@ -35,7 +39,9 @@ export async function fetchRolePermission(
 	return data.data;
 }
 
-/** Creates a role permission in the backend. */
+/**
+ * Creates a role permission in the backend.
+ */
 export async function createRolePermissionRequest(
 	payload: RolePermissionFormData,
 ): Promise<RolePermissionRecord> {
@@ -46,7 +52,9 @@ export async function createRolePermissionRequest(
 	return data.data;
 }
 
-/** Updates an existing role permission in the backend. */
+/**
+ * Updates an existing role permission in the backend.
+ */
 export async function updateRolePermissionRequest(
 	id: string,
 	payload: RolePermissionFormData,
@@ -58,12 +66,16 @@ export async function updateRolePermissionRequest(
 	return data.data;
 }
 
-/** Deletes a role permission from the backend. */
+/**
+ * Deletes a role permission from the backend.
+ */
 export async function deleteRolePermissionRequest(id: string): Promise<void> {
 	await api.delete(`/role-permissions/${encodeURIComponent(id)}`);
 }
 
-/** Fetches companies available for role permission assignment. */
+/**
+ * Fetches companies available for role permission assignment.
+ */
 export async function fetchCompanies(): Promise<CompanyOption[]> {
 	try {
 		const { data } = await api.get<CompanyOption[]>("/companies", {

@@ -12,7 +12,9 @@ import { buildQueryParams } from "#/lib/query-builder.ts";
 import { api } from "#/server/api.server.ts";
 import type { PaginatedResponse } from "#/types";
 
-/** Fetches a paginated list of plans from the backend. */
+/**
+ * Fetches a paginated list of plans from the backend.
+ */
 export async function fetchPlans(
 	params: PlansListParams,
 ): Promise<PaginatedResponse<PlanRecord>> {
@@ -27,7 +29,9 @@ export async function fetchPlans(
 	return data;
 }
 
-/** Fetches a single plan by ID. */
+/**
+ * Fetches a single plan by ID.
+ */
 export async function fetchPlan(id: string): Promise<PlanRecord> {
 	const { data } = await api.get<{ data: PlanRecord }>(
 		`/admin/plans/${encodeURIComponent(id)}`,
@@ -35,7 +39,9 @@ export async function fetchPlan(id: string): Promise<PlanRecord> {
 	return data.data;
 }
 
-/** Creates a plan in the backend. */
+/**
+ * Creates a plan in the backend.
+ */
 export async function createPlanRequest(
 	payload: PlanFormData,
 ): Promise<PlanRecord> {
@@ -43,7 +49,9 @@ export async function createPlanRequest(
 	return data.data;
 }
 
-/** Updates an existing plan in the backend. */
+/**
+ * Updates an existing plan in the backend.
+ */
 export async function updatePlanRequest(
 	id: string,
 	payload: PlanFormData,
@@ -55,12 +63,16 @@ export async function updatePlanRequest(
 	return data.data;
 }
 
-/** Deletes a plan from the backend. */
+/**
+ * Deletes a plan from the backend.
+ */
 export async function deletePlanRequest(id: string): Promise<void> {
 	await api.delete(`/admin/plans/${encodeURIComponent(id)}`);
 }
 
-/** Fetches companies available for plan assignment. */
+/**
+ * Fetches companies available for plan assignment.
+ */
 export async function fetchCompanies(): Promise<CompanyOption[]> {
 	try {
 		const { data } = await api.get<CompanyOption[]>("/companies", {
@@ -73,7 +85,9 @@ export async function fetchCompanies(): Promise<CompanyOption[]> {
 	}
 }
 
-/** Fetches the features currently assigned to a plan. */
+/**
+ * Fetches the features currently assigned to a plan.
+ */
 export async function fetchPlanFeatures(id: string): Promise<FeatureRecord[]> {
 	const { data } = await api.get<{ data: PlanRecord }>(
 		`/admin/plans/${encodeURIComponent(id)}`,
@@ -82,7 +96,9 @@ export async function fetchPlanFeatures(id: string): Promise<FeatureRecord[]> {
 	return data.data.features ?? [];
 }
 
-/** Attaches features to a plan without removing existing ones. */
+/**
+ * Attaches features to a plan without removing existing ones.
+ */
 export async function attachPlanFeatures(
 	id: string,
 	featureIds: string[],
@@ -94,7 +110,9 @@ export async function attachPlanFeatures(
 	return data.data;
 }
 
-/** Replaces a plan's features with exactly the given list. */
+/**
+ * Replaces a plan's features with exactly the given list.
+ */
 export async function syncPlanFeatures(
 	id: string,
 	featureIds: string[],
@@ -106,7 +124,9 @@ export async function syncPlanFeatures(
 	return data.data;
 }
 
-/** `GET /admin/plans` reduced to the option fields used by assignment pickers. */
+/**
+ * Fetches plan options for assignment pickers.
+ */
 export async function fetchPlanOptions(perPage = 100): Promise<PlanOption[]> {
 	try {
 		const { data } = await api.get<PlanOption[]>("/admin/plans", {

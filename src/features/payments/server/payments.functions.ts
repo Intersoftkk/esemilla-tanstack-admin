@@ -20,37 +20,51 @@ const updatePaymentSchema = z.object({
 	payload: paymentSchema,
 });
 
-/** Server function: paginated payments list. */
+/**
+ * Server function: paginated payments list.
+ */
 export const getPaymentsFn = createServerFn({ method: "GET" })
 	.validator((data: unknown) => paymentsListParamsSchema.parse(data ?? {}))
 	.handler(async ({ data }) => fetchPayments(data));
 
-/** Server function: a single payment by ID. */
+/**
+ * Server function: a single payment by ID.
+ */
 export const getPaymentFn = createServerFn({ method: "GET" })
 	.validator((data: unknown) => paymentIdSchema.parse(data))
 	.handler(async ({ data: id }) => fetchPayment(id));
 
-/** Server function: companies available for payment assignment. */
+/**
+ * Server function: companies available for payment assignment.
+ */
 export const getCompaniesFn = createServerFn({ method: "GET" }).handler(
 	async () => fetchCompanies(),
 );
 
-/** Server function: create a payment. */
+/**
+ * Server function: create a payment.
+ */
 export const createPaymentFn = createServerFn({ method: "POST" })
 	.validator((data: unknown) => paymentSchema.parse(data))
 	.handler(async ({ data }) => createPaymentRequest(data));
 
-/** Server function: update a payment. */
+/**
+ * Server function: update a payment.
+ */
 export const updatePaymentFn = createServerFn({ method: "POST" })
 	.validator((data: unknown) => updatePaymentSchema.parse(data))
 	.handler(async ({ data }) => updatePaymentRequest(data.id, data.payload));
 
-/** Server function: delete a payment. */
+/**
+ * Server function: delete a payment.
+ */
 export const deletePaymentFn = createServerFn({ method: "POST" })
 	.validator((data: unknown) => paymentIdSchema.parse(data))
 	.handler(async ({ data: id }) => deletePaymentRequest(id));
 
-/** Server function: delete several payments in one request. */
+/**
+ * Server function: delete several payments in one request.
+ */
 export const deletePaymentsFn = createServerFn({ method: "POST" })
 	.validator((data: unknown) => z.array(paymentIdSchema).min(1).parse(data))
 	.handler(async ({ data: ids }) => {

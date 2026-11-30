@@ -10,7 +10,9 @@ import { buildQueryParams } from "#/lib/query-builder.ts";
 import { api } from "#/server/api.server.ts";
 import type { PaginatedResponse } from "#/types";
 
-/** Fetches a paginated support list from the backend. */
+/**
+ * Fetches a paginated support list from the backend.
+ */
 export async function fetchSupportList(
 	params: SupportListParams,
 ): Promise<PaginatedResponse<SupportRecord>> {
@@ -25,7 +27,9 @@ export async function fetchSupportList(
 	return data;
 }
 
-/** Fetches a single support ticket by ID. */
+/**
+ * Fetches a single support ticket by ID.
+ */
 export async function fetchSupport(id: string): Promise<SupportRecord> {
 	const { data } = await api.get<{ data: SupportRecord }>(
 		`/support/${encodeURIComponent(id)}`,
@@ -33,7 +37,9 @@ export async function fetchSupport(id: string): Promise<SupportRecord> {
 	return data.data;
 }
 
-/** Raises a support ticket in the backend. */
+/**
+ * Raises a support ticket in the backend.
+ */
 export async function createSupportRequest(
 	payload: SupportFormData,
 ): Promise<SupportRecord> {
@@ -41,7 +47,9 @@ export async function createSupportRequest(
 	return data.data;
 }
 
-/** Updates an existing support ticket in the backend. */
+/**
+ * Updates an existing support ticket in the backend.
+ */
 export async function updateSupportRequest(
 	id: string,
 	payload: SupportFormData,
@@ -53,12 +61,16 @@ export async function updateSupportRequest(
 	return data.data;
 }
 
-/** Deletes a support ticket from the backend. */
+/**
+ * Deletes a support ticket from the backend.
+ */
 export async function deleteSupportRequest(id: string): Promise<void> {
 	await api.delete(`/support/${encodeURIComponent(id)}`);
 }
 
-/** Fetches companies available for ticket assignment. */
+/**
+ * Fetches companies available for ticket assignment.
+ */
 export async function fetchCompanies(): Promise<CompanyOption[]> {
 	try {
 		const { data } = await api.get<CompanyOption[]>("/companies", {

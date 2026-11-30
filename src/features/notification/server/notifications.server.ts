@@ -8,7 +8,9 @@ import { buildQueryString } from "#/utils/query-builder.ts";
 
 export type { NotificationsResponse };
 
-/** Fetch paginated notifications using Spatie QueryBuilder parameters. */
+/**
+ * Fetch paginated notifications using Spatie QueryBuilder parameters.
+ */
 export async function fetchNotifications(
 	params?: QueryBuilderInput,
 ): Promise<NotificationsResponse> {
@@ -19,7 +21,9 @@ export async function fetchNotifications(
 	return data;
 }
 
-/** Fetch a single notification by ID. */
+/**
+ * Fetch a single notification by ID.
+ */
 export async function fetchNotificationById(
 	id: string,
 ): Promise<NotificationRecord> {
@@ -29,7 +33,9 @@ export async function fetchNotificationById(
 	return data;
 }
 
-/** Mark a single notification as read. */
+/**
+ * Mark a single notification as read.
+ */
 export async function markNotificationAsRead(
 	id: string,
 ): Promise<{ success: boolean }> {
@@ -37,7 +43,9 @@ export async function markNotificationAsRead(
 	return { success: true };
 }
 
-/** Mark all user notifications as read. */
+/**
+ * Mark all user notifications as read.
+ */
 export async function markAllNotificationsAsRead(): Promise<{
 	success: boolean;
 }> {
@@ -45,7 +53,9 @@ export async function markAllNotificationsAsRead(): Promise<{
 	return { success: true };
 }
 
-/** Delete a notification by ID. */
+/**
+ * Delete a notification by ID.
+ */
 export async function deleteNotification(
 	id: string,
 ): Promise<{ success: boolean }> {

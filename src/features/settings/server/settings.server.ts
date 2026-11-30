@@ -5,13 +5,17 @@ import type {
 } from "#/features/settings/types/settings.type.ts";
 import { api } from "#/server/api.server.ts";
 
-/** `GET /admin/settings/groups` */
+/**
+ * Fetches settings grouped for the settings interface.
+ */
 export async function fetchSettingGroups(): Promise<SettingGroup[]> {
 	const { data } = await api.get<SettingGroup[]>("/admin/settings/groups");
 	return data;
 }
 
-/** `PUT /admin/settings/bulk` */
+/**
+ * Applies multiple setting changes in one request.
+ */
 export async function updateSettingsBulkRequest(
 	changes: Array<{ key: string; value: SettingValue }>,
 ): Promise<void> {

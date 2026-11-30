@@ -15,12 +15,16 @@ const bulkUpdateSchema = z.object({
 		.min(1),
 });
 
-/** Server function: every platform setting, grouped by section. */
+/**
+ * Server function: every platform setting, grouped by section.
+ */
 export const getSettingGroupsFn = createServerFn({ method: "GET" }).handler(
 	async () => fetchSettingGroups(),
 );
 
-/** Server function: persist a batch of platform settings. */
+/**
+ * Server function: persist a batch of platform settings.
+ */
 export const updateSettingsBulkFn = createServerFn({ method: "POST" })
 	.validator((data: unknown) => bulkUpdateSchema.parse(data))
 	.handler(async ({ data }) => {

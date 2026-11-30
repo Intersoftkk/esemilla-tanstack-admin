@@ -7,7 +7,9 @@ import { buildQueryParams } from "#/lib/query-builder.ts";
 import { api } from "#/server/api.server.ts";
 import type { PaginatedResponse } from "#/types";
 
-/** Fetches a paginated list of users from the backend. */
+/**
+ * Fetches a paginated list of users from the backend.
+ */
 export async function fetchUsers(
 	params: UsersListParams,
 ): Promise<PaginatedResponse<UserRecord>> {
@@ -22,7 +24,9 @@ export async function fetchUsers(
 	return data;
 }
 
-/** Fetches a single user by ID. */
+/**
+ * Fetches a single user by ID.
+ */
 export async function fetchUser(id: string): Promise<UserRecord> {
 	const { data } = await api.get<{ data: UserRecord }>(
 		`/users/${encodeURIComponent(id)}`,
@@ -30,7 +34,9 @@ export async function fetchUser(id: string): Promise<UserRecord> {
 	return data.data;
 }
 
-/** Creates a user in the backend. */
+/**
+ * Creates a user in the backend.
+ */
 export async function createUserRequest(
 	payload: UserFormData,
 ): Promise<UserRecord> {
@@ -38,7 +44,9 @@ export async function createUserRequest(
 	return data.data;
 }
 
-/** Updates an existing user in the backend. */
+/**
+ * Updates an existing user in the backend.
+ */
 export async function updateUserRequest(
 	id: string,
 	payload: UserFormData,
@@ -50,12 +58,16 @@ export async function updateUserRequest(
 	return data.data;
 }
 
-/** Deletes a user from the backend. */
+/**
+ * Deletes a user from the backend.
+ */
 export async function deleteUserRequest(id: string): Promise<void> {
 	await api.delete(`/users/${encodeURIComponent(id)}`);
 }
 
-/** Fetches companies available for user assignment. */
+/**
+ * Fetches companies available for user assignment.
+ */
 export async function fetchCompanies(): Promise<CompanyOption[]> {
 	try {
 		const { data } = await api.get<CompanyOption[]>("/companies", {

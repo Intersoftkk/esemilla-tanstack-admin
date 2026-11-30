@@ -10,7 +10,9 @@ import { buildQueryParams } from "#/lib/query-builder.ts";
 import { api } from "#/server/api.server.ts";
 import type { PaginatedResponse } from "#/types";
 
-/** Fetches a paginated list of notifications from the backend. */
+/**
+ * Fetches a paginated list of notifications from the backend.
+ */
 export async function fetchNotifications(
 	params: NotificationsListParams,
 ): Promise<PaginatedResponse<NotificationRecord>> {
@@ -25,7 +27,9 @@ export async function fetchNotifications(
 	return data;
 }
 
-/** Fetches a single notification by ID. */
+/**
+ * Fetches a single notification by ID.
+ */
 export async function fetchNotification(
 	id: string,
 ): Promise<NotificationRecord> {
@@ -35,7 +39,9 @@ export async function fetchNotification(
 	return data.data;
 }
 
-/** Creates a notification in the backend. */
+/**
+ * Creates a notification in the backend.
+ */
 export async function createNotificationRequest(
 	payload: NotificationFormData,
 ): Promise<NotificationRecord> {
@@ -46,7 +52,9 @@ export async function createNotificationRequest(
 	return data.data;
 }
 
-/** Updates an existing notification in the backend. */
+/**
+ * Updates an existing notification in the backend.
+ */
 export async function updateNotificationRequest(
 	id: string,
 	payload: NotificationFormData,
@@ -58,12 +66,16 @@ export async function updateNotificationRequest(
 	return data.data;
 }
 
-/** Deletes a notification from the backend. */
+/**
+ * Deletes a notification from the backend.
+ */
 export async function deleteNotificationRequest(id: string): Promise<void> {
 	await api.delete(`/notifications/${encodeURIComponent(id)}`);
 }
 
-/** Fetches companies available for notification assignment. */
+/**
+ * Fetches companies available for notification assignment.
+ */
 export async function fetchCompanies(): Promise<CompanyOption[]> {
 	try {
 		const { data } = await api.get<CompanyOption[]>("/companies", {
