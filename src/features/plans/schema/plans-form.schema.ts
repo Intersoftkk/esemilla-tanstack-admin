@@ -1,23 +1,22 @@
 // #/features/plans/schema/plans-form.schema.ts
 import { z } from "zod";
 
-export const planSchema = z
-	.object({
-		tenant_id: z.string().min(1, "Tenant is required"),
-		name: z.string().min(1, "Plan name is required"),
-		description: z.string().optional(),
-		start_date: z.string().min(1, "Start date is required"),
-		end_date: z.string().min(1, "End date is required"),
-		status: z.enum(["draft", "active", "completed", "archived"]),
-	})
-	.superRefine((data, ctx) => {
-		if (data.end_date < data.start_date) {
-			ctx.addIssue({
-				code: "custom",
-				path: ["end_date"],
-				message: "End date must be on or after the start date",
-			});
-		}
-	});
+export const planSchema = z.object({
+	name: z.string().trim().min(1, "Plan name is required"),
+	slug: z.string().trim().min(1, "Slug is required"),
+	description: z.string().optional(),
+	price: z.number().min(0, "Price must be 0 or greater"),
+	currency: z.string().trim().min(1, "Currency is required"),
+	is_free: z.boolean(),
+	is_active: z.boolean(),
+	billing_period: z.string().trim().min(1, "Billing period is required"),
+	billing_interval: z
+		.number()
+		.int()
+		.min(1, "Billing interval must be at least 1"),
+	trial_days: z.number().int().min(0, "Trial days must be 0 or greater"),
+	grace_days: z.number().int().min(0, "Grace days must be 0 or greater"),
+	sort_order: z.number().int().min(0, "Sort order must be 0 or greater"),
+});
 
 export type PlanFormData = z.infer<typeof planSchema>;

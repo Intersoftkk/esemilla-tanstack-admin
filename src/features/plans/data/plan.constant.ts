@@ -5,3 +5,10 @@ export const planStatusOptions = [
 	{ label: "Completed", value: "completed" },
 	{ label: "Archived", value: "archived" },
 ];
+
+export const billingPeriodOptions = [
+	{ label: "Day", value: "day" },
+	{ label: "Week", value: "week" },
+	{ label: "Month", value: "month" },
+	{ label: "Year", value: "year" },
+];

@@ -80,10 +80,10 @@ export async function deletePlanRequest(
  */
 export async function fetchPlanFeatures(id: string): Promise<FeatureRecord[]> {
 	const qs = buildQueryString({ include: ["features"] });
-	const { data } = await api.get<{ data: PlanRecord }>(
+	const { data } = await api.get<{ data?: PlanRecord } & Partial<PlanRecord>>(
 		`/admin/plans/${encodeURIComponent(id)}${qs}`,
 	);
-	return data.data.features ?? [];
+	return data?.data?.features ?? data?.features ?? [];
 }
 
 /**
