@@ -1,7 +1,7 @@
 // #/features/subscriptions/service/subscriptions.service.ts
 
+import type { PlanOption } from "#/features/plans/types/plans.type.ts";
 import type { FeatureFormData } from "#/features/subscriptions/schema/features.schema.ts";
-
 import type { SubscriptionFormData } from "#/features/subscriptions/schema/subscriptions-form.schema.ts";
 import type { SubscriptionsListParams } from "#/features/subscriptions/schema/subscriptions-search.schema.ts";
 import {
@@ -11,16 +11,22 @@ import {
 	deleteFeatureFn,
 	deleteSubscriptionFn,
 	deleteSubscriptionsFn,
-	getCompaniesFn,
 	getFeaturesFn,
+	getOwnerOptionsForSubscriptionFn,
+	getPlanOptionsForSubscriptionFn,
 	getSubscriptionFeaturesFn,
 	getSubscriptionsFn,
+	getTenantOptionsForSubscriptionFn,
 	syncSubscriptionFeaturesFn,
 	updateFeatureFn,
 	updateSubscriptionFn,
 } from "#/features/subscriptions/server/subscriptions.functions.ts";
 import type { FeatureRecord } from "#/features/subscriptions/types/features.type.ts";
-import type { SubscriptionRecord } from "#/features/subscriptions/types/subscriptions.type.ts";
+import type {
+	OwnerOption,
+	SubscriptionRecord,
+} from "#/features/subscriptions/types/subscriptions.type.ts";
+import type { TenantOption } from "#/features/tenants/types/tenants.type.ts";
 import type { PaginatedResponse } from "#/types";
 
 /** Client-side wrappers around the server functions for the subscriptions feature. */
@@ -30,11 +36,19 @@ export async function fetchPaginatedSubscriptions(
 	return getSubscriptionsFn({ data: params });
 }
 
-/** Client wrapper for the companies query. */
-export async function fetchCompanies(): Promise<
-	Awaited<ReturnType<typeof getCompaniesFn>>
-> {
-	return getCompaniesFn();
+/** Client wrapper for the owners query used by the assignment picker. */
+export async function fetchOwnerOptions(): Promise<OwnerOption[]> {
+	return getOwnerOptionsForSubscriptionFn();
+}
+
+/** Client wrapper for the tenants query used by the assignment picker. */
+export async function fetchTenantOptions(): Promise<TenantOption[]> {
+	return getTenantOptionsForSubscriptionFn();
+}
+
+/** Client wrapper for the plans query used by the assignment picker. */
+export async function fetchPlanOptions(): Promise<PlanOption[]> {
+	return getPlanOptionsForSubscriptionFn();
 }
 
 /** Client wrapper for creating a subscription. */

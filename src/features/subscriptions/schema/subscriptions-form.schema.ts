@@ -3,7 +3,9 @@ import { z } from "zod";
 
 export const subscriptionSchema = z
 	.object({
-		company_id: z.string().min(1, "Company is required"),
+		owner_id: z.string().min(1, "Owner is required"),
+		tenant_id: z.string().optional(),
+		plan_id: z.string().optional(),
 		name: z.string().min(1, "Subscription name is required"),
 		description: z.string().optional(),
 		start_date: z.string().min(1, "Start date is required"),

@@ -1,7 +1,16 @@
 // #/features/subscriptions/server/subscriptions.functions.ts
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-
+import {
+	createFeature,
+	deleteFeature,
+	fetchFeatures,
+	updateFeature,
+} from "#/features/features/service/features.service.ts";
+import type { FeatureRecord } from "#/features/features/types/features.type.ts";
+import { getOwnerOptionsFn } from "#/features/owners/server/owners.functions.ts";
+import { getPlanOptionsFn } from "#/features/plans/server/plans.functions.ts";
+import type { PlanOption } from "#/features/plans/types/plans.type.ts";
 import {
 	featureSchema,
 	subscriptionFeaturesSchema,
@@ -10,19 +19,17 @@ import { subscriptionSchema } from "#/features/subscriptions/schema/subscription
 import { subscriptionsListParamsSchema } from "#/features/subscriptions/schema/subscriptions-search.schema.ts";
 import {
 	attachSubscriptionFeatures,
-	createFeatureRequest,
 	createSubscriptionRequest,
-	deleteFeatureRequest,
 	deleteSubscriptionRequest,
-	fetchCompanies,
-	fetchFeatures,
 	fetchSubscription,
 	fetchSubscriptionFeatures,
 	fetchSubscriptions,
 	syncSubscriptionFeatures,
-	updateFeatureRequest,
 	updateSubscriptionRequest,
 } from "#/features/subscriptions/server/subscriptions.server.ts";
+import type { OwnerOption } from "#/features/subscriptions/types/subscriptions.type.ts";
+import { getTenantOptionsFn } from "#/features/tenants/server/tenants.functions.ts";
+import type { TenantOption } from "#/features/tenants/types/tenants.type.ts";
 
 const subscriptionIdSchema = z
 	.union([z.string(), z.number()])
@@ -43,10 +50,20 @@ export const getSubscriptionFn = createServerFn({ method: "GET" })
 	.validator((data: unknown) => subscriptionIdSchema.parse(data))
 	.handler(async ({ data: id }) => fetchSubscription(id));
 
-/** Server function: companies available for subscription assignment. */
-export const getCompaniesFn = createServerFn({ method: "GET" }).handler(
-	async () => fetchCompanies(),
-);
+/** Server function: owners available for subscription assignment. */
+export const getOwnerOptionsForSubscriptionFn = createServerFn({
+	method: "GET",
+}).handler(async (): Promise<OwnerOption[]> => getOwnerOptionsFn());
+
+/** Server function: tenants available for subscription assignment. */
+export const getTenantOptionsForSubscriptionFn = createServerFn({
+	method: "GET",
+}).handler(async (): Promise<TenantOption[]> => getTenantOptionsFn());
+
+/** Server function: plans available for subscription assignment. */
+export const getPlanOptionsForSubscriptionFn = createServerFn({
+	method: "GET",
+}).handler(async (): Promise<PlanOption[]> => getPlanOptionsFn());
 
 /** Server function: create a subscription. */
 export const createSubscriptionFn = createServerFn({ method: "POST" })
@@ -75,9 +92,9 @@ export const deleteSubscriptionsFn = createServerFn({ method: "POST" })
 		return { deleted: ids.length };
 	});
 
-/** Server function: feature catalog. */
+/** Server function: shared feature catalog (owned by the plans feature). */
 export const getFeaturesFn = createServerFn({ method: "GET" }).handler(
-	async () => fetchFeatures(),
+	async (): Promise<FeatureRecord[]> => fetchFeatures(),
 );
 
 /** Server function: features assigned to a subscription. */
@@ -112,14 +129,20 @@ const updateFeatureSchema = z.object({
 /** Server function: create a catalog feature. */
 export const createFeatureFn = createServerFn({ method: "POST" })
 	.validator((data: unknown) => featureSchema.parse(data))
-	.handler(async ({ data }) => createFeatureRequest(data));
+	.handler(async ({ data }) => {
+		await createFeature(data);
+	});
 
 /** Server function: update a catalog feature. */
 export const updateFeatureFn = createServerFn({ method: "POST" })
 	.validator((data: unknown) => updateFeatureSchema.parse(data))
-	.handler(async ({ data }) => updateFeatureRequest(data.id, data.payload));
+	.handler(async ({ data }) => {
+		await updateFeature(data.id, data.payload);
+	});
 
 /** Server function: delete a catalog feature. */
 export const deleteFeatureFn = createServerFn({ method: "POST" })
 	.validator((data: unknown) => subscriptionIdSchema.parse(data))
-	.handler(async ({ data: id }) => deleteFeatureRequest(id));
+	.handler(async ({ data: id }) => {
+		await deleteFeature(id);
+	});

@@ -17,9 +17,9 @@ import {
 import { Skeleton } from "#/components/ui/skeleton.tsx";
 import { PLATFORM_PERMISSIONS } from "#/config/permissions.config.ts";
 import { PermissionGuard } from "#/features/auth/components/permission-guard.tsx";
+import { useFeaturesQuery } from "#/features/features/queries/feature.queries.ts";
 import {
 	useAttachPlanFeaturesMutation,
-	useFeaturesQuery,
 	usePlanFeaturesQuery,
 	useSyncPlanFeaturesMutation,
 } from "#/features/plans/queries/plan.queries.ts";

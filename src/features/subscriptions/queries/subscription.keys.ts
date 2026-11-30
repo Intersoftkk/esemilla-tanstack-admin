@@ -13,8 +13,12 @@ export const SUBSCRIPTION_KEYS = {
 	/** Key for a single subscription detail. */
 	detail: (id: string | number) =>
 		[...SUBSCRIPTION_KEYS.details(), String(id)] as const,
-	/** Key for the companies available to subscriptions. */
-	companies: () => [...SUBSCRIPTION_KEYS.all, "companies"] as const,
+	/** Key for the owners available to subscriptions. */
+	owners: () => [...SUBSCRIPTION_KEYS.all, "owners"] as const,
+	/** Key for the plans available to subscriptions. */
+	plans: () => [...SUBSCRIPTION_KEYS.all, "plans"] as const,
+	/** Key for the tenants available to subscriptions. */
+	tenants: () => [...SUBSCRIPTION_KEYS.all, "tenants"] as const,
 	/** Key for the feature catalog. */
 	features: () => [...SUBSCRIPTION_KEYS.all, "features"] as const,
 	/** Key for the features assigned to a subscription. */

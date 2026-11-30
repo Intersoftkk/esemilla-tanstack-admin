@@ -1,11 +1,10 @@
 // #/features/subscriptions/server/subscriptions.server.ts
 
-import type { FeatureFormData } from "#/features/subscriptions/schema/features.schema.ts";
+import { normalizeFeature } from "#/features/features/server/features.server.ts";
 import type { SubscriptionFormData } from "#/features/subscriptions/schema/subscriptions-form.schema.ts";
 import type { SubscriptionsListParams } from "#/features/subscriptions/schema/subscriptions-search.schema.ts";
 import type { FeatureRecord } from "#/features/subscriptions/types/features.type.ts";
 import type {
-	CompanyOption,
 	SubscriptionRecord,
 	SubscriptionStatus,
 } from "#/features/subscriptions/types/subscriptions.type.ts";
@@ -20,10 +19,6 @@ import { buildQueryParams } from "#/lib/query-builder.ts";
 import { api } from "#/server/api.server.ts";
 import type { PaginatedResponse } from "#/types";
 
-// Laravel API resources for subscriptions and their features.
-const RESOURCE = "/subscriptions";
-const FEATURES_RESOURCE = "/features";
-
 const SUBSCRIPTION_STATUSES: SubscriptionStatus[] = [
 	"draft",
 	"active",
@@ -37,20 +32,6 @@ function normalizeStatus(value: unknown): SubscriptionStatus {
 	return SUBSCRIPTION_STATUSES.find((item) => item === status) ?? "draft";
 }
 
-/** Normalizes an API payload into a feature record. */
-export function normalizeFeature(value: unknown): FeatureRecord | null {
-	const record = asRecord(value);
-	const id = readText(record.id, record.uuid);
-	if (!id) return null;
-
-	return {
-		id,
-		name: readText(record.name) ?? `Feature ${id}`,
-		code: readText(record.code, record.slug, record.key),
-		description: readText(record.description),
-	};
-}
-
 /** Normalizes an API payload into a subscription record. */
 export function normalizeSubscription(
 	value: unknown,
@@ -59,18 +40,28 @@ export function normalizeSubscription(
 	const id = readText(record.id, record.uuid);
 	if (!id) return null;
 
-	const company = asRecord(record.company);
+	const owner = asRecord(record.owner);
+	const plan = asRecord(record.plan);
+	const ownerId =
+		readText(record.owner_id, record.ownerId) ?? readText(owner.id) ?? "";
 
 	return {
 		id,
-		company_id:
-			readText(record.company_id, record.companyId) ??
-			readText(company.id) ??
-			"",
-		company: Object.keys(company).length
+		owner_id: ownerId,
+		owner:
+			ownerId || readText(owner.name)
+				? {
+						id: ownerId,
+						name: readText(owner.name, record.owner_name),
+					}
+				: null,
+		tenant_id: readText(record.tenant_id, record.tenantId),
+		plan_id:
+			readText(record.plan_id, record.planId) ?? readText(plan.id) ?? null,
+		plan: Object.keys(plan).length
 			? {
-					id: readText(company.id) ?? "",
-					name: readText(company.name),
+					id: readText(plan.id) ?? "",
+					name: readText(plan.name),
 				}
 			: null,
 		name: readText(record.name) ?? "Untitled subscription",
@@ -84,14 +75,6 @@ export function normalizeSubscription(
 	};
 }
 
-/** Normalizes an API payload into a company option. */
-function normalizeCompany(value: unknown): CompanyOption | null {
-	const record = asRecord(value);
-	const id = readText(record.id, record.uuid);
-	if (!id) return null;
-	return { id, name: readText(record.name) };
-}
-
 /** Fetches a paginated list of subscriptions from the backend. */
 export async function fetchSubscriptions(
 	params: SubscriptionsListParams,
@@ -103,7 +86,7 @@ export async function fetchSubscriptions(
 	});
 
 	const { data } = await api.get<unknown>(
-		`${RESOURCE}${queryString ? `?${queryString}` : ""}`,
+		`/admin/subscriptions${queryString ? `?${queryString}` : ""}`,
 	);
 
 	const root = asRecord(data);
@@ -124,7 +107,7 @@ export async function fetchSubscriptions(
 			payload.last_page ?? Math.ceil(total / Math.max(perPage, 1)),
 		),
 		links: Array.isArray(payload.links) ? payload.links : [],
-		path: readText(payload.path) ?? RESOURCE,
+		path: readText(payload.path) ?? "/admin/subscriptions",
 		per_page: perPage,
 		to: Number(payload.to ?? 0),
 		total,
@@ -137,7 +120,7 @@ export async function fetchSubscription(
 	id: string,
 ): Promise<SubscriptionRecord> {
 	const { data } = await api.get<unknown>(
-		`${RESOURCE}/${encodeURIComponent(id)}`,
+		`/admin/subscriptions/${encodeURIComponent(id)}`,
 	);
 	const subscription = normalizeSubscription(unwrapEntity(data) ?? data);
 	if (!subscription)
@@ -149,7 +132,7 @@ export async function fetchSubscription(
 export async function createSubscriptionRequest(
 	payload: SubscriptionFormData,
 ): Promise<SubscriptionRecord> {
-	const { data } = await api.post<unknown>(RESOURCE, payload);
+	const { data } = await api.post<unknown>("/admin/subscriptions", payload);
 	const subscription = normalizeSubscription(unwrapEntity(data) ?? data);
 	if (!subscription)
 		throw new Error("Created subscription could not be parsed.");
@@ -162,7 +145,7 @@ export async function updateSubscriptionRequest(
 	payload: SubscriptionFormData,
 ): Promise<SubscriptionRecord> {
 	const { data } = await api.put<unknown>(
-		`${RESOURCE}/${encodeURIComponent(id)}`,
+		`/admin/subscriptions/${encodeURIComponent(id)}`,
 		payload,
 	);
 	const subscription = normalizeSubscription(unwrapEntity(data) ?? data);
@@ -173,33 +156,7 @@ export async function updateSubscriptionRequest(
 
 /** Deletes a subscription from the backend. */
 export async function deleteSubscriptionRequest(id: string): Promise<void> {
-	await api.delete(`${RESOURCE}/${encodeURIComponent(id)}`);
-}
-
-/** Fetches companies available for subscription assignment. */
-export async function fetchCompanies(): Promise<CompanyOption[]> {
-	try {
-		const { data } = await api.get<unknown>("/companies", {
-			params: { per_page: 100 },
-		});
-		return unwrapList(data)
-			.map(normalizeCompany)
-			.filter((item): item is CompanyOption => item !== null);
-	} catch (error) {
-		console.error("Failed to load companies for subscriptions:", error);
-		return [];
-	}
-}
-
-/** Fetches the feature catalog from the Laravel `features` resource. */
-export async function fetchFeatures(): Promise<FeatureRecord[]> {
-	const { data } = await api.get<unknown>(FEATURES_RESOURCE, {
-		params: { per_page: 100 },
-	});
-
-	return unwrapList(data)
-		.map(normalizeFeature)
-		.filter((item): item is FeatureRecord => item !== null);
+	await api.delete(`/admin/subscriptions/${encodeURIComponent(id)}`);
 }
 
 /** Fetches the features currently assigned to a subscription. */
@@ -207,7 +164,7 @@ export async function fetchSubscriptionFeatures(
 	id: string,
 ): Promise<FeatureRecord[]> {
 	const { data } = await api.get<unknown>(
-		`${RESOURCE}/${encodeURIComponent(id)}`,
+		`/admin/subscriptions/${encodeURIComponent(id)}`,
 		{ params: { include: "features" } },
 	);
 
@@ -221,7 +178,7 @@ export async function attachSubscriptionFeatures(
 	featureIds: string[],
 ): Promise<SubscriptionRecord> {
 	const { data } = await api.post<unknown>(
-		`${RESOURCE}/${encodeURIComponent(id)}/attach-features`,
+		`/admin/subscriptions/${encodeURIComponent(id)}/attach-features`,
 		{ feature_ids: featureIds },
 	);
 
@@ -236,40 +193,11 @@ export async function syncSubscriptionFeatures(
 	featureIds: string[],
 ): Promise<SubscriptionRecord> {
 	const { data } = await api.post<unknown>(
-		`${RESOURCE}/${encodeURIComponent(id)}/sync-features`,
+		`/admin/subscriptions/${encodeURIComponent(id)}/sync-features`,
 		{ feature_ids: featureIds },
 	);
 
 	return (
 		normalizeSubscription(unwrapEntity(data) ?? data) ?? fetchSubscription(id)
 	);
-}
-
-/** Creates a feature in the catalog. */
-export async function createFeatureRequest(
-	payload: FeatureFormData,
-): Promise<FeatureRecord> {
-	const { data } = await api.post<unknown>(FEATURES_RESOURCE, payload);
-	const feature = normalizeFeature(unwrapEntity(data) ?? data);
-	if (!feature) throw new Error("Created feature could not be parsed.");
-	return feature;
-}
-
-/** Updates a feature in the catalog. */
-export async function updateFeatureRequest(
-	id: string,
-	payload: FeatureFormData,
-): Promise<FeatureRecord> {
-	const { data } = await api.put<unknown>(
-		`${FEATURES_RESOURCE}/${encodeURIComponent(id)}`,
-		payload,
-	);
-	const feature = normalizeFeature(unwrapEntity(data) ?? data);
-	if (!feature) throw new Error("Updated feature could not be parsed.");
-	return feature;
-}
-
-/** Deletes a feature from the catalog. */
-export async function deleteFeatureRequest(id: string): Promise<void> {
-	await api.delete(`${FEATURES_RESOURCE}/${encodeURIComponent(id)}`);
 }

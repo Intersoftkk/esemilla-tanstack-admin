@@ -2,27 +2,25 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import {
-	featureSchema,
-	planFeaturesSchema,
-} from "#/features/plans/schema/features.schema.ts";
+import { planFeaturesSchema } from "#/features/plans/schema/features.schema.ts";
 import { planSchema } from "#/features/plans/schema/plans-form.schema.ts";
 import { plansListParamsSchema } from "#/features/plans/schema/plans-search.schema.ts";
 import {
 	attachPlanFeatures,
-	createFeatureRequest,
 	createPlanRequest,
-	deleteFeatureRequest,
 	deletePlanRequest,
 	fetchCompanies,
-	fetchFeatures,
 	fetchPlan,
 	fetchPlanFeatures,
+	fetchPlanOptions,
 	fetchPlans,
 	syncPlanFeatures,
-	updateFeatureRequest,
 	updatePlanRequest,
 } from "#/features/plans/server/plans.server.ts";
+import type {
+	CompanyOption,
+	PlanOption,
+} from "#/features/plans/types/plans.type.ts";
 
 const planIdSchema = z.union([z.string(), z.number()]).transform(String);
 
@@ -43,7 +41,7 @@ export const getPlanFn = createServerFn({ method: "GET" })
 
 /** Server function: companies available for plan assignment. */
 export const getCompaniesFn = createServerFn({ method: "GET" }).handler(
-	async () => fetchCompanies(),
+	async (): Promise<CompanyOption[]> => fetchCompanies(),
 );
 
 /** Server function: create a plan. */
@@ -69,11 +67,6 @@ export const deletePlansFn = createServerFn({ method: "POST" })
 		return { deleted: ids.length };
 	});
 
-/** Server function: feature catalog. */
-export const getFeaturesFn = createServerFn({ method: "GET" }).handler(
-	async () => fetchFeatures(),
-);
-
 /** Server function: features assigned to a plan. */
 export const getPlanFeaturesFn = createServerFn({ method: "GET" })
 	.validator((data: unknown) => planIdSchema.parse(data))
@@ -94,22 +87,7 @@ export const syncPlanFeaturesFn = createServerFn({ method: "POST" })
 	.validator((data: unknown) => planFeaturesInputSchema.parse(data))
 	.handler(async ({ data }) => syncPlanFeatures(data.id, data.feature_ids));
 
-const updateFeatureSchema = z.object({
-	id: planIdSchema,
-	payload: featureSchema,
-});
-
-/** Server function: create a catalog feature. */
-export const createFeatureFn = createServerFn({ method: "POST" })
-	.validator((data: unknown) => featureSchema.parse(data))
-	.handler(async ({ data }) => createFeatureRequest(data));
-
-/** Server function: update a catalog feature. */
-export const updateFeatureFn = createServerFn({ method: "POST" })
-	.validator((data: unknown) => updateFeatureSchema.parse(data))
-	.handler(async ({ data }) => updateFeatureRequest(data.id, data.payload));
-
-/** Server function: delete a catalog feature. */
-export const deleteFeatureFn = createServerFn({ method: "POST" })
-	.validator((data: unknown) => planIdSchema.parse(data))
-	.handler(async ({ data: id }) => deleteFeatureRequest(id));
+/** Server function: plans reduced to picker options. */
+export const getPlanOptionsFn = createServerFn({ method: "GET" }).handler(
+	async (): Promise<PlanOption[]> => fetchPlanOptions(),
+);

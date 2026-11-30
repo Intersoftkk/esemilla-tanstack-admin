@@ -26,8 +26,10 @@ import { Field, FieldError, FieldLabel } from "#/components/ui/field.tsx";
 import { Textarea } from "#/components/ui/textarea.tsx";
 import { subscriptionStatusOptions } from "#/features/subscriptions/data/subscription.constant";
 import {
-	useCompaniesQuery,
 	useCreateSubscriptionMutation,
+	useOwnersQuery,
+	usePlansQuery,
+	useTenantsQuery,
 	useUpdateSubscriptionMutation,
 } from "#/features/subscriptions/queries/subscription.queries.ts";
 import {
@@ -59,7 +61,9 @@ export function SubscriptionsActionDialog({
 	const form = useForm<SubscriptionFormData>({
 		resolver: standardSchemaResolver(subscriptionSchema),
 		defaultValues: {
-			company_id: currentRow?.company_id ? String(currentRow.company_id) : "",
+			owner_id: currentRow?.owner_id ? String(currentRow.owner_id) : "",
+			tenant_id: currentRow?.tenant_id ? String(currentRow.tenant_id) : "",
+			plan_id: currentRow?.plan_id ? String(currentRow.plan_id) : "",
 			name: currentRow?.name ?? "",
 			description: currentRow?.description ?? "",
 			start_date: toDateInput(currentRow?.start_date),
@@ -69,14 +73,36 @@ export function SubscriptionsActionDialog({
 	});
 
 	const {
-		data: companies = [],
-		isLoading: companiesLoading,
-		isError: companiesError,
-	} = useCompaniesQuery();
+		data: owners = [],
+		isLoading: ownersLoading,
+		isError: ownersError,
+	} = useOwnersQuery();
 
-	const companyOptions: Option[] = companies.map((company) => ({
-		value: String(company.id),
-		label: company.name ?? `Company ${company.id}`,
+	const {
+		data: tenants = [],
+		isLoading: tenantsLoading,
+		isError: tenantsError,
+	} = useTenantsQuery();
+
+	const {
+		data: plans = [],
+		isLoading: plansLoading,
+		isError: plansError,
+	} = usePlansQuery();
+
+	const ownerOptions: Option[] = owners.map((owner) => ({
+		value: String(owner.id),
+		label: owner.name ?? `Owner ${owner.id}`,
+	}));
+
+	const tenantOptions: Option[] = tenants.map((tenant) => ({
+		value: String(tenant.id),
+		label: tenant.name ?? `Tenant ${tenant.id}`,
+	}));
+
+	const planOptions: Option[] = plans.map((plan) => ({
+		value: String(plan.id),
+		label: plan.name ?? `Plan ${plan.id}`,
 	}));
 
 	const closeDialog = () => {
@@ -136,17 +162,49 @@ export function SubscriptionsActionDialog({
 					<div className="sm:col-span-2">
 						<ComboboxField
 							control={form.control as unknown as Control<any>}
-							name="company_id"
-							label="Company"
-							options={companyOptions}
+							name="owner_id"
+							label="Owner"
+							options={ownerOptions}
 							placeholder={
-								companiesLoading
+								ownersLoading
 									? "Loading..."
-									: companiesError
-										? "Could not load companies"
-										: "Select company..."
+									: ownersError
+										? "Could not load owners"
+										: "Select owner..."
 							}
 							required
+						/>
+					</div>
+
+					<div className="sm:col-span-2">
+						<ComboboxField
+							control={form.control as unknown as Control<any>}
+							name="tenant_id"
+							label="Tenant"
+							options={tenantOptions}
+							placeholder={
+								tenantsLoading
+									? "Loading..."
+									: tenantsError
+										? "Could not load tenants"
+										: "Select tenant..."
+							}
+						/>
+					</div>
+
+					<div className="sm:col-span-2">
+						<ComboboxField
+							control={form.control as unknown as Control<any>}
+							name="plan_id"
+							label="Plan"
+							options={planOptions}
+							placeholder={
+								plansLoading
+									? "Loading..."
+									: plansError
+										? "Could not load plans"
+										: "Select plan..."
+							}
 						/>
 					</div>
 

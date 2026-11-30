@@ -10,3 +10,9 @@ export interface OwnerRecord {
 	tenantsCount: number;
 	createdAt: string | null;
 }
+
+/** Lightweight owner/tenant shape used by assignment pickers. */
+export interface OwnerOption {
+	id: string;
+	name?: string | null;
+}

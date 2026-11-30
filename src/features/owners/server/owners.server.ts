@@ -1,6 +1,9 @@
 // #/features/owners/server/owners.server.ts
 
-import type { OwnerRecord } from "#/features/owners/types/owners.type.ts";
+import type {
+	OwnerOption,
+	OwnerRecord,
+} from "#/features/owners/types/owners.type.ts";
 import {
 	type AdminListParams,
 	type AdminListResult,
@@ -10,6 +13,7 @@ import {
 	asRecord,
 	readNumber,
 	readText,
+	unwrapList,
 	unwrapPaginated,
 } from "#/lib/payload.ts";
 import { api } from "#/server/api.server.ts";
@@ -51,4 +55,30 @@ export async function fetchOwners(
 
 	const { items, meta } = unwrapPaginated(data, normalizeOwner);
 	return { items, meta };
+}
+
+/** Normalizes an owner or tenant row into a picker option. */
+function normalizeOwnerOption(value: unknown): OwnerOption | null {
+	const record = asRecord(value);
+	const id = readText(record.id, record.uuid);
+	if (!id) return null;
+	return {
+		id,
+		name: readText(record.name, record.full_name, record.business_name),
+	};
+}
+
+/** `GET /admin/owners` reduced to the options used by assignment pickers. */
+export async function fetchOwnerOptions(perPage = 100): Promise<OwnerOption[]> {
+	try {
+		const { data } = await api.get<unknown>("/admin/owners", {
+			params: { per_page: perPage },
+		});
+		return unwrapList(data)
+			.map(normalizeOwnerOption)
+			.filter((item): item is OwnerOption => item !== null);
+	} catch (error) {
+		console.error("Failed to load owners:", error);
+		return [];
+	}
 }

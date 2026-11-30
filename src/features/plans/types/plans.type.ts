@@ -20,6 +20,12 @@ export interface PlanRecord {
 	features?: FeatureRecord[];
 }
 
+/** Option shape used by the plan pickers. */
+export interface PlanOption {
+	id: string;
+	name?: string | null;
+}
+
 export interface CompanyOption {
 	id: string | number;
 	name?: string | null;

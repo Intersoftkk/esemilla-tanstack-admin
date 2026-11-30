@@ -88,7 +88,7 @@ export function SubscriptionsViewDialog({
 									{currentRow.name}
 								</p>
 								<p className="mt-1 text-sm text-muted-foreground">
-									{currentRow.company?.name || "No company"}
+									{currentRow.owner?.name || "No owner"}
 								</p>
 							</div>
 							{getStatusBadge(currentRow.status)}
@@ -96,6 +96,30 @@ export function SubscriptionsViewDialog({
 					</div>
 
 					<div className="grid grid-cols-2 gap-3">
+						<div className="rounded-lg border bg-muted/20 p-3">
+							<p className="mb-1 text-[11px] font-medium text-muted-foreground">
+								Owner
+							</p>
+							<p className="truncate font-medium">
+								{currentRow.owner?.name || "—"}
+							</p>
+						</div>
+						<div className="rounded-lg border bg-muted/20 p-3">
+							<p className="mb-1 text-[11px] font-medium text-muted-foreground">
+								Tenant
+							</p>
+							<p className="truncate font-medium tabular-nums">
+								{currentRow.tenant_id || "—"}
+							</p>
+						</div>
+						<div className="rounded-lg border bg-muted/20 p-3">
+							<p className="mb-1 text-[11px] font-medium text-muted-foreground">
+								Plan
+							</p>
+							<p className="truncate font-medium">
+								{currentRow.plan?.name || "—"}
+							</p>
+						</div>
 						<div className="rounded-lg border bg-muted/20 p-3">
 							<p className="mb-1 flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
 								<CalendarRange className="h-3 w-3" />

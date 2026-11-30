@@ -1,11 +1,12 @@
 // #/features/plans/server/plans.server.ts
 
-import type { FeatureFormData } from "#/features/plans/schema/features.schema.ts";
+import { normalizeFeature } from "#/features/features/server/features.server.ts";
 import type { PlanFormData } from "#/features/plans/schema/plans-form.schema.ts";
 import type { PlansListParams } from "#/features/plans/schema/plans-search.schema.ts";
 import type { FeatureRecord } from "#/features/plans/types/features.type.ts";
 import type {
 	CompanyOption,
+	PlanOption,
 	PlanRecord,
 	PlanStatus,
 } from "#/features/plans/types/plans.type.ts";
@@ -20,10 +21,6 @@ import { buildQueryParams } from "#/lib/query-builder.ts";
 import { api } from "#/server/api.server.ts";
 import type { PaginatedResponse } from "#/types";
 
-// Laravel API resources for plans and their features.
-const RESOURCE = "/plans";
-const FEATURES_RESOURCE = "/features";
-
 const PLAN_STATUSES: PlanStatus[] = [
 	"draft",
 	"active",
@@ -35,20 +32,6 @@ const PLAN_STATUSES: PlanStatus[] = [
 function normalizeStatus(value: unknown): PlanStatus {
 	const status = readText(value)?.toLowerCase();
 	return PLAN_STATUSES.find((item) => item === status) ?? "draft";
-}
-
-/** Normalizes an API payload into a feature record. */
-export function normalizeFeature(value: unknown): FeatureRecord | null {
-	const record = asRecord(value);
-	const id = readText(record.id, record.uuid);
-	if (!id) return null;
-
-	return {
-		id,
-		name: readText(record.name) ?? `Feature ${id}`,
-		code: readText(record.code, record.slug, record.key),
-		description: readText(record.description),
-	};
 }
 
 /** Normalizes an API payload into a plan record. */
@@ -101,7 +84,7 @@ export async function fetchPlans(
 	});
 
 	const { data } = await api.get<unknown>(
-		`${RESOURCE}${queryString ? `?${queryString}` : ""}`,
+		`/admin/plans${queryString ? `?${queryString}` : ""}`,
 	);
 
 	const root = asRecord(data);
@@ -122,7 +105,7 @@ export async function fetchPlans(
 			payload.last_page ?? Math.ceil(total / Math.max(perPage, 1)),
 		),
 		links: Array.isArray(payload.links) ? payload.links : [],
-		path: readText(payload.path) ?? RESOURCE,
+		path: readText(payload.path) ?? "/admin/plans",
 		per_page: perPage,
 		to: Number(payload.to ?? 0),
 		total,
@@ -133,7 +116,7 @@ export async function fetchPlans(
 /** Fetches a single plan by ID. */
 export async function fetchPlan(id: string): Promise<PlanRecord> {
 	const { data } = await api.get<unknown>(
-		`${RESOURCE}/${encodeURIComponent(id)}`,
+		`/admin/plans/${encodeURIComponent(id)}`,
 	);
 	const plan = normalizePlan(unwrapEntity(data) ?? data);
 	if (!plan) throw new Error("Plan record could not be parsed.");
@@ -144,7 +127,7 @@ export async function fetchPlan(id: string): Promise<PlanRecord> {
 export async function createPlanRequest(
 	payload: PlanFormData,
 ): Promise<PlanRecord> {
-	const { data } = await api.post<unknown>(RESOURCE, payload);
+	const { data } = await api.post<unknown>("/admin/plans", payload);
 	const plan = normalizePlan(unwrapEntity(data) ?? data);
 	if (!plan) throw new Error("Created plan could not be parsed.");
 	return plan;
@@ -156,7 +139,7 @@ export async function updatePlanRequest(
 	payload: PlanFormData,
 ): Promise<PlanRecord> {
 	const { data } = await api.put<unknown>(
-		`${RESOURCE}/${encodeURIComponent(id)}`,
+		`/admin/plans/${encodeURIComponent(id)}`,
 		payload,
 	);
 	const plan = normalizePlan(unwrapEntity(data) ?? data);
@@ -166,7 +149,7 @@ export async function updatePlanRequest(
 
 /** Deletes a plan from the backend. */
 export async function deletePlanRequest(id: string): Promise<void> {
-	await api.delete(`${RESOURCE}/${encodeURIComponent(id)}`);
+	await api.delete(`/admin/plans/${encodeURIComponent(id)}`);
 }
 
 /** Fetches companies available for plan assignment. */
@@ -184,21 +167,10 @@ export async function fetchCompanies(): Promise<CompanyOption[]> {
 	}
 }
 
-/** Fetches the feature catalog from the Laravel `features` resource. */
-export async function fetchFeatures(): Promise<FeatureRecord[]> {
-	const { data } = await api.get<unknown>(FEATURES_RESOURCE, {
-		params: { per_page: 100 },
-	});
-
-	return unwrapList(data)
-		.map(normalizeFeature)
-		.filter((item): item is FeatureRecord => item !== null);
-}
-
 /** Fetches the features currently assigned to a plan. */
 export async function fetchPlanFeatures(id: string): Promise<FeatureRecord[]> {
 	const { data } = await api.get<unknown>(
-		`${RESOURCE}/${encodeURIComponent(id)}`,
+		`/admin/plans/${encodeURIComponent(id)}`,
 		{ params: { include: "features" } },
 	);
 
@@ -212,7 +184,7 @@ export async function attachPlanFeatures(
 	featureIds: string[],
 ): Promise<PlanRecord> {
 	const { data } = await api.post<unknown>(
-		`${RESOURCE}/${encodeURIComponent(id)}/attach-features`,
+		`/admin/plans/${encodeURIComponent(id)}/attach-features`,
 		{ feature_ids: featureIds },
 	);
 
@@ -225,38 +197,32 @@ export async function syncPlanFeatures(
 	featureIds: string[],
 ): Promise<PlanRecord> {
 	const { data } = await api.post<unknown>(
-		`${RESOURCE}/${encodeURIComponent(id)}/sync-features`,
+		`/admin/plans/${encodeURIComponent(id)}/sync-features`,
 		{ feature_ids: featureIds },
 	);
 
 	return normalizePlan(unwrapEntity(data) ?? data) ?? fetchPlan(id);
 }
 
-/** Creates a feature in the catalog. */
-export async function createFeatureRequest(
-	payload: FeatureFormData,
-): Promise<FeatureRecord> {
-	const { data } = await api.post<unknown>(FEATURES_RESOURCE, payload);
-	const feature = normalizeFeature(unwrapEntity(data) ?? data);
-	if (!feature) throw new Error("Created feature could not be parsed.");
-	return feature;
+/** Normalizes a plan row into a picker option. */
+function normalizePlanOption(value: unknown): PlanOption | null {
+	const record = asRecord(value);
+	const id = readText(record.id, record.uuid);
+	if (!id) return null;
+	return { id, name: readText(record.name) };
 }
 
-/** Updates a feature in the catalog. */
-export async function updateFeatureRequest(
-	id: string,
-	payload: FeatureFormData,
-): Promise<FeatureRecord> {
-	const { data } = await api.put<unknown>(
-		`${FEATURES_RESOURCE}/${encodeURIComponent(id)}`,
-		payload,
-	);
-	const feature = normalizeFeature(unwrapEntity(data) ?? data);
-	if (!feature) throw new Error("Updated feature could not be parsed.");
-	return feature;
-}
-
-/** Deletes a feature from the catalog. */
-export async function deleteFeatureRequest(id: string): Promise<void> {
-	await api.delete(`${FEATURES_RESOURCE}/${encodeURIComponent(id)}`);
+/** `GET /admin/plans` reduced to the options used by assignment pickers. */
+export async function fetchPlanOptions(perPage = 100): Promise<PlanOption[]> {
+	try {
+		const { data } = await api.get<unknown>("/admin/plans", {
+			params: { per_page: perPage },
+		});
+		return unwrapList(data)
+			.map(normalizePlanOption)
+			.filter((item): item is PlanOption => item !== null);
+	} catch (error) {
+		console.error("Failed to load plans:", error);
+		return [];
+	}
 }

@@ -3,15 +3,22 @@ import type { FeatureRecord } from "#/features/subscriptions/types/features.type
 
 export type SubscriptionStatus = "draft" | "active" | "completed" | "archived";
 
-export interface CompanyRecord {
-	id: string | number;
+/** Owner profile attached to a subscription (from the owners feature). */
+export interface OwnerRecord {
+	id: string;
 	name?: string | null;
 }
 
 export interface SubscriptionRecord {
 	id: string;
-	company_id: string;
-	company?: CompanyRecord | null;
+	/** Owning profile from the owners feature. */
+	owner_id: string;
+	owner?: OwnerRecord | null;
+	/** Tenant (school/business) the subscription applies to. */
+	tenant_id?: string | null;
+	/** Plan bought by the subscription. */
+	plan_id?: string | null;
+	plan?: { id: string; name?: string | null } | null;
 	name: string;
 	description?: string | null;
 	start_date?: string | null;
@@ -20,7 +27,8 @@ export interface SubscriptionRecord {
 	features?: FeatureRecord[];
 }
 
-export interface CompanyOption {
-	id: string | number;
+/** Option shape used by the owner and tenant pickers. */
+export interface OwnerOption {
+	id: string;
 	name?: string | null;
 }
