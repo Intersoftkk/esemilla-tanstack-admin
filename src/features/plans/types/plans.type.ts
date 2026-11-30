@@ -1,5 +1,5 @@
 // #/features/plans/types/plans.type.ts
-import type { FeatureRecord } from "#/features/plans/types/features.type.ts";
+import type { FeatureRecord } from "#/features/features/types/features.type.ts";
 
 export type PlanStatus = "draft" | "active" | "completed" | "archived";
 

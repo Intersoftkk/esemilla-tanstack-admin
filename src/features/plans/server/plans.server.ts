@@ -1,7 +1,7 @@
 // #/features/plans/server/plans.server.ts
 
 import type { PlanFormData } from "#/features/plans/schema/plans-form.schema.ts";
-import type { FeatureRecord } from "#/features/plans/types/features.type.ts";
+import type { FeatureRecord } from "#/features/features/types/features.type.ts";
 import type {
 	PlanOption,
 	PlanRecord,
