@@ -1,0 +1,158 @@
+// #/features/permissions/components/role-permissions-table-columns.tsx
+
+import { type Column, createColumnHelper } from "@tanstack/react-table";
+import { DataTableColumnHeader } from "#/components/datatable/data-table-column-header.tsx";
+import { Checkbox } from "#/components/ui/checkbox";
+import { RolePermissionsTableRowActions } from "#/features/permissions/components/role-permissions-table-row-actions.tsx";
+import type { rolePermissionsTableFeatures } from "#/features/permissions/config/role-permissions.config.ts";
+import type {
+	RolePermissionRecord,
+} from "#/features/permissions/types/role-permissions.type.ts";
+import { cn } from "#/lib/utils";
+import {formatDate} from "#/lib/format.ts";
+
+type AnyColumn = Column<any, any, any>;
+
+/** Relaxes the column type for the shared datatable helpers. */
+const asAnyColumn = (column: unknown): AnyColumn => column as AnyColumn;
+
+const columnHelper = createColumnHelper<
+	typeof rolePermissionsTableFeatures,
+	RolePermissionRecord
+>();
+
+export const columns = columnHelper.columns([
+	columnHelper.display({
+		id: "select",
+		header: ({ table }) => (
+			<Checkbox
+				checked={
+					table.getIsAllPageRowsSelected() ||
+					(table.getIsSomePageRowsSelected() &&
+						!table.getIsAllPageRowsSelected() &&
+						"indeterminate")
+				}
+				onCheckedChange={(value) =>
+					table.toggleAllPageRowsSelected(Boolean(value))
+				}
+				aria-label="Select all"
+				className="translate-y-0.5"
+			/>
+		),
+		cell: ({ row }) => (
+			<Checkbox
+				checked={row.getIsSelected()}
+				onCheckedChange={(value) => row.toggleSelected(Boolean(value))}
+				aria-label="Select row"
+				className="translate-y-0.5"
+			/>
+		),
+		enableSorting: false,
+		enableHiding: false,
+		meta: {
+			className: cn(
+				"sticky left-0 z-10 rounded-tl",
+				"bg-background transition-colors duration-200 group-hover/row:bg-muted group-data-[state=selected]/row:bg-muted",
+			),
+		},
+	}),
+
+	columnHelper.accessor("name", {
+		header: ({ column }) => (
+			<DataTableColumnHeader column={asAnyColumn(column)} title="Name" />
+		),
+		cell: ({ row }) => (
+			<div className="flex min-w-60 items-center gap-3">
+				<div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-xs font-semibold text-primary ring-1 ring-inset ring-primary/10">
+					{row.original.name.charAt(0).toUpperCase()}
+				</div>
+				<div
+					className="max-w-xs truncate font-medium"
+					title={row.original.name}
+				>
+					{row.original.name}
+				</div>
+			</div>
+		),
+		meta: {
+			className: cn(
+				"sticky left-6",
+				"bg-background transition-colors duration-200 group-hover/row:bg-muted group-data-[state=selected]/row:bg-muted",
+			),
+		},
+	}),
+
+	columnHelper.accessor("tenant", {
+		header: ({ column }) => (
+			<DataTableColumnHeader column={asAnyColumn(column)} title="Tenant" />
+		),
+		cell: ({ row }) => (
+			<div
+				className="max-w-40 truncate text-muted-foreground"
+				title={row.original.tenant?.name ?? ""}
+			>
+				{row.original.tenant?.name || "—"}
+			</div>
+		),
+	}),
+
+	columnHelper.accessor("description", {
+		header: ({ column }) => (
+			<DataTableColumnHeader column={asAnyColumn(column)} title="Description" />
+		),
+		cell: ({ row }) => (
+			<div
+				className="max-w-xs truncate text-muted-foreground"
+				title={row.original.description ?? ""}
+			>
+				{row.original.description || "—"}
+			</div>
+		),
+	}),
+
+	columnHelper.accessor("start_date", {
+		header: ({ column }) => (
+			<DataTableColumnHeader column={asAnyColumn(column)} title="Start Date" />
+		),
+		cell: ({ row }) => (
+			<div className="text-muted-foreground tabular-nums">
+				{formatDate(row.original.start_date)}
+			</div>
+		),
+	}),
+
+	columnHelper.accessor("end_date", {
+		header: ({ column }) => (
+			<DataTableColumnHeader column={asAnyColumn(column)} title="End Date" />
+		),
+		cell: ({ row }) => (
+			<div className="text-muted-foreground tabular-nums">
+				{formatDate(row.original.end_date)}
+			</div>
+		),
+	}),
+
+	columnHelper.accessor("status", {
+		header: ({ column }) => (
+			<DataTableColumnHeader column={asAnyColumn(column)} title="Status" />
+		),
+		cell: ({ row }) => (
+			<div className="text-muted-foreground tabular-nums">
+				{formatDate(row.original.status)}
+			</div>
+		),
+	}),
+
+	columnHelper.display({
+		id: "actions",
+		cell: ({ row }) => <RolePermissionsTableRowActions row={row} />,
+		enableSorting: false,
+		enableHiding: false,
+		meta: {
+			className: cn(
+				"sticky right-0",
+				"bg-background transition-colors duration-200 group-hover/row:bg-muted group-data-[state=selected]/row:bg-muted",
+			),
+		},
+	}),
+]);

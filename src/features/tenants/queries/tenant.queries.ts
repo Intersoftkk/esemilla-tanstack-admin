@@ -1,7 +1,7 @@
 // #/features/tenants/queries/tenant.queries.ts
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import type { AdminListParams } from "#/features/platform/schema/admin-list.schema.ts";
+import type { AdminListParams } from "#/lib/admin-list.schema.ts";
 import { TENANT_KEYS } from "#/features/tenants/queries/tenant.keys.ts";
 import {
 	getPaginatedTenantsFn,

@@ -290,7 +290,7 @@ export function SecurityPage() {
 						</Button>
 						<Button size="sm" asChild>
 							<Link
-								to="/role-permissions"
+								to="/permissions"
 								search={{
 									search: "",
 									pageIndex: 1,

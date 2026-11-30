@@ -9,7 +9,7 @@ import {
 import {
 	adminListParamsSchema,
 	toQueryBuilderInput,
-} from "#/features/platform/schema/admin-list.schema.ts";
+} from "#/lib/admin-list.schema.ts";
 
 const idSchema = z.union([z.string(), z.number()]).transform(String);
 

@@ -5,7 +5,7 @@ import { fetchDomains } from "#/features/domains/server/domains.server.ts";
 import {
 	adminListParamsSchema,
 	toQueryBuilderInput,
-} from "#/features/platform/schema/admin-list.schema.ts";
+} from "#/lib/admin-list.schema.ts";
 
 /**
  * Server function: paginated custom domains.

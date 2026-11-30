@@ -27,10 +27,10 @@ import { Route as AuthedSchoolsRouteImport } from './routes/_authed/schools'
 import { Route as AuthedSettingsRouteImport } from './routes/_authed/settings'
 import { Route as AuthedNotificationsIndexRouteImport } from './routes/_authed/notifications.index'
 import { Route as AuthedPaymentsIndexRouteImport } from './routes/_authed/payments.index'
+import { Route as AuthedPermissionsIndexRouteImport } from './routes/_authed/permissions.index'
 import { Route as AuthedPlansIndexRouteImport } from './routes/_authed/plans.index'
 import { Route as AuthedProfileIndexRouteImport } from './routes/_authed/profile.index'
 import { Route as AuthedProfileChangePasswordRouteImport } from './routes/_authed/profile.change-password'
-import { Route as AuthedRolePermissionsIndexRouteImport } from './routes/_authed/role-permissions.index'
 import { Route as AuthedSchoolsSchoolIdRouteImport } from './routes/_authed/schools_.$schoolId'
 import { Route as AuthedSchoolsNewRouteImport } from './routes/_authed/schools_.new'
 import { Route as AuthedSecurityIndexRouteImport } from './routes/_authed/security.index'
@@ -127,6 +127,11 @@ const AuthedPaymentsIndexRoute = AuthedPaymentsIndexRouteImport.update({
   path: '/payments/',
   getParentRoute: () => AuthedRoute,
 } as any)
+const AuthedPermissionsIndexRoute = AuthedPermissionsIndexRouteImport.update({
+  id: '/permissions/',
+  path: '/permissions/',
+  getParentRoute: () => AuthedRoute,
+} as any)
 const AuthedPlansIndexRoute = AuthedPlansIndexRouteImport.update({
   id: '/plans/',
   path: '/plans/',
@@ -141,12 +146,6 @@ const AuthedProfileChangePasswordRoute =
   AuthedProfileChangePasswordRouteImport.update({
     id: '/profile/change-password',
     path: '/profile/change-password',
-    getParentRoute: () => AuthedRoute,
-  } as any)
-const AuthedRolePermissionsIndexRoute =
-  AuthedRolePermissionsIndexRouteImport.update({
-    id: '/role-permissions/',
-    path: '/role-permissions/',
     getParentRoute: () => AuthedRoute,
   } as any)
 const AuthedSchoolsSchoolIdRoute = AuthedSchoolsSchoolIdRouteImport.update({
@@ -201,9 +200,9 @@ export interface FileRoutesByFullPath {
   '/schools/new': typeof AuthedSchoolsNewRoute
   '/notifications/': typeof AuthedNotificationsIndexRoute
   '/payments/': typeof AuthedPaymentsIndexRoute
+  '/permissions/': typeof AuthedPermissionsIndexRoute
   '/plans/': typeof AuthedPlansIndexRoute
   '/profile/': typeof AuthedProfileIndexRoute
-  '/role-permissions/': typeof AuthedRolePermissionsIndexRoute
   '/security/': typeof AuthedSecurityIndexRoute
   '/subscriptions/': typeof AuthedSubscriptionsIndexRoute
   '/support/': typeof AuthedSupportIndexRoute
@@ -229,9 +228,9 @@ export interface FileRoutesByTo {
   '/schools/new': typeof AuthedSchoolsNewRoute
   '/notifications': typeof AuthedNotificationsIndexRoute
   '/payments': typeof AuthedPaymentsIndexRoute
+  '/permissions': typeof AuthedPermissionsIndexRoute
   '/plans': typeof AuthedPlansIndexRoute
   '/profile': typeof AuthedProfileIndexRoute
-  '/role-permissions': typeof AuthedRolePermissionsIndexRoute
   '/security': typeof AuthedSecurityIndexRoute
   '/subscriptions': typeof AuthedSubscriptionsIndexRoute
   '/support': typeof AuthedSupportIndexRoute
@@ -260,9 +259,9 @@ export interface FileRoutesById {
   '/_authed/schools_/new': typeof AuthedSchoolsNewRoute
   '/_authed/notifications/': typeof AuthedNotificationsIndexRoute
   '/_authed/payments/': typeof AuthedPaymentsIndexRoute
+  '/_authed/permissions/': typeof AuthedPermissionsIndexRoute
   '/_authed/plans/': typeof AuthedPlansIndexRoute
   '/_authed/profile/': typeof AuthedProfileIndexRoute
-  '/_authed/role-permissions/': typeof AuthedRolePermissionsIndexRoute
   '/_authed/security/': typeof AuthedSecurityIndexRoute
   '/_authed/subscriptions/': typeof AuthedSubscriptionsIndexRoute
   '/_authed/support/': typeof AuthedSupportIndexRoute
@@ -290,9 +289,9 @@ export interface FileRouteTypes {
     | '/schools/new'
     | '/notifications/'
     | '/payments/'
+    | '/permissions/'
     | '/plans/'
     | '/profile/'
-    | '/role-permissions/'
     | '/security/'
     | '/subscriptions/'
     | '/support/'
@@ -318,9 +317,9 @@ export interface FileRouteTypes {
     | '/schools/new'
     | '/notifications'
     | '/payments'
+    | '/permissions'
     | '/plans'
     | '/profile'
-    | '/role-permissions'
     | '/security'
     | '/subscriptions'
     | '/support'
@@ -348,9 +347,9 @@ export interface FileRouteTypes {
     | '/_authed/schools_/new'
     | '/_authed/notifications/'
     | '/_authed/payments/'
+    | '/_authed/permissions/'
     | '/_authed/plans/'
     | '/_authed/profile/'
-    | '/_authed/role-permissions/'
     | '/_authed/security/'
     | '/_authed/subscriptions/'
     | '/_authed/support/'
@@ -491,6 +490,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedPaymentsIndexRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/permissions/': {
+      id: '/_authed/permissions/'
+      path: '/permissions'
+      fullPath: '/permissions/'
+      preLoaderRoute: typeof AuthedPermissionsIndexRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/_authed/plans/': {
       id: '/_authed/plans/'
       path: '/plans'
@@ -510,13 +516,6 @@ declare module '@tanstack/react-router' {
       path: '/profile/change-password'
       fullPath: '/profile/change-password'
       preLoaderRoute: typeof AuthedProfileChangePasswordRouteImport
-      parentRoute: typeof AuthedRoute
-    }
-    '/_authed/role-permissions/': {
-      id: '/_authed/role-permissions/'
-      path: '/role-permissions'
-      fullPath: '/role-permissions/'
-      preLoaderRoute: typeof AuthedRolePermissionsIndexRouteImport
       parentRoute: typeof AuthedRoute
     }
     '/_authed/schools_/$schoolId': {
@@ -595,9 +594,9 @@ interface AuthedRouteChildren {
   AuthedSchoolsNewRoute: typeof AuthedSchoolsNewRoute
   AuthedNotificationsIndexRoute: typeof AuthedNotificationsIndexRoute
   AuthedPaymentsIndexRoute: typeof AuthedPaymentsIndexRoute
+  AuthedPermissionsIndexRoute: typeof AuthedPermissionsIndexRoute
   AuthedPlansIndexRoute: typeof AuthedPlansIndexRoute
   AuthedProfileIndexRoute: typeof AuthedProfileIndexRoute
-  AuthedRolePermissionsIndexRoute: typeof AuthedRolePermissionsIndexRoute
   AuthedSecurityIndexRoute: typeof AuthedSecurityIndexRoute
   AuthedSubscriptionsIndexRoute: typeof AuthedSubscriptionsIndexRoute
   AuthedSupportIndexRoute: typeof AuthedSupportIndexRoute
@@ -619,9 +618,9 @@ const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedSchoolsNewRoute: AuthedSchoolsNewRoute,
   AuthedNotificationsIndexRoute: AuthedNotificationsIndexRoute,
   AuthedPaymentsIndexRoute: AuthedPaymentsIndexRoute,
+  AuthedPermissionsIndexRoute: AuthedPermissionsIndexRoute,
   AuthedPlansIndexRoute: AuthedPlansIndexRoute,
   AuthedProfileIndexRoute: AuthedProfileIndexRoute,
-  AuthedRolePermissionsIndexRoute: AuthedRolePermissionsIndexRoute,
   AuthedSecurityIndexRoute: AuthedSecurityIndexRoute,
   AuthedSubscriptionsIndexRoute: AuthedSubscriptionsIndexRoute,
   AuthedSupportIndexRoute: AuthedSupportIndexRoute,
@@ -639,12 +638,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-  }
-}
