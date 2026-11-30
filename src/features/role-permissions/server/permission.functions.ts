@@ -6,18 +6,18 @@ import {
   permissionSearchSchema,
   updatePermissionSchema,
   getPermissionByIdSchema,
-} from '#/features/auth/schema/role-permission.schema.ts'
+} from '#/features/role-permissions/schema/permission.schema.ts'
 import {
   fetchPermissions,
   fetchPermissionById,
   createPermissionRequest,
   updatePermissionRequest,
   deletePermissionRequest,
-} from '#/features/auth/server/permission.server.ts'
+} from '#/features/role-permissions/server/permission.server.ts'
 import type {
   PermissionRecord,
   GroupedPermissions,
-} from '#/features/auth/types/role-permission.types.ts'
+} from '#/features/role-permissions/types/permissions.type.ts'
 
 export const getPermissionsFn = createServerFn({ method: 'GET' })
   .validator((data?: unknown) => permissionSearchSchema.parse(data ?? {}))

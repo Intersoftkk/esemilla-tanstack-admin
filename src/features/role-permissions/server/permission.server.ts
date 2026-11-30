@@ -1,4 +1,4 @@
-// #/features/auth/server/permission.server.ts
+// #/features/role-permissions/server/permission.server.ts
 
 import { api } from '#/server/api.server.ts'
 import { buildQueryString } from '#/utils/query-builder.ts'
@@ -6,8 +6,8 @@ import type { QueryBuilderInput } from '#/utils/query-builder.ts'
 import type {
   PermissionRecord,
   GroupedPermissions,
-} from '#/features/auth/types/role-permission.types.ts'
-import type { PermissionFormData } from '#/features/auth/schema/role-permission.schema.ts'
+} from '#/features/role-permissions/types/permissions.type.ts'
+import type { PermissionFormData } from '#/features/role-permissions/schema/permission.schema.ts'
 
 /**
  * Fetch permissions grouped by module using Spatie QueryBuilder query parameters

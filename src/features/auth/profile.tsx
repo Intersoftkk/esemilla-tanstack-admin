@@ -128,8 +128,8 @@ export function ProfilePage() {
 					{roles.length > 0 ? (
 						<div className="mt-3 flex flex-wrap gap-1.5">
 							{roles.map((role) => (
-								<Badge key={role.id} variant="secondary">
-									{role.name}
+								<Badge key={typeof role === "string" ? role : role.id} variant="secondary">
+									{typeof role === "string" ? role : role.name}
 								</Badge>
 							))}
 						</div>

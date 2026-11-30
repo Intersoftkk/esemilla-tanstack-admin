@@ -1,13 +1,12 @@
 // #/features/role-permissions/server/role.server.ts
 
-import type { RolePermissionFormData } from "#/features/role-permissions/schema/role-permissions-form.schema.ts";
-import type { RolePermissionRecord } from "#/features/role-permissions/types/role-permissions.type.ts";
+import type { RoleFormData } from "#/features/role-permissions/schema/role-api.schema.ts";
 
 import { api } from '#/server/api.server.ts'
 import { buildQueryString } from '#/utils/query-builder.ts'
 import type { QueryBuilderInput } from '#/utils/query-builder.ts'
 import type { PaginatedResponse } from '#/types'
-import type { Role } from '#/features/auth/types/role-permission.type.ts'
+import type { Role } from '#/features/role-permissions/types/role.type.ts'
 
 /**
  * Fetch paginated roles using Spatie QueryBuilder query parameters
@@ -35,7 +34,7 @@ export async function fetchRoles(params?: QueryBuilderInput): Promise<Role[]> {
  * Fetch single role by ID with optional includes
  */
 export async function fetchRoleById(
-  id: number,
+  id: number | string,
   params?: Pick<QueryBuilderInput, 'include' | 'fields'>,
 ): Promise<Role> {
   const qs = params ? buildQueryString(params) : ''
@@ -60,7 +59,7 @@ export async function createRoleRequest(formData: RoleFormData): Promise<Role> {
  * Update an existing role
  */
 export async function updateRoleRequest(
-  id: number,
+  id: number | string,
   formData: Partial<RoleFormData>,
 ): Promise<Role> {
   const { data } = await api.put<{ data: Role }>(
@@ -74,7 +73,7 @@ export async function updateRoleRequest(
  * Delete a role
  */
 export async function deleteRoleRequest(
-  id: number,
+  id: number | string,
 ): Promise<{ success: boolean }> {
   await api.delete(`/admin/user/roles/${id}`)
   return { success: true }

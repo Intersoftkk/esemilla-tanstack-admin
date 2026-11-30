@@ -1,3 +1,5 @@
+import type { RolePermission } from "#/features/role-permissions/types/permissions.type.ts";
+import type { AssignmentFormData } from "#/features/role-permissions/schema/assignment.schema.ts";
 // #/features/auth/server/role-permission.server.ts
 
 import { api } from '#/server/api.server.ts'
@@ -57,7 +59,7 @@ export async function fetchRolePermissionById(
  */
 export async function syncRolePermissionsRequest(
   roleId: number | string,
-  formData: RolePermissionFormData | { permissions: string[] },
+  formData: AssignmentFormData,
 ): Promise<RolePermission> {
   const { data } = await api.post<{ data: RolePermission }>(
     `/school/user/roles/${roleId}/permissions`,

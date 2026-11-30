@@ -31,7 +31,7 @@ import {
 import {
 	type RolePermissionFormData,
 	rolePermissionSchema,
-} from "#/features/role-permissions/schema/role-permissions-form.schema.ts";
+} from "#/features/role-permissions/schema/role-form.schema.ts";
 import type { RolePermissionRecord } from "#/features/role-permissions/types/role-permissions.type.ts";
 
 interface Props {

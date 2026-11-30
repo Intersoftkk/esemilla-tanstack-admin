@@ -8,7 +8,7 @@ import { RolePermissionsDialogs } from "#/features/role-permissions/components/r
 import { RolePermissionsPrimaryButtons } from "#/features/role-permissions/components/role-permissions-primary-buttons.tsx";
 import { RolePermissionsTable } from "#/features/role-permissions/components/role-permissions-table.tsx";
 import RolePermissionsProvider from "#/features/role-permissions/context/role-permissions-context.tsx";
-import type { RolePermissionSearch } from "#/features/role-permissions/schema/role-permissions-search.schema.ts";
+import type { RolePermissionSearch } from "#/features/role-permissions/schema/role-search.schema.ts";
 import type { NavigateFn } from "#/hooks/use-table-url-state";
 
 interface RolePermissionsPageProps {
