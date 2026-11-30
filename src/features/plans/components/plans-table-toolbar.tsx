@@ -49,23 +49,6 @@ interface Props {
 
 type ArrayFilterKey = Exclude<keyof PlanFilters, "search">;
 
-const FILTER_GROUP_META: Array<{
-	key: ArrayFilterKey;
-	label: string;
-	options: Array<{ label: string; value: string }>;
-}> = [
-	{ key: "is_active", label: "Active", options: planActiveOptions },
-	{ key: "is_free", label: "Pricing", options: planPricingOptions },
-	{ key: "billing_period", label: "Period", options: billingPeriodOptions },
-	{
-		key: "billing_interval",
-		label: "Interval",
-		options: billingIntervalOptions,
-	},
-	{ key: "currency", label: "Currency", options: planCurrencyOptions },
-	{ key: "trial_days", label: "Trial", options: planTrialDaysOptions },
-];
-
 /** Search, faceted filters, active chips, and utility controls for the plans table. */
 export function PlansTableToolbar({
 	table,
@@ -86,21 +69,31 @@ export function PlansTableToolbar({
 		});
 	};
 
-	const activeChips = FILTER_GROUP_META.flatMap((group) =>
-		filters[group.key].map((rawValue) => {
-			const matched = group.options.find((opt) => opt.value === rawValue);
-			return {
-				id: `${group.key}-${rawValue}`,
-				key: group.key,
-				rawValue,
-				label: group.label,
-				displayValue: matched?.label ?? rawValue,
-			};
-		}),
-	);
+	const getFilterChips = (
+		key: ArrayFilterKey,
+		label: string,
+		options: ReadonlyArray<{ label: string; value: string }>,
+	) =>
+		filters[key].map((rawValue) => ({
+			id: `${key}-${rawValue}`,
+			key,
+			rawValue,
+			label,
+			displayValue:
+				options.find((option) => option.value === rawValue)?.label ?? rawValue,
+		}));
+
+	const activeChips = [
+		...getFilterChips("is_active", "Active", planActiveOptions),
+		...getFilterChips("is_free", "Pricing", planPricingOptions),
+		...getFilterChips("billing_period", "Period", billingPeriodOptions),
+		...getFilterChips("billing_interval", "Interval", billingIntervalOptions),
+		...getFilterChips("currency", "Currency", planCurrencyOptions),
+		...getFilterChips("trial_days", "Trial", planTrialDaysOptions),
+	];
 
 	return (
-		<div className="flex flex-col gap-2.5 rounded-xl border bg-card/60 p-3 shadow-xs">
+		<div className="flex flex-col gap-2.5">
 			<div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
 				<div className="flex flex-1 flex-wrap items-center gap-2">
 					<SearchField
