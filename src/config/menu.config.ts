@@ -80,7 +80,7 @@ export const adminNavigation: Array<NavGroup> = [
 			{
 				title: "Role Permissions",
 				description: "Roles, permissions and their assignments",
-				url: "/role-permissions",
+				url: "/permissions",
 				icon: ShieldCheck,
 				permissions: [PLATFORM_PERMISSIONS.PlatformRolePermissionView],
 			},

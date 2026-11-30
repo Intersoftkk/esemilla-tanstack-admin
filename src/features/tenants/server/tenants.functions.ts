@@ -5,7 +5,7 @@ import { z } from "zod";
 import {
 	adminListParamsSchema,
 	toQueryBuilderInput,
-} from "#/features/platform/schema/admin-list.schema.ts";
+} from "#/lib/admin-list.schema.ts";
 import {
 	fetchPaginatedTenants,
 	fetchTenantById,

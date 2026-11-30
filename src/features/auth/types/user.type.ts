@@ -1,5 +1,5 @@
-import type { PermissionRecord } from "#/features/role-permissions/types/permissions.type.ts";
-import type { Role } from "#/features/role-permissions/types/role.type.ts";
+import type { PermissionRecord } from "#/features/permissions/types/permissions.type.ts";
+import type { Role } from "#/features/permissions/types/role.type.ts";
 
 // #/features/auth/types/user.type.ts
 
