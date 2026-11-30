@@ -1,24 +1,19 @@
-import { useForm } from "@tanstack/react-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useServerFn } from "@tanstack/react-start";
 import { Eye, EyeOff, Loader, Lock } from "lucide-react";
 import { useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
+import { InputField } from "#/components/fields/input-field.tsx";
 import { Button } from "#/components/ui/button";
-import { Field, FieldError, FieldLabel } from "#/components/ui/field";
-import { Input } from "#/components/ui/input";
 import { PasswordStrength } from "#/features/auth/components/password-strength.tsx";
-import { changePasswordSchema } from "#/features/auth/schema/change-password.schema";
+import {
+	changePasswordSchema,
+	type ChangePasswordFormData,
+} from "#/features/auth/schema/change-password.schema";
 import { changePasswordFn } from "#/features/auth/server/auth.functions";
 import { cn } from "#/lib/utils";
-
-function fieldErrorMessage(error: unknown): string | null {
-	if (typeof error === "string") return error;
-	if (error && typeof error === "object" && "message" in error) {
-		return String(error.message);
-	}
-	return null;
-}
 
 const FIELDS = [
 	{
@@ -50,136 +45,106 @@ export function ChangePasswordForm() {
 		newPassword: false,
 		confirmPassword: false,
 	});
-
-	const form = useForm({
+	const form = useForm<ChangePasswordFormData>({
 		defaultValues: {
 			currentPassword: "",
 			newPassword: "",
 			confirmPassword: "",
 		},
-		validators: { onSubmit: changePasswordSchema },
-		onSubmit: async ({ value }) => {
-			try {
-				await changePassword({ data: value });
-				toast.success("Password changed successfully.");
-				form.reset();
-			} catch (error: unknown) {
-				const err = error as {
-					message?: string;
-					errors?: Record<string, string[]>;
-				};
-				for (const field of FIELDS) {
-					const message = err.errors?.[field.serverKey]?.[0];
-					if (!message) continue;
-					form.setFieldMeta(field.name, (meta) => ({
-						...meta,
-						errorMap: { ...meta.errorMap, onSubmit: message },
-					}));
+		resolver: zodResolver(changePasswordSchema),
+	});
+	const newPassword = useWatch({ control: form.control, name: "newPassword" });
+
+	const onSubmit = form.handleSubmit(async (value) => {
+		try {
+			await changePassword({ data: value });
+			toast.success("Password changed successfully.");
+			form.reset();
+		} catch (error: unknown) {
+			const err = error as {
+				message?: string;
+				errors?: Record<string, string[]>;
+			};
+			for (const field of FIELDS) {
+				const message = err.errors?.[field.serverKey]?.[0];
+				if (message) {
+					form.setError(field.name, { type: "server", message });
 				}
-				form.setErrorMap({
-					onSubmit: {
-						form: err.message || "Password change failed. Please try again.",
-						fields: {},
-					},
-				});
 			}
-		},
+			form.setError("root.server", {
+				type: "server",
+				message: err.message || "Password change failed. Please try again.",
+			});
+		}
 	});
 
 	return (
-		<form
-			className="space-y-5"
-			onSubmit={(event) => {
-				event.preventDefault();
-				event.stopPropagation();
-				void form.handleSubmit();
-			}}
-		>
-			<form.Subscribe selector={(state) => state.errorMap.onSubmit}>
-				{(error) =>
-					error ? (
-						<div className="rounded-md border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive">
-							{typeof error === "string"
-								? error
-								: "Password change failed. Please try again."}
-						</div>
-					) : null
-				}
-			</form.Subscribe>
+		<form className="space-y-5" onSubmit={onSubmit}>
+			{form.formState.errors.root?.server?.message ? (
+				<div className="rounded-md border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive">
+					{form.formState.errors.root.server.message}
+				</div>
+			) : null}
 
-			{FIELDS.map((config) => (
-				<form.Field key={config.name} name={config.name}>
-					{(field) => {
-						const message = field.state.meta.errors
-							.map(fieldErrorMessage)
-							.find(Boolean);
-						const shown = visible[field.name as FieldName];
-						return (
-							<Field data-invalid={message ? "true" : undefined}>
-								<FieldLabel htmlFor={field.name}>
-									{config.label}{" "}
-									<span className="ml-1 text-destructive">*</span>
-								</FieldLabel>
-								<div className="relative">
-									<Lock className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-									<Input
-										id={field.name}
-										name={field.name}
-										type={shown ? "text" : "password"}
-										autoComplete={config.autoComplete}
-										placeholder="********"
-										className="pr-10 pl-10"
-										value={field.state.value}
-										onBlur={field.handleBlur}
-										onChange={(event) => field.handleChange(event.target.value)}
-										aria-invalid={!!message}
-									/>
-									<button
-										type="button"
-										tabIndex={-1}
-										className={cn(
-											"absolute top-0 right-0 flex h-full items-center px-3 text-muted-foreground",
-											"hover:text-foreground",
-										)}
-										aria-label={shown ? "Hide password" : "Show password"}
-										onClick={() =>
-											setVisible((prev) => ({
-												...prev,
-												[field.name]: !prev[field.name as FieldName],
-											}))
-										}
-									>
-										{shown ? (
-											<EyeOff className="h-4 w-4" />
-										) : (
-											<Eye className="h-4 w-4" />
-										)}
-									</button>
-								</div>
-								{config.name === "newPassword" ? (
-									<PasswordStrength password={field.state.value} />
-								) : null}
-								{message && <FieldError>{message}</FieldError>}
-							</Field>
-						);
-					}}
-				</form.Field>
-			))}
+			{FIELDS.map((field) => {
+				const shown = visible[field.name];
+				return (
+					<div key={field.name} className="space-y-2">
+						<InputField
+							control={form.control}
+							name={field.name}
+							label={field.label}
+							required
+							type={shown ? "text" : "password"}
+							autoComplete={field.autoComplete}
+							placeholder="********"
+							leftIcon={Lock}
+							inputClassName="pr-10"
+							rightElement={
+								<button
+									type="button"
+									tabIndex={-1}
+									className={cn(
+										"absolute top-0 right-0 flex h-full items-center px-3 text-muted-foreground",
+										"hover:text-foreground",
+									)}
+									aria-label={shown ? "Hide password" : "Show password"}
+									onClick={() =>
+										setVisible((previous) => ({
+											...previous,
+											[field.name]: !previous[field.name],
+										}))
+									}
+								>
+									{shown ? (
+										<EyeOff className="h-4 w-4" aria-hidden="true" />
+									) : (
+										<Eye className="h-4 w-4" aria-hidden="true" />
+									)}
+								</button>
+							}
+						/>
+						{field.name === "newPassword" ? (
+							<PasswordStrength password={newPassword ?? ""} />
+						) : null}
+					</div>
+				);
+			})}
 
-			<form.Subscribe selector={(state) => state.isSubmitting}>
-				{(isSubmitting) => (
-					<Button type="submit" className="w-full" disabled={isSubmitting}>
-						{isSubmitting ? (
-							<>
-								<Loader className="mr-2 h-4 w-4 animate-spin" />
-								Changing password...
-							</>
-						) : (
-							"Change password"
-						)}
-					</Button>
+			<Button
+				type="submit"
+				className="w-full"
+				disabled={form.formState.isSubmitting}
+			>
+				{form.formState.isSubmitting ? (
+					<>
+						<Loader className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
+						Changing password...
+					</>
+				) : (
+					"Change password"
 				)}
-			</form.Subscribe>
+			</Button>
 		</form>
 	);
 }
