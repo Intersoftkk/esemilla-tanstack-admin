@@ -26,6 +26,10 @@ const updatePlanSchema = z.object({
 	payload: planSchema,
 });
 
+const bulkUpdatePlansSchema = z.object({
+	items: z.array(updatePlanSchema).min(1),
+});
+
 /**
  * Server function: paginated plans list.
  */
@@ -53,6 +57,18 @@ export const createPlanFn = createServerFn({ method: "POST" })
 export const updatePlanFn = createServerFn({ method: "POST" })
 	.validator((data: unknown) => updatePlanSchema.parse(data))
 	.handler(async ({ data }) => updatePlanRequest(data.id, data.payload));
+
+/**
+ * Server function: update several plans in one request.
+ */
+export const updatePlansFn = createServerFn({ method: "POST" })
+	.validator((data: unknown) => bulkUpdatePlansSchema.parse(data))
+	.handler(async ({ data }) => {
+		await Promise.all(
+			data.items.map((item) => updatePlanRequest(item.id, item.payload)),
+		);
+		return { updated: data.items.length };
+	});
 
 /**
  * Server function: delete a plan.

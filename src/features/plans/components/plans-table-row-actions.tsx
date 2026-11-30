@@ -1,7 +1,7 @@
 // #/features/plans/components/plans-table-row-actions.tsx
 
 import type { Row } from "@tanstack/react-table";
-import { Edit, EllipsisVertical, Eye, Settings2, Trash2 } from "lucide-react";
+import { Edit, EllipsisVertical, Eye, Trash2 } from "lucide-react";
 
 import { Button } from "#/components/ui/button";
 import {
@@ -64,21 +64,6 @@ export function PlansTableRowActions({ row }: PlansTableRowActionsProps) {
 						Edit
 						<DropdownMenuShortcut>
 							<Edit size={16} />
-						</DropdownMenuShortcut>
-					</DropdownMenuItem>
-				</PermissionGuard>
-
-				<PermissionGuard permissions={[PLATFORM_PERMISSIONS.PlatformPlanEdit]}>
-					<DropdownMenuItem
-						className="w-full cursor-pointer"
-						onClick={() => {
-							setCurrentRow(row.original);
-							setOpen("features");
-						}}
-					>
-						Features
-						<DropdownMenuShortcut>
-							<Settings2 size={16} />
 						</DropdownMenuShortcut>
 					</DropdownMenuItem>
 				</PermissionGuard>

@@ -7,7 +7,6 @@ import {
 	Eye,
 	Hash,
 	Repeat,
-	Settings2,
 	Sparkles,
 } from "lucide-react";
 
@@ -36,7 +35,6 @@ interface Props {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 	onEdit?: () => void;
-	onManageFeatures?: () => void;
 }
 
 /** Formats a nullable integer while preserving zero values. */
@@ -102,7 +100,6 @@ export function PlansViewDialog({
 	open,
 	onOpenChange,
 	onEdit,
-	onManageFeatures,
 }: Props) {
 	const featuresQuery = usePlanFeaturesQuery(currentRow?.id, open);
 	const features = featuresQuery.data ?? currentRow?.features ?? [];
@@ -221,37 +218,18 @@ export function PlansViewDialog({
 					)}
 
 					<div className="rounded-lg border p-3">
-						<div className="mb-2.5 flex items-center justify-between gap-2">
-							<div className="flex items-center gap-1.5">
-								<Sparkles className="h-3.5 w-3.5 text-primary" />
-								<p className="text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
-									Features
-								</p>
-								{!featuresQuery.isLoading && (
-									<Badge
-										variant="secondary"
-										className="h-5 px-1.5 text-[10px] tabular-nums"
-									>
-										{features.length}
-									</Badge>
-								)}
-							</div>
-
-							{onManageFeatures && (
-								<PermissionGuard
-									permissions={[PLATFORM_PERMISSIONS.PlatformPlanEdit]}
+						<div className="mb-2.5 flex items-center gap-1.5">
+							<Sparkles className="h-3.5 w-3.5 text-primary" />
+							<p className="text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
+								Features
+							</p>
+							{!featuresQuery.isLoading && (
+								<Badge
+									variant="secondary"
+									className="h-5 px-1.5 text-[10px] tabular-nums"
 								>
-									<Button
-										type="button"
-										variant="ghost"
-										size="sm"
-										className="h-7 px-2 text-xs"
-										onClick={onManageFeatures}
-									>
-										<Settings2 className="mr-1 h-3 w-3" />
-										Manage
-									</Button>
-								</PermissionGuard>
+									{features.length}
+								</Badge>
 							)}
 						</div>
 
