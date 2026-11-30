@@ -43,6 +43,7 @@ import { usePlans } from "#/features/plans/context/plans-context.tsx";
 import { usePlansPaginateQuery } from "#/features/plans/queries/plan.queries.ts";
 import {
 	EMPTY_PLAN_FILTERS,
+	hasActivePlanFilters,
 	type PlanFilters,
 	type PlanSearch,
 } from "#/features/plans/schema/plans-search.schema.ts";
@@ -90,8 +91,12 @@ export function PlansTable({ search, navigate }: Props) {
 	const [filters, setFilters] = useState<PlanFilters>({
 		...EMPTY_PLAN_FILTERS,
 		search: search.search ?? "",
-		created_by_ids: search.created_by_ids ?? [],
-		status: search.status ?? [],
+		is_active: search.is_active ?? [],
+		is_free: search.is_free ?? [],
+		billing_period: search.billing_period ?? [],
+		billing_interval: search.billing_interval ?? [],
+		currency: search.currency ?? [],
+		trial_days: search.trial_days ?? [],
 	});
 
 	const debouncedFilters = useDebounce(filters, 500);
@@ -162,6 +167,8 @@ export function PlansTable({ search, navigate }: Props) {
 		rowCount: tableData?.total ?? 0,
 	});
 
+	const activeFilters = hasActivePlanFilters(filters);
+
 	return (
 		<div className="space-y-4">
 			<PlansStats
@@ -208,13 +215,13 @@ export function PlansTable({ search, navigate }: Props) {
 						</EmptyMedia>
 						<EmptyTitle>No plans found</EmptyTitle>
 						<EmptyDescription>
-							{hasActiveFiltersValue(filters)
+							{activeFilters
 								? "Try adjusting your search or filters."
 								: "Create a plan to start tracking performance cycles."}
 						</EmptyDescription>
 					</EmptyHeader>
 					<EmptyContent>
-						{hasActiveFiltersValue(filters) ? (
+						{activeFilters ? (
 							<Button
 								variant="outline"
 								size="sm"
@@ -303,16 +310,7 @@ export function PlansTable({ search, navigate }: Props) {
 				/>
 			) : null}
 
-			<PlansBulkActions table={table as unknown as TableInstance<any, any>} />
+			<PlansBulkActions table={table} />
 		</div>
-	);
-}
-
-/** Checks whether any filter is active, for the empty-state message. */
-function hasActiveFiltersValue(filters: PlanFilters): boolean {
-	return Boolean(
-		filters.search.trim() ||
-			filters.created_by_ids.length ||
-			filters.status.length,
 	);
 }

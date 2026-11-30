@@ -33,18 +33,7 @@ export function DashboardPage() {
 				actions={
 					<>
 						<Button variant="outline" size="sm" asChild>
-							<Link
-								to="/plans"
-								search={{
-									search: "",
-									pageIndex: 1,
-									pageSize: 10,
-									created_by_ids: [],
-									status: [],
-								}}
-							>
-								View plans
-							</Link>
+							<Link to="/plans">View plans</Link>
 						</Button>
 						<Button size="sm" asChild>
 							<Link to="/schools/new">

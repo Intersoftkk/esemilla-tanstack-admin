@@ -18,4 +18,6 @@ export const PLAN_KEYS = {
 	/** Key for the features assigned to a plan. */
 	planFeatures: (id: string | number) =>
 		[...PLAN_KEYS.features(), String(id)] as const,
+	/** Key for plan picker options. */
+	options: () => [...PLAN_KEYS.all, "options"] as const,
 };
