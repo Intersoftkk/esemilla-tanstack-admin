@@ -5,7 +5,6 @@ import { useEffect, useRef } from "react";
 import { FeaturesManagerDialog } from "#/features/plans/components/dialogs/features-manager-dialog.tsx";
 import { PlansActionDialog } from "#/features/plans/components/dialogs/plans-action-dialog.tsx";
 import { PlansDeleteDialog } from "#/features/plans/components/dialogs/plans-delete-dialog.tsx";
-import { PlansFeaturesDialog } from "#/features/plans/components/dialogs/plans-features-dialog.tsx";
 import { PlansViewDialog } from "#/features/plans/components/dialogs/plans-view-dialog.tsx";
 import { usePlans } from "#/features/plans/context/plans-context.tsx";
 
@@ -74,25 +73,12 @@ export function PlansDialogs() {
 							}
 						}}
 						onEdit={() => setOpen("edit")}
-						onManageFeatures={() => setOpen("features")}
 						currentRow={currentRow}
 					/>
 
 					<PlansDeleteDialog
 						key={`plans-delete-${currentRow.id}`}
 						open={open === "delete"}
-						onOpenChange={(nextOpen) => {
-							if (!nextOpen) {
-								setOpen(null);
-								clearRow();
-							}
-						}}
-						currentRow={currentRow}
-					/>
-
-					<PlansFeaturesDialog
-						key={`plans-features-${currentRow.id}`}
-						open={open === "features"}
 						onOpenChange={(nextOpen) => {
 							if (!nextOpen) {
 								setOpen(null);

@@ -3,13 +3,7 @@ import React, { useState } from "react";
 import type { PlanRecord } from "#/features/plans/types/plans.type.ts";
 import useDialogState from "#/hooks/use-dialog-state";
 
-type PlansDialogType =
-	| "add"
-	| "view"
-	| "edit"
-	| "delete"
-	| "features"
-	| "feature-manager";
+type PlansDialogType = "add" | "view" | "edit" | "delete" | "feature-manager";
 
 interface PlansContextType {
 	open: PlansDialogType | null;
