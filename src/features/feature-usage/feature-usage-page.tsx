@@ -148,7 +148,7 @@ export function FeatureUsagePage() {
 
 			<AdminListTable
 				columns={columns}
-				rows={data?.items ?? []}
+				rows={data?.data ?? []}
 				getRowId={(row) => row.id}
 				isLoading={isLoading}
 				errorMessage={error instanceof Error ? error.message : null}
@@ -161,7 +161,7 @@ export function FeatureUsagePage() {
 					},
 					placeholder: "Search by tenant or feature…",
 				}}
-				meta={data?.meta}
+				meta={data}
 				onPageChange={setPage}
 			/>
 		</div>

@@ -103,7 +103,7 @@ export function AdminsPage() {
 
 			<AdminListTable
 				columns={columns}
-				rows={data?.items ?? []}
+				rows={data?.data ?? []}
 				getRowId={(row) => row.id}
 				isLoading={isLoading}
 				errorMessage={error instanceof Error ? error.message : null}
@@ -116,7 +116,7 @@ export function AdminsPage() {
 					},
 					placeholder: "Search admins…",
 				}}
-				meta={data?.meta}
+				meta={data}
 				onPageChange={setPage}
 			/>
 		</div>

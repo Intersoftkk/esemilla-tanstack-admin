@@ -1,5 +1,6 @@
 // #/features/platform/schema/admin-list.schema.ts
 import { z } from "zod";
+import type { PaginatedResponse } from "#/types";
 
 /** Shared list parameters for the platform admin endpoints (Spatie query builder). */
 export const adminListParamsSchema = z.object({
@@ -13,17 +14,8 @@ export const adminListParamsSchema = z.object({
 
 export type AdminListParams = z.infer<typeof adminListParamsSchema>;
 
-export interface AdminListMeta {
-	total: number;
-	page: number;
-	perPage: number;
-	lastPage: number;
-}
-
-export interface AdminListResult<T> {
-	items: Array<T>;
-	meta: AdminListMeta;
-}
+/** Raw paginated API response returned by platform admin endpoints. */
+export type AdminListResult<T> = PaginatedResponse<T>;
 
 /**
  * Turns the shared list params into the query string Laravel's Spatie query

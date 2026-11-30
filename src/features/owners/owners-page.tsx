@@ -87,7 +87,7 @@ export function OwnersPage() {
 
 			<AdminListTable
 				columns={columns}
-				rows={data?.items ?? []}
+				rows={data?.data ?? []}
 				getRowId={(row) => row.id}
 				isLoading={isLoading}
 				errorMessage={error instanceof Error ? error.message : null}
@@ -100,7 +100,7 @@ export function OwnersPage() {
 					},
 					placeholder: "Search owners…",
 				}}
-				meta={data?.meta}
+				meta={data}
 				onPageChange={setPage}
 			/>
 		</div>

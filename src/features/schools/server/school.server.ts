@@ -11,8 +11,8 @@ import { ApiError, api } from "#/server/api.server.ts";
 
 export async function fetchSchools(
 	filters?: SchoolListFilters,
-): Promise<unknown> {
-	const { data } = await api.get<unknown>("/admin/tenants", {
+): Promise<School[]> {
+	const { data } = await api.get<School[]>("/admin/tenants", {
 		params: {
 			include: "plan",
 			per_page: 100,
@@ -25,7 +25,7 @@ export async function fetchSchools(
 }
 
 export async function fetchSchoolById(id: string): Promise<School> {
-	const { data } = await api.get<unknown>(
+	const { data } = await api.get<School>(
 		`/admin/tenants/${encodeURIComponent(id)}`,
 		{ params: { include: "plan" } },
 	);
@@ -36,7 +36,7 @@ export async function fetchSchoolById(id: string): Promise<School> {
 export async function createSchoolRequest(
 	payload: OnboardSchoolPayload,
 ): Promise<School | null> {
-	const { data } = await api.post<unknown>("/admin/tenants", payload);
+	const { data } = await api.post<School | null>("/admin/tenants", payload);
 
 	return data;
 }
@@ -45,7 +45,7 @@ export async function updateSchoolRequest(
 	id: string,
 	payload: UpdateSchoolPayload,
 ): Promise<School | null> {
-	const { data } = await api.put<unknown>(
+	const { data } = await api.put<School | null>(
 		`/admin/tenants/${encodeURIComponent(id)}`,
 		payload,
 	);
@@ -56,7 +56,7 @@ export async function updateSchoolStatusRequest(
 	id: string,
 	status: SchoolStatus,
 ): Promise<School | null> {
-	const { data } = await api.patch<unknown>(
+	const { data } = await api.patch<School | null>(
 		`/admin/tenants/${encodeURIComponent(id)}/status`,
 		{ status },
 	);
@@ -74,7 +74,7 @@ export async function checkSlugAvailability(
 	slug: string,
 ): Promise<SlugAvailability> {
 	try {
-		const { data } = await api.get<unknown>(
+		const { data } = await api.get<SlugAvailability>(
 			"/admin/tenants/slug-availability",
 			{
 				params: { slug },
@@ -93,6 +93,6 @@ export async function checkSlugAvailability(
 }
 
 export async function fetchSchoolPlans(): Promise<Plan[]> {
-	const { data } = await api.get<unknown>("/plans");
+	const { data } = await api.get<Plan[]>("/plans");
 	return data;
 }
