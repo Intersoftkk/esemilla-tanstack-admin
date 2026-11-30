@@ -6,7 +6,13 @@ import { toast } from "sonner";
 import { ROLE_PERMISSION_KEYS } from "#/features/permissions/queries/role-permission.keys.ts";
 import type { RolePermissionFormData } from "#/features/permissions/schema/role-form.schema.ts";
 import type { RolePermissionsListParams } from "#/features/permissions/schema/role-search.schema.ts";
-import {getRolePermissionsFn} from "#/features/permissions/server/role-permission.functions.ts";
+import {
+	createRolePermissionRecordFn,
+	deleteRolePermissionRecordFn,
+	deleteRolePermissionRecordsFn,
+	getRolePermissionRecordsFn,
+	updateRolePermissionRecordFn,
+} from "#/features/permissions/server/role-permission-record.functions.ts";
 
 interface RolePermissionMutationOptions {
 	/** Called after the cache has been invalidated and the toast shown. */
@@ -22,7 +28,7 @@ function getErrorMessage(error: unknown, fallback: string): string {
 export function useRolePermissionsPaginateQuery(
 	params: RolePermissionsListParams,
 ) {
-	const getRolePermissions = useServerFn(getRolePermissionsFn);
+	const getRolePermissions = useServerFn(getRolePermissionRecordsFn);
 
 	return useQuery({
 		queryKey: ROLE_PERMISSION_KEYS.lists(params),
@@ -35,7 +41,7 @@ export function useCreateRolePermissionMutation(
 	options?: RolePermissionMutationOptions,
 ) {
 	const queryClient = useQueryClient();
-	const createRolePermission = useServerFn(createRolePermissionFn);
+	const createRolePermission = useServerFn(createRolePermissionRecordFn);
 
 	return useMutation({
 		mutationFn: (payload: RolePermissionFormData) =>
@@ -57,7 +63,7 @@ export function useUpdateRolePermissionMutation(
 	options?: RolePermissionMutationOptions,
 ) {
 	const queryClient = useQueryClient();
-	const updateRolePermission = useServerFn(updateRolePermissionFn);
+	const updateRolePermission = useServerFn(updateRolePermissionRecordFn);
 
 	return useMutation({
 		mutationFn: ({
@@ -84,7 +90,7 @@ export function useDeleteRolePermissionMutation(
 	options?: RolePermissionMutationOptions,
 ) {
 	const queryClient = useQueryClient();
-	const deleteRolePermission = useServerFn(deleteRolePermissionFn);
+	const deleteRolePermission = useServerFn(deleteRolePermissionRecordFn);
 
 	return useMutation({
 		mutationFn: (id: string) => deleteRolePermission({ data: id }),
@@ -105,7 +111,7 @@ export function useDeleteRolePermissionsMutation(
 	options?: RolePermissionMutationOptions,
 ) {
 	const queryClient = useQueryClient();
-	const deleteRolePermissions = useServerFn(deleteRolePermissionsFn);
+	const deleteRolePermissions = useServerFn(deleteRolePermissionRecordsFn);
 
 	return useMutation({
 		mutationFn: (ids: string[]) => deleteRolePermissions({ data: ids }),
