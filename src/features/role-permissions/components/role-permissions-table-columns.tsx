@@ -36,7 +36,7 @@ export const columns = columnHelper.columns([
 					table.toggleAllPageRowsSelected(Boolean(value))
 				}
 				aria-label="Select all"
-				className="translate-y-[2px]"
+				className="translate-y-0.5"
 			/>
 		),
 		cell: ({ row }) => (
@@ -44,7 +44,7 @@ export const columns = columnHelper.columns([
 				checked={row.getIsSelected()}
 				onCheckedChange={(value) => row.toggleSelected(Boolean(value))}
 				aria-label="Select row"
-				className="translate-y-[2px]"
+				className="translate-y-0.5"
 			/>
 		),
 		enableSorting: false,
@@ -62,7 +62,7 @@ export const columns = columnHelper.columns([
 			<DataTableColumnHeader column={asAnyColumn(column)} title="Name" />
 		),
 		cell: ({ row }) => (
-			<div className="flex min-w-[240px] items-center gap-3">
+			<div className="flex min-w-60 items-center gap-3">
 				<div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-xs font-semibold text-primary ring-1 ring-inset ring-primary/10">
 					{row.original.name.charAt(0).toUpperCase()}
 				</div>

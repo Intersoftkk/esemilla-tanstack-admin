@@ -1,6 +1,6 @@
-// #/features/admins/admins-page.tsx
+// #/features/owners/owners-page.tsx
 import { useQuery } from "@tanstack/react-query";
-import { UserCog } from "lucide-react";
+import { Crown } from "lucide-react";
 import { useDeferredValue, useState } from "react";
 
 import {
@@ -9,54 +9,47 @@ import {
 } from "#/components/datatable/admin-list-table.tsx";
 import { PageHeader } from "#/components/page-header.tsx";
 import { Badge } from "#/components/ui/badge.tsx";
-import { getAdminsFn } from "#/features/admins/server/admins.functions.ts";
-import type { AdminRecord } from "#/features/admins/types/admins.type.ts";
-import { formatDate, formatRelative } from "#/lib/format.ts";
+import { getOwnersFn } from "#/features/owners/server/owners.functions.ts";
+import type { OwnerRecord } from "#/features/owners/types/owners.type.ts";
+import { formatDate, formatNumber } from "#/lib/format.ts";
 
-/** Central admin accounts, from `/admin/admins`. */
-export function AdminsPage() {
+/** Central owner accounts, from `/admin/owners`. */
+export function Index() {
 	const [page, setPage] = useState(1);
 	const [searchInput, setSearchInput] = useState("");
 	const search = useDeferredValue(searchInput);
 
 	const { data, isLoading, error } = useQuery({
-		queryKey: ["admins", { page, search }],
+		queryKey: ["owners", { page, search }],
 		queryFn: () =>
-			getAdminsFn({
+			getOwnersFn({
 				data: { page, perPage: 20, search: search.trim() || undefined },
 			}),
 		placeholderData: (previous) => previous,
 	});
 
-	const columns: Array<AdminListColumn<AdminRecord>> = [
+	const columns: Array<AdminListColumn<OwnerRecord>> = [
 		{
 			id: "name",
-			header: "Admin",
+			header: "Owner",
 			cell: (row) => (
 				<div className="min-w-0">
 					<p className="truncate text-sm font-medium text-foreground">
-						{row.name ?? "Unnamed admin"}
+						{row.name ?? "Unnamed owner"}
 					</p>
 					<p className="truncate text-[11px] text-muted-foreground">
-						{row.email ?? "—"}
+						{row.email ?? row.phone ?? "—"}
 					</p>
 				</div>
 			),
 		},
 		{
-			id: "roles",
-			header: "Roles",
+			id: "tenants",
+			header: "Tenants",
 			cell: (row) => (
-				<div className="flex flex-wrap gap-1">
-					{row.roles.length === 0 && (
-						<span className="text-xs text-muted-foreground">—</span>
-					)}
-					{row.roles.map((role) => (
-						<Badge key={role} variant="secondary" className="capitalize">
-							{role}
-						</Badge>
-					))}
-				</div>
+				<span className="text-sm tabular-nums text-foreground">
+					{formatNumber(row.tenantsCount)}
+				</span>
 			),
 		},
 		{
@@ -74,15 +67,6 @@ export function AdminsPage() {
 			),
 		},
 		{
-			id: "lastLogin",
-			header: "Last sign-in",
-			cell: (row) => (
-				<span className="whitespace-nowrap text-xs text-muted-foreground">
-					{row.lastLoginAt ? formatRelative(row.lastLoginAt) : "Never"}
-				</span>
-			),
-		},
-		{
 			id: "createdAt",
 			header: "Created",
 			cell: (row) => (
@@ -96,9 +80,9 @@ export function AdminsPage() {
 	return (
 		<div className="space-y-6">
 			<PageHeader
-				title="Admins"
-				description="Platform team members with console access."
-				icon={UserCog}
+				title="Owners"
+				description="Central owner profiles and the tenants they hold."
+				icon={Crown}
 			/>
 
 			<AdminListTable
@@ -107,14 +91,14 @@ export function AdminsPage() {
 				getRowId={(row) => row.id}
 				isLoading={isLoading}
 				errorMessage={error instanceof Error ? error.message : null}
-				emptyMessage="No admin accounts found."
+				emptyMessage="No owner profiles found."
 				search={{
 					value: searchInput,
 					onValueChange: (value) => {
 						setSearchInput(value);
 						setPage(1);
 					},
-					placeholder: "Search admins…",
+					placeholder: "Search owners…",
 				}}
 				meta={data}
 				onPageChange={setPage}
