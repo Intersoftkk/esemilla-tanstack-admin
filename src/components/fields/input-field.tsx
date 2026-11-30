@@ -14,8 +14,10 @@ import {
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
-interface InputFieldProps<T extends FieldValues, TOutput>
-	extends React.InputHTMLAttributes<HTMLInputElement> {
+interface InputFieldProps<
+	T extends FieldValues,
+	TOutput,
+> extends React.InputHTMLAttributes<HTMLInputElement> {
 	name: FieldPath<T>;
 	label?: string;
 	description?: string;
@@ -23,6 +25,8 @@ interface InputFieldProps<T extends FieldValues, TOutput>
 	required?: boolean;
 	disabled?: boolean;
 	clearable?: boolean;
+	inputClassName?: string;
+	rightElement?: React.ReactNode;
 	leftIcon?: React.ForwardRefExoticComponent<
 		Omit<LucideProps, "ref"> & React.RefAttributes<SVGSVGElement>
 	>;
@@ -37,6 +41,8 @@ export function InputField<T extends FieldValues, TOutput = T>({
 	disabled = false,
 	clearable = false,
 	className,
+	inputClassName,
+	rightElement,
 	leftIcon: LeftIcon,
 	...props
 }: InputFieldProps<T, TOutput>) {
@@ -72,13 +78,26 @@ export function InputField<T extends FieldValues, TOutput = T>({
 							id={name}
 							disabled={disabled}
 							value={field.value ?? ""}
+							onBlur={(event) => {
+								field.onBlur();
+								props.onBlur?.(event);
+							}}
+							onChange={(event) => {
+								field.onChange(event);
+								props.onChange?.(event);
+							}}
 							aria-invalid={fieldState.invalid}
 							className={cn(
 								"bg-background w-full transition-all",
 								LeftIcon && "pl-10",
-								clearable && field.value && "pr-10",
+								(clearable && field.value) || rightElement
+									? "pr-10"
+									: undefined,
+								inputClassName,
 							)}
 						/>
+
+						{rightElement}
 
 						{/* Clearable Button Logic */}
 						{clearable && field.value && !disabled && (

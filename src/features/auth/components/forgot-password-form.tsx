@@ -1,56 +1,45 @@
 // #/features/auth/components/forgot-password-form.tsx
-import { useForm } from "@tanstack/react-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeft, Loader, Mail, MailCheck } from "lucide-react";
 import { useState } from "react";
+import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
+import { InputField } from "#/components/fields/input-field.tsx";
 import { Button } from "#/components/ui/button";
-import { Field, FieldError, FieldLabel } from "#/components/ui/field";
-import { Input } from "#/components/ui/input";
-import { forgotPasswordSchema } from "#/features/auth/schema/forgot-password.schema";
+import {
+	forgotPasswordSchema,
+	type ForgotPasswordFormData,
+} from "#/features/auth/schema/forgot-password.schema";
 import { forgotPasswordFn } from "#/features/auth/server/auth.functions";
-
-function errorMessage(error: unknown) {
-	if (typeof error === "string") return error;
-	if (error && typeof error === "object" && "message" in error)
-		return String(error.message);
-	return null;
-}
 
 export function ForgotPasswordForm() {
 	const forgotPassword = useServerFn(forgotPasswordFn);
 	const [sentTo, setSentTo] = useState<string | null>(null);
-
-	const form = useForm({
+	const form = useForm<ForgotPasswordFormData>({
 		defaultValues: { email: "" },
-		validators: { onSubmit: forgotPasswordSchema },
-		onSubmit: async ({ value }) => {
-			try {
-				await forgotPassword({ data: value });
-				toast.success("If that address exists, a reset link is on its way.");
-				setSentTo(value.email);
-			} catch (error: unknown) {
-				const err = error as {
-					message?: string;
-					errors?: Record<string, Array<string>>;
-				};
-				const message = err.errors?.email?.[0];
-				if (message) {
-					form.setFieldMeta("email", (meta) => ({
-						...meta,
-						errorMap: { ...meta.errorMap, onSubmit: message },
-					}));
-				}
-				form.setErrorMap({
-					onSubmit: {
-						form: err.message || "Failed to send reset link.",
-						fields: {},
-					},
-				});
-			}
-		},
+		resolver: zodResolver(forgotPasswordSchema),
+	});
+
+	const onSubmit = form.handleSubmit(async (value) => {
+		try {
+			await forgotPassword({ data: value });
+			toast.success("If that address exists, a reset link is on its way.");
+			setSentTo(value.email);
+		} catch (error: unknown) {
+			const err = error as {
+				message?: string;
+				errors?: Record<string, Array<string>>;
+			};
+			const message = err.errors?.email?.[0];
+			if (message) form.setError("email", { type: "server", message });
+			form.setError("root.server", {
+				type: "server",
+				message: err.message || "Failed to send reset link.",
+			});
+		}
 	});
 
 	if (sentTo) {
@@ -119,85 +108,44 @@ export function ForgotPasswordForm() {
 				</p>
 			</div>
 
-			<form
-				className="space-y-5"
-				onSubmit={(event) => {
-					event.preventDefault();
-					event.stopPropagation();
-					void form.handleSubmit();
-				}}
-			>
-				<form.Subscribe selector={(state) => state.errorMap.onSubmit}>
-					{(error) => {
-						const message =
-							error &&
-							typeof error === "object" &&
-							"form" in error &&
-							typeof error.form === "string"
-								? error.form
-								: null;
-						return message ? (
-							<div
-								role="alert"
-								className="rounded-md border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive"
-							>
-								{message}
-							</div>
-						) : null;
-					}}
-				</form.Subscribe>
+			<form className="space-y-5" onSubmit={onSubmit}>
+				{form.formState.errors.root?.server?.message ? (
+					<div
+						role="alert"
+						className="rounded-md border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive"
+					>
+						{form.formState.errors.root.server.message}
+					</div>
+				) : null}
 
-				<form.Field name="email">
-					{(field) => {
-						const message = field.state.meta.errors
-							.map(errorMessage)
-							.find(Boolean);
-						return (
-							<Field data-invalid={message ? "true" : undefined}>
-								<FieldLabel htmlFor={field.name}>
-									Email <span className="ml-1 text-destructive">*</span>
-								</FieldLabel>
-								<div className="relative">
-									<Mail
-										className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-										aria-hidden="true"
-									/>
-									<Input
-										id={field.name}
-										name={field.name}
-										type="email"
-										autoComplete="email"
-										placeholder="you@school.edu"
-										className="pl-10"
-										value={field.state.value}
-										onBlur={field.handleBlur}
-										onChange={(event) => field.handleChange(event.target.value)}
-										aria-invalid={!!message}
-									/>
-								</div>
-								{message && <FieldError>{message}</FieldError>}
-							</Field>
-						);
-					}}
-				</form.Field>
+				<InputField
+					control={form.control}
+					name="email"
+					label="Email"
+					type="email"
+					autoComplete="email"
+					placeholder="you@school.edu"
+					leftIcon={Mail}
+					required
+				/>
 
-				<form.Subscribe selector={(state) => state.isSubmitting}>
-					{(isSubmitting) => (
-						<Button type="submit" className="w-full" disabled={isSubmitting}>
-							{isSubmitting ? (
-								<>
-									<Loader
-										className="mr-2 h-4 w-4 animate-spin"
-										aria-hidden="true"
-									/>
-									Sending link...
-								</>
-							) : (
-								"Send reset link"
-							)}
-						</Button>
+				<Button
+					type="submit"
+					className="w-full"
+					disabled={form.formState.isSubmitting}
+				>
+					{form.formState.isSubmitting ? (
+						<>
+							<Loader
+								className="mr-2 h-4 w-4 animate-spin"
+								aria-hidden="true"
+							/>
+							Sending link...
+						</>
+					) : (
+						"Send reset link"
 					)}
-				</form.Subscribe>
+				</Button>
 			</form>
 
 			<Link
