@@ -62,6 +62,13 @@ export function countPlansByStatus(
 		archived: 0,
 	};
 
-	for (const plan of plans) counts[plan.status] += 1;
+	for (const plan of plans) {
+		if (plan.status && plan.status in counts) {
+			counts[plan.status] += 1;
+		} else if (plan.is_active !== null && plan.is_active !== undefined) {
+			if (plan.is_active) counts.active += 1;
+			else counts.archived += 1;
+		}
+	}
 	return counts;
 }

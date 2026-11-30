@@ -23,7 +23,7 @@ export interface PlanRecord {
 	sort_order?: number | null;
 	start_date?: string | null;
 	end_date?: string | null;
-	status: PlanStatus;
+	status?: PlanStatus | null;
 	features?: FeatureRecord[];
 }
 

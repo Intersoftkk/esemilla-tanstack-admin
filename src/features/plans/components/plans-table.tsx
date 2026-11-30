@@ -73,7 +73,7 @@ function stateToSort(state: SortingState): string[] {
 
 /** Server-driven plans table with URL-synced state and summary actions. */
 export function PlansTable({ search, navigate }: Props) {
-	const { setOpen } = usePlans();
+	const { setOpen, setCurrentRow } = usePlans();
 	const [rowSelection, setRowSelection] = useState({});
 	const [columnVisibility, setColumnVisibility] =
 		useState<ColumnVisibilityState>({});
@@ -260,12 +260,30 @@ export function PlansTable({ search, navigate }: Props) {
 								<TableRow
 									key={row.id}
 									data-state={row.getIsSelected() && "selected"}
-									className="group/row"
+									className="group/row cursor-pointer"
+									onClick={(event) => {
+										const target = event.target as HTMLElement | null;
+										if (
+											target?.closest(
+												'button, a, input, [role="checkbox"], [role="menuitem"], [data-slot="checkbox"], [data-slot="dropdown-menu-content"]',
+											)
+										) {
+											return;
+										}
+										setCurrentRow(row.original);
+										setOpen("view");
+									}}
 								>
 									{row.getAllCells().map((cell) => (
 										<TableCell
 											key={cell.id}
 											className={cell.column.columnDef.meta?.className ?? ""}
+											onClick={
+												cell.column.id === "select" ||
+												cell.column.id === "actions"
+													? (event) => event.stopPropagation()
+													: undefined
+											}
 										>
 											<table.FlexRender cell={cell} />
 										</TableCell>

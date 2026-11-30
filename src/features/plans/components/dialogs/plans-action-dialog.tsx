@@ -2,13 +2,8 @@
 
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import { CalendarRange, Edit, Loader, Plus } from "lucide-react";
-import {
-	type Control,
-	Controller,
-	type SubmitHandler,
-	useForm,
-} from "react-hook-form";
-import { DateField } from "#/components/fields/date-field.tsx";
+import { useState } from "react";
+import { Controller, type SubmitHandler, useForm } from "react-hook-form";
 import { InputField } from "#/components/fields/input-field.tsx";
 import { SelectField } from "#/components/fields/select-field.tsx";
 import { Button } from "#/components/ui/button.tsx";
@@ -21,9 +16,16 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "#/components/ui/dialog.tsx";
-import { Field, FieldError, FieldLabel } from "#/components/ui/field.tsx";
+import {
+	Field,
+	FieldDescription,
+	FieldError,
+	FieldLabel,
+} from "#/components/ui/field.tsx";
+import { Input } from "#/components/ui/input.tsx";
+import { Switch } from "#/components/ui/switch.tsx";
 import { Textarea } from "#/components/ui/textarea.tsx";
-import { planStatusOptions } from "#/features/plans/data/plan.constant";
+import { billingPeriodOptions } from "#/features/plans/data/plan.constant";
 import {
 	useCreatePlanMutation,
 	useUpdatePlanMutation,
@@ -40,28 +42,56 @@ interface Props {
 	onOpenChange: (open: boolean) => void;
 }
 
-/** Converts an API date string into the value expected by DateField. */
-function toDateInput(value?: string | null): string {
-	return value ? value.slice(0, 10) : "";
+/** Builds a URL-friendly slug from a plan name. */
+function toSlug(value: string): string {
+	return value
+		.toLowerCase()
+		.trim()
+		.replace(/[^a-z0-9]+/g, "-")
+		.replace(/^-+|-+$/g, "");
+}
+
+/** Parses a nullable numeric value into a finite number, falling back to `fallback`. */
+function toNumber(
+	value: number | string | null | undefined,
+	fallback: number,
+): number {
+	if (value === null || value === undefined || value === "") return fallback;
+	const parsed = typeof value === "number" ? value : Number(value);
+	return Number.isFinite(parsed) ? parsed : fallback;
 }
 
 /** Dialog for creating or editing a plan. */
 export function PlansActionDialog({ currentRow, open, onOpenChange }: Props) {
 	const isEditMode = Boolean(currentRow?.id);
+	const [slugTouched, setSlugTouched] = useState(Boolean(currentRow?.slug));
 
 	const form = useForm<PlanFormData>({
 		resolver: standardSchemaResolver(planSchema),
 		defaultValues: {
 			name: currentRow?.name ?? "",
+			slug: currentRow?.slug ?? "",
 			description: currentRow?.description ?? "",
-			start_date: toDateInput(currentRow?.start_date),
-			end_date: toDateInput(currentRow?.end_date),
-			status: currentRow?.status ?? "draft",
+			price: toNumber(currentRow?.price, 0),
+			currency: currentRow?.currency ?? "USD",
+			is_free: Boolean(currentRow?.is_free),
+			is_active:
+				currentRow?.is_active !== null && currentRow?.is_active !== undefined
+					? Boolean(currentRow.is_active)
+					: true,
+			billing_period: currentRow?.billing_period
+				? String(currentRow.billing_period)
+				: "month",
+			billing_interval: toNumber(currentRow?.billing_interval, 1),
+			trial_days: toNumber(currentRow?.trial_days, 0),
+			grace_days: toNumber(currentRow?.grace_days, 0),
+			sort_order: toNumber(currentRow?.sort_order, 0),
 		},
 	});
 
 	const closeDialog = () => {
 		form.reset();
+		setSlugTouched(Boolean(currentRow?.slug));
 		onOpenChange(false);
 	};
 
@@ -70,22 +100,29 @@ export function PlansActionDialog({ currentRow, open, onOpenChange }: Props) {
 	const mutation = isEditMode ? updateMutation : createMutation;
 
 	const onSubmit: SubmitHandler<PlanFormData> = (data) => {
+		const payload: PlanFormData = {
+			...data,
+			currency: data.currency.toUpperCase(),
+		};
 		if (isEditMode && currentRow?.id) {
-			updateMutation.mutate({ id: currentRow.id, payload: data });
+			updateMutation.mutate({ id: currentRow.id, payload });
 			return;
 		}
-		createMutation.mutate(data);
+		createMutation.mutate(payload);
 	};
 
 	return (
 		<Dialog
 			open={open}
 			onOpenChange={(state) => {
-				if (!state) form.reset();
+				if (!state) {
+					form.reset();
+					setSlugTouched(Boolean(currentRow?.slug));
+				}
 				onOpenChange(state);
 			}}
 		>
-			<DialogContent className="sm:max-w-lg">
+			<DialogContent className="sm:max-w-xl">
 				<DialogHeader className="text-left">
 					<DialogTitle className="flex items-center gap-2">
 						{isEditMode ? (
@@ -108,17 +145,64 @@ export function PlansActionDialog({ currentRow, open, onOpenChange }: Props) {
 				<form
 					id="plans-form"
 					onSubmit={form.handleSubmit(onSubmit)}
-					className="grid gap-6 p-1 sm:grid-cols-2"
+					className="grid max-h-[70vh] gap-4 overflow-y-auto p-1 sm:grid-cols-2"
 				>
-					<div className="sm:col-span-2">
-						<InputField
-							control={form.control}
-							name="name"
-							label="Plan Name"
-							placeholder="e.g. Mid-Year Review 2026"
-							required
-						/>
-					</div>
+					<Controller
+						control={form.control}
+						name="name"
+						render={({ field, fieldState }) => (
+							<Field data-invalid={fieldState.invalid ? "true" : undefined}>
+								<FieldLabel htmlFor="name">
+									Plan Name
+									<span className="ml-1 text-destructive">*</span>
+								</FieldLabel>
+								<Input
+									{...field}
+									id="name"
+									placeholder="e.g. Growth Plan"
+									aria-invalid={fieldState.invalid}
+									onChange={(event) => {
+										const nextName = event.target.value;
+										field.onChange(nextName);
+										if (!isEditMode && !slugTouched) {
+											form.setValue("slug", toSlug(nextName), {
+												shouldValidate: Boolean(form.formState.submitCount),
+											});
+										}
+									}}
+								/>
+								{fieldState.error && (
+									<FieldError>{fieldState.error.message}</FieldError>
+								)}
+							</Field>
+						)}
+					/>
+
+					<Controller
+						control={form.control}
+						name="slug"
+						render={({ field, fieldState }) => (
+							<Field data-invalid={fieldState.invalid ? "true" : undefined}>
+								<FieldLabel htmlFor="slug">
+									Slug
+									<span className="ml-1 text-destructive">*</span>
+								</FieldLabel>
+								<Input
+									{...field}
+									id="slug"
+									placeholder="e.g. growth-plan"
+									aria-invalid={fieldState.invalid}
+									onChange={(event) => {
+										setSlugTouched(true);
+										field.onChange(event.target.value);
+									}}
+								/>
+								{fieldState.error && (
+									<FieldError>{fieldState.error.message}</FieldError>
+								)}
+							</Field>
+						)}
+					/>
 
 					<div className="sm:col-span-2">
 						<Controller
@@ -126,9 +210,10 @@ export function PlansActionDialog({ currentRow, open, onOpenChange }: Props) {
 							name="description"
 							render={({ field, fieldState }) => (
 								<Field data-invalid={fieldState.invalid ? "true" : undefined}>
-									<FieldLabel>Description</FieldLabel>
+									<FieldLabel htmlFor="description">Description</FieldLabel>
 									<Textarea
 										{...field}
+										id="description"
 										rows={3}
 										value={field.value ?? ""}
 										placeholder="Enter plan description"
@@ -142,37 +227,238 @@ export function PlansActionDialog({ currentRow, open, onOpenChange }: Props) {
 						/>
 					</div>
 
-					<DateField
-						control={form.control as unknown as Control<any>}
-						name="start_date"
-						label="Start Date"
+					<Controller
+						control={form.control}
+						name="price"
+						render={({ field, fieldState }) => (
+							<Field data-invalid={fieldState.invalid ? "true" : undefined}>
+								<FieldLabel htmlFor="price">
+									Price
+									<span className="ml-1 text-destructive">*</span>
+								</FieldLabel>
+								<Input
+									id="price"
+									type="number"
+									min={0}
+									step="0.01"
+									name={field.name}
+									ref={field.ref}
+									onBlur={field.onBlur}
+									value={field.value ?? 0}
+									onChange={(event) =>
+										field.onChange(
+											event.target.value === ""
+												? 0
+												: Number(event.target.value),
+										)
+									}
+									aria-invalid={fieldState.invalid}
+								/>
+								{fieldState.error && (
+									<FieldError>{fieldState.error.message}</FieldError>
+								)}
+							</Field>
+						)}
+					/>
+
+					<InputField
+						control={form.control}
+						name="currency"
+						label="Currency"
+						placeholder="USD"
 						required
 					/>
 
-					<DateField
-						control={form.control as unknown as Control<any>}
-						name="end_date"
-						label="End Date"
-						required
+					<Controller
+						control={form.control}
+						name="billing_period"
+						render={({ field, fieldState }) => (
+							<SelectField
+								name="billing_period"
+								label="Billing Period"
+								options={billingPeriodOptions}
+								value={field.value ?? "month"}
+								onChange={field.onChange}
+								errors={fieldState.error ? [fieldState.error] : undefined}
+								required
+							/>
+						)}
+					/>
+
+					<Controller
+						control={form.control}
+						name="billing_interval"
+						render={({ field, fieldState }) => (
+							<Field data-invalid={fieldState.invalid ? "true" : undefined}>
+								<FieldLabel htmlFor="billing_interval">
+									Billing Interval
+									<span className="ml-1 text-destructive">*</span>
+								</FieldLabel>
+								<Input
+									id="billing_interval"
+									type="number"
+									min={1}
+									step={1}
+									name={field.name}
+									ref={field.ref}
+									onBlur={field.onBlur}
+									value={field.value ?? 1}
+									onChange={(event) =>
+										field.onChange(
+											event.target.value === ""
+												? 1
+												: Number(event.target.value),
+										)
+									}
+									aria-invalid={fieldState.invalid}
+								/>
+								{fieldState.error && (
+									<FieldError>{fieldState.error.message}</FieldError>
+								)}
+							</Field>
+						)}
+					/>
+
+					<Controller
+						control={form.control}
+						name="trial_days"
+						render={({ field, fieldState }) => (
+							<Field data-invalid={fieldState.invalid ? "true" : undefined}>
+								<FieldLabel htmlFor="trial_days">Trial Days</FieldLabel>
+								<Input
+									id="trial_days"
+									type="number"
+									min={0}
+									step={1}
+									name={field.name}
+									ref={field.ref}
+									onBlur={field.onBlur}
+									value={field.value ?? 0}
+									onChange={(event) =>
+										field.onChange(
+											event.target.value === ""
+												? 0
+												: Number(event.target.value),
+										)
+									}
+									aria-invalid={fieldState.invalid}
+								/>
+								{fieldState.error && (
+									<FieldError>{fieldState.error.message}</FieldError>
+								)}
+							</Field>
+						)}
+					/>
+
+					<Controller
+						control={form.control}
+						name="grace_days"
+						render={({ field, fieldState }) => (
+							<Field data-invalid={fieldState.invalid ? "true" : undefined}>
+								<FieldLabel htmlFor="grace_days">Grace Days</FieldLabel>
+								<Input
+									id="grace_days"
+									type="number"
+									min={0}
+									step={1}
+									name={field.name}
+									ref={field.ref}
+									onBlur={field.onBlur}
+									value={field.value ?? 0}
+									onChange={(event) =>
+										field.onChange(
+											event.target.value === ""
+												? 0
+												: Number(event.target.value),
+										)
+									}
+									aria-invalid={fieldState.invalid}
+								/>
+								{fieldState.error && (
+									<FieldError>{fieldState.error.message}</FieldError>
+								)}
+							</Field>
+						)}
 					/>
 
 					<div className="sm:col-span-2">
 						<Controller
 							control={form.control}
-							name="status"
+							name="sort_order"
 							render={({ field, fieldState }) => (
-								<SelectField
-									name="status"
-									label="Status"
-									options={planStatusOptions}
-									value={field.value ?? ""}
-									onChange={field.onChange}
-									errors={fieldState.error ? [fieldState.error] : undefined}
-									required
-								/>
+								<Field data-invalid={fieldState.invalid ? "true" : undefined}>
+									<FieldLabel htmlFor="sort_order">Sort Order</FieldLabel>
+									<Input
+										id="sort_order"
+										type="number"
+										min={0}
+										step={1}
+										name={field.name}
+										ref={field.ref}
+										onBlur={field.onBlur}
+										value={field.value ?? 0}
+										onChange={(event) =>
+											field.onChange(
+												event.target.value === ""
+													? 0
+													: Number(event.target.value),
+											)
+										}
+										aria-invalid={fieldState.invalid}
+									/>
+									{fieldState.error && (
+										<FieldError>{fieldState.error.message}</FieldError>
+									)}
+								</Field>
 							)}
 						/>
 					</div>
+
+					<Controller
+						control={form.control}
+						name="is_free"
+						render={({ field }) => (
+							<div className="flex items-center justify-between gap-4 rounded-lg border px-3 py-2">
+								<div className="min-w-0 select-none">
+									<FieldLabel htmlFor="is_free" className="leading-5">
+										Free Plan
+									</FieldLabel>
+									<FieldDescription className="mt-0.5">
+										Offer this plan at zero cost.
+									</FieldDescription>
+								</div>
+								<Switch
+									id="is_free"
+									checked={Boolean(field.value)}
+									onCheckedChange={field.onChange}
+									aria-label="Free Plan"
+								/>
+							</div>
+						)}
+					/>
+
+					<Controller
+						control={form.control}
+						name="is_active"
+						render={({ field }) => (
+							<div className="flex items-center justify-between gap-4 rounded-lg border px-3 py-2">
+								<div className="min-w-0 select-none">
+									<FieldLabel htmlFor="is_active" className="leading-5">
+										Active
+									</FieldLabel>
+									<FieldDescription className="mt-0.5">
+										Make this plan available for assignment.
+									</FieldDescription>
+								</div>
+								<Switch
+									id="is_active"
+									checked={Boolean(field.value)}
+									onCheckedChange={field.onChange}
+									aria-label="Active"
+								/>
+							</div>
+						)}
+					/>
 				</form>
 
 				<DialogFooter className="gap-y-2">
