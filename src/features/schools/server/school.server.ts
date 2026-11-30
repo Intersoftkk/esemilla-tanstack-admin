@@ -7,51 +7,38 @@ import type {
 	SlugAvailability,
 	UpdateSchoolPayload,
 } from "#/features/schools/types/schools.type.ts";
-import {
-	normalizePlan,
-	normalizeSchool,
-	unwrapEntity,
-	unwrapList,
-} from "#/features/schools/utils/school.mapper.ts";
 import { ApiError, api } from "#/server/api.server.ts";
 
 export async function fetchSchools(
 	filters?: SchoolListFilters,
-): Promise<School[]> {
-	const { data } = await api.get<unknown>("/owner/tenants", {
+): Promise<unknown> {
+	const { data } = await api.get<unknown>("/admin/tenants", {
 		params: {
 			include: "plan",
 			per_page: 100,
-			sort: "-created_at",
 			...(filters?.search ? { "filter[search]": filters.search } : {}),
 			...(filters?.status ? { "filter[status]": filters.status } : {}),
 		},
 	});
 
-	return unwrapList(data)
-		.map(normalizeSchool)
-		.filter((item): item is School => item !== null);
+	return data;
 }
 
 export async function fetchSchoolById(id: string): Promise<School> {
 	const { data } = await api.get<unknown>(
-		`/owner/tenants/${encodeURIComponent(id)}`,
+		`/admin/tenants/${encodeURIComponent(id)}`,
 		{ params: { include: "plan" } },
 	);
 
-	const normalized = normalizeSchool(unwrapEntity(data) ?? data);
-	if (!normalized) {
-		throw new Error("School record could not be parsed.");
-	}
-	return normalized;
+	return data;
 }
 
 export async function createSchoolRequest(
 	payload: OnboardSchoolPayload,
 ): Promise<School | null> {
-	const { data } = await api.post<unknown>("/owner/tenants", payload);
-	const entity = unwrapEntity(data) ?? data;
-	return normalizeSchool(entity);
+	const { data } = await api.post<unknown>("/admin/tenants", payload);
+
+	return data;
 }
 
 export async function updateSchoolRequest(
@@ -59,11 +46,10 @@ export async function updateSchoolRequest(
 	payload: UpdateSchoolPayload,
 ): Promise<School | null> {
 	const { data } = await api.put<unknown>(
-		`/owner/tenants/${encodeURIComponent(id)}`,
+		`/admin/tenants/${encodeURIComponent(id)}`,
 		payload,
 	);
-	const entity = unwrapEntity(data) ?? data;
-	return normalizeSchool(entity);
+	return data;
 }
 
 export async function updateSchoolStatusRequest(
@@ -71,17 +57,16 @@ export async function updateSchoolStatusRequest(
 	status: SchoolStatus,
 ): Promise<School | null> {
 	const { data } = await api.patch<unknown>(
-		`/owner/tenants/${encodeURIComponent(id)}/status`,
+		`/admin/tenants/${encodeURIComponent(id)}/status`,
 		{ status },
 	);
-	const entity = unwrapEntity(data) ?? data;
-	return normalizeSchool(entity);
+	return data;
 }
 
 export async function deleteSchoolRequest(
 	id: string,
 ): Promise<{ success: boolean }> {
-	await api.delete(`/owner/tenants/${encodeURIComponent(id)}`);
+	await api.delete(`/admin/tenants/${encodeURIComponent(id)}`);
 	return { success: true };
 }
 
@@ -90,18 +75,12 @@ export async function checkSlugAvailability(
 ): Promise<SlugAvailability> {
 	try {
 		const { data } = await api.get<unknown>(
-			"/owner/tenants/slug-availability",
+			"/admin/tenants/slug-availability",
 			{
 				params: { slug },
 			},
 		);
-		const entity = unwrapEntity(data) ?? {};
-		return {
-			available: Boolean(entity.available ?? true),
-			suggestions: Array.isArray(entity.suggestions)
-				? entity.suggestions.filter((s): s is string => typeof s === "string")
-				: [],
-		};
+		return data;
 	} catch (error) {
 		if (
 			error instanceof ApiError &&
@@ -115,7 +94,5 @@ export async function checkSlugAvailability(
 
 export async function fetchSchoolPlans(): Promise<Plan[]> {
 	const { data } = await api.get<unknown>("/plans");
-	return unwrapList(data)
-		.map(normalizePlan)
-		.filter((item): item is Plan => item !== null);
+	return data;
 }

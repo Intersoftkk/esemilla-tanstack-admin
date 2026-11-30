@@ -16,7 +16,7 @@ export async function fetchSession(): Promise<User | null> {
 	}
 
 	try {
-		const res = await fetch(`${API_URL}/admin/me`, {
+		const res = await fetch(`${API_URL}/user/me`, {
 			headers: {
 				Accept: "application/json",
 				Authorization: `Bearer ${token}`,
@@ -46,7 +46,7 @@ export async function fetchSession(): Promise<User | null> {
 export async function loginRequest(
 	credentials: SignInFormData,
 ): Promise<AuthSession> {
-	const res = await fetch(`${API_URL}/admin/login`, {
+	const res = await fetch(`${API_URL}/user/login`, {
 		method: "POST",
 		headers: {
 			Accept: "application/json",
@@ -185,7 +185,7 @@ export async function logoutRequest() {
 		if (session.token) {
 			// Revoke the backend token when reachable, but always clear the local
 			// session even if the API is unavailable.
-			await fetch(`${API_URL}/admin/logout`, {
+			await fetch(`${API_URL}/user/logout`, {
 				method: "POST",
 				headers: {
 					Accept: "application/json",
@@ -194,7 +194,7 @@ export async function logoutRequest() {
 			}).catch(() => undefined);
 		}
 	} finally {
-		await session.destroy();
+		session.destroy();
 	}
 
 	return { success: true };
