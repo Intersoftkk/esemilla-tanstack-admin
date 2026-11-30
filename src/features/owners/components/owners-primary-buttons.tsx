@@ -1,16 +1,16 @@
-// #/src/features/owners/components/owners-primary-buttons.tsx
+// #/features/owners/components/owners-primary-buttons.tsx
 import { Plus } from "lucide-react";
 import { Button } from "#/components/ui/button";
-import { usePlans } from "#/features/plans/context/plans-context.tsx";
+import { useOwners } from "#/features/owners/context/owners-context.tsx";
 
-/** Primary action button for creating a plan. */
-export function PlansPrimaryButtons() {
-	const { setOpen } = usePlans();
+/** Primary action button for creating an owner. */
+export function OwnersPrimaryButtons() {
+	const { setOpen } = useOwners();
 
 	return (
 		<div className="flex gap-2">
 			<Button className="space-x-1" onClick={() => setOpen("add")}>
-				<span>Create Plan</span>
+				<span>Create Owner</span>
 				<Plus size={18} />
 			</Button>
 		</div>

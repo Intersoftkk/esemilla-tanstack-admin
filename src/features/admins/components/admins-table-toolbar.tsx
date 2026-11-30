@@ -1,17 +1,7 @@
-// #/src/features/admins/components/admins-table-toolbar.tsx
+// #/features/admins/components/admins-table-toolbar.tsx
 
 import type { Table } from "@tanstack/react-table";
-import {
-	CalendarClock,
-	CheckCircle2,
-	Coins,
-	Download,
-	Hash,
-	RefreshCw,
-	Repeat,
-	Tag,
-	X,
-} from "lucide-react";
+import { CheckCircle2, Download, RefreshCw, Shield, X } from "lucide-react";
 
 import { DataTableFacetedFilter } from "#/components/datatable/data-table-faceted-filter.tsx";
 import {
@@ -21,36 +11,32 @@ import {
 import { DataTableViewOptions } from "#/components/datatable/data-table-view-options.tsx";
 import { SearchField } from "#/components/fields/search-field.tsx";
 import { Button } from "#/components/ui/button.tsx";
-import type { plansTableFeatures } from "#/features/plans/config/plans.config.ts";
+import type { adminsTableFeatures } from "#/features/admins/config/admins.config.ts";
 import {
-	billingIntervalOptions,
-	billingPeriodOptions,
-	planActiveOptions,
-	planCurrencyOptions,
-	planPricingOptions,
-	planTrialDaysOptions,
-} from "#/features/plans/data/plan.constant";
+	adminRoleOptions,
+	adminStatusOptions,
+} from "#/features/admins/data/admin.constant.ts";
 import {
-	EMPTY_PLAN_FILTERS,
-	hasActivePlanFilters,
-	type PlanFilters,
-} from "#/features/plans/schema/plans-search.schema.ts";
-import type { PlanRecord } from "#/features/plans/types/plans.type.ts";
+	EMPTY_ADMIN_FILTERS,
+	hasActiveAdminFilters,
+	type AdminFilters,
+} from "#/features/admins/schema/admins-search.schema.ts";
+import type { AdminRecord } from "#/features/admins/types/admins.type.ts";
 
 interface Props {
-	table: Table<typeof plansTableFeatures, PlanRecord>;
-	filters: PlanFilters;
-	onChangeFilters: (filters: Partial<PlanFilters>) => void;
+	table: Table<typeof adminsTableFeatures, AdminRecord>;
+	filters: AdminFilters;
+	onChangeFilters: (filters: Partial<AdminFilters>) => void;
 	isFetching?: boolean;
 	onRefresh?: () => void;
 	onExport?: () => void;
 	canExport?: boolean;
 }
 
-type ArrayFilterKey = Exclude<keyof PlanFilters, "search">;
+type ArrayFilterKey = Exclude<keyof AdminFilters, "search">;
 
-/** Search, faceted filters, active chips, and utility controls for the plans table. */
-export function PlansTableToolbar({
+/** Search, faceted filters, active chips, and utility controls for the admins table. */
+export function AdminsTableToolbar({
 	table,
 	filters,
 	onChangeFilters,
@@ -59,7 +45,7 @@ export function PlansTableToolbar({
 	onExport,
 	canExport = false,
 }: Props) {
-	const activeFilters = hasActivePlanFilters(filters);
+	const activeFilters = hasActiveAdminFilters(filters);
 	const hasSorting = table.store.state.sorting.length > 0;
 	const showReset = activeFilters || hasSorting;
 
@@ -84,12 +70,8 @@ export function PlansTableToolbar({
 		}));
 
 	const activeChips = [
-		...getFilterChips("is_active", "Active", planActiveOptions),
-		...getFilterChips("is_free", "Pricing", planPricingOptions),
-		...getFilterChips("billing_period", "Period", billingPeriodOptions),
-		...getFilterChips("billing_interval", "Interval", billingIntervalOptions),
-		...getFilterChips("currency", "Currency", planCurrencyOptions),
-		...getFilterChips("trial_days", "Trial", planTrialDaysOptions),
+		...getFilterChips("status", "Status", adminStatusOptions),
+		...getFilterChips("roles", "Role", adminRoleOptions),
 	];
 
 	return (
@@ -99,65 +81,31 @@ export function PlansTableToolbar({
 					<SearchField
 						value={filters.search}
 						onChange={(search) => onChangeFilters({ search })}
-						placeholder="Search plans..."
+						placeholder="Search admins..."
 						className="w-full sm:w-56 lg:w-64"
 					/>
 
 					<DataTableFacetedFilter
-						title="Active"
+						title="Status"
 						icon={CheckCircle2}
-						options={planActiveOptions}
-						selectedValues={filters.is_active}
-						onChange={(is_active) => onChangeFilters({ is_active })}
+						options={adminStatusOptions}
+						selectedValues={filters.status}
+						onChange={(status) => onChangeFilters({ status })}
 					/>
 
 					<DataTableFacetedFilter
-						title="Pricing"
-						icon={Tag}
-						options={planPricingOptions}
-						selectedValues={filters.is_free}
-						onChange={(is_free) => onChangeFilters({ is_free })}
-					/>
-
-					<DataTableFacetedFilter
-						title="Period"
-						icon={Repeat}
-						options={billingPeriodOptions}
-						selectedValues={filters.billing_period}
-						onChange={(billing_period) => onChangeFilters({ billing_period })}
-					/>
-
-					<DataTableFacetedFilter
-						title="Interval"
-						icon={Hash}
-						options={billingIntervalOptions}
-						selectedValues={filters.billing_interval}
-						onChange={(billing_interval) =>
-							onChangeFilters({ billing_interval })
-						}
-					/>
-
-					<DataTableFacetedFilter
-						title="Currency"
-						icon={Coins}
-						options={planCurrencyOptions}
-						selectedValues={filters.currency}
-						onChange={(currency) => onChangeFilters({ currency })}
-					/>
-
-					<DataTableFacetedFilter
-						title="Trial"
-						icon={CalendarClock}
-						options={planTrialDaysOptions}
-						selectedValues={filters.trial_days}
-						onChange={(trial_days) => onChangeFilters({ trial_days })}
+						title="Role"
+						icon={Shield}
+						options={adminRoleOptions}
+						selectedValues={filters.roles}
+						onChange={(roles) => onChangeFilters({ roles })}
 					/>
 
 					{showReset && (
 						<>
 							{activeFilters && (
 								<Button
-									onClick={() => onChangeFilters(EMPTY_PLAN_FILTERS)}
+									onClick={() => onChangeFilters(EMPTY_ADMIN_FILTERS)}
 									variant="ghost"
 									size="sm"
 									className="h-8 px-2"

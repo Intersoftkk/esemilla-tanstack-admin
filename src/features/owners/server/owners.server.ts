@@ -1,5 +1,6 @@
 // #/features/owners/server/owners.server.ts
 
+import type { OwnerFormData } from "#/features/owners/schema/owners-form.schema.ts";
 import type {
 	OwnerOption,
 	OwnerRecord,
@@ -20,6 +21,57 @@ export async function fetchOwners(
 		`/admin/owners${qs}`,
 	);
 	return data;
+}
+
+/**
+ * Fetch a single owner by ID with optional includes and sparse fields.
+ */
+export async function fetchOwner(
+	id: string,
+	params?: Pick<QueryBuilderInput, "include" | "fields">,
+): Promise<OwnerRecord> {
+	const qs = params ? buildQueryString(params) : "";
+	const { data } = await api.get<{ data: OwnerRecord }>(
+		`/admin/owners/${encodeURIComponent(id)}${qs}`,
+	);
+	return data.data;
+}
+
+/**
+ * Create a new owner profile.
+ */
+export async function createOwnerRequest(
+	payload: OwnerFormData,
+): Promise<OwnerRecord> {
+	const { data } = await api.post<{ data: OwnerRecord }>(
+		"/admin/owners",
+		payload,
+	);
+	return data.data;
+}
+
+/**
+ * Update an existing owner profile.
+ */
+export async function updateOwnerRequest(
+	id: string,
+	payload: OwnerFormData,
+): Promise<OwnerRecord> {
+	const { data } = await api.put<{ data: OwnerRecord }>(
+		`/admin/owners/${encodeURIComponent(id)}`,
+		payload,
+	);
+	return data.data;
+}
+
+/**
+ * Delete an owner profile.
+ */
+export async function deleteOwnerRequest(
+	id: string,
+): Promise<{ success: boolean }> {
+	await api.delete(`/admin/owners/${encodeURIComponent(id)}`);
+	return { success: true };
 }
 
 /**

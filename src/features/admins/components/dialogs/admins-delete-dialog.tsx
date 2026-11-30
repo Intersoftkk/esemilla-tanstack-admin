@@ -1,4 +1,4 @@
-// #/src/features/admins/components/dialogs/admins-delete-dialog.tsx
+// #/features/admins/components/dialogs/admins-delete-dialog.tsx
 
 import { AlertTriangle, Loader } from "lucide-react";
 import { useState } from "react";
@@ -6,19 +6,19 @@ import { ConfirmDialog } from "#/components/confirm-dialog.tsx";
 import { Alert, AlertDescription, AlertTitle } from "#/components/ui/alert.tsx";
 import { Input } from "#/components/ui/input.tsx";
 import { Label } from "#/components/ui/label.tsx";
-import { useDeletePlanMutation } from "#/features/plans/queries/plan.queries.ts";
-import type { PlanRecord } from "#/features/plans/types/plans.type.ts";
+import { useDeleteAdminMutation } from "#/features/admins/queries/admin.queries.ts";
+import type { AdminRecord } from "#/features/admins/types/admins.type.ts";
 
 interface Props {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
-	currentRow: PlanRecord;
+	currentRow: AdminRecord;
 }
 
-/** Confirmation dialog that deletes a plan after ID confirmation. */
-export function PlansDeleteDialog({ open, onOpenChange, currentRow }: Props) {
+/** Confirmation dialog that deletes an admin after ID confirmation. */
+export function AdminsDeleteDialog({ open, onOpenChange, currentRow }: Props) {
 	const [value, setValue] = useState("");
-	const mutation = useDeletePlanMutation({
+	const mutation = useDeleteAdminMutation({
 		onSuccess: () => {
 			setValue("");
 			onOpenChange(false);
@@ -49,17 +49,17 @@ export function PlansDeleteDialog({ open, onOpenChange, currentRow }: Props) {
 							size={18}
 						/>
 					)}
-					Delete Plan
+					Delete Admin
 				</span>
 			}
 			desc={
 				<div className="space-y-4">
 					<p className="mb-2">
-						Are you sure you want to delete the plan with ID{" "}
+						Are you sure you want to delete the admin with ID{" "}
 						<span className="font-bold">{currentRow.id}</span>?
 						<br />
-						This action will permanently remove this plan from the system. This
-						cannot be undone.
+						This action will permanently revoke this account's console access.
+						This cannot be undone.
 					</p>
 
 					<Label className="my-2">

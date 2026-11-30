@@ -1,4 +1,4 @@
-// #/src/features/admins/config/admins.config.ts
+// #/features/admins/config/admins.config.ts
 import {
 	columnVisibilityFeature,
 	rowPaginationFeature,
@@ -12,7 +12,7 @@ import {
  * models are registered here. The features supply the state and APIs used by
  * the shared datatable components.
  */
-export const plansTableFeatures = tableFeatures({
+export const adminsTableFeatures = tableFeatures({
 	rowSelectionFeature,
 	rowSortingFeature,
 	columnVisibilityFeature,

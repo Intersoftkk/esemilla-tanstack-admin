@@ -1,4 +1,4 @@
-// #/src/features/owners/components/owners-table-row-actions.tsx
+// #/features/owners/components/owners-table-row-actions.tsx
 
 import type { Row } from "@tanstack/react-table";
 import { Edit, EllipsisVertical, Eye, Trash2 } from "lucide-react";
@@ -13,17 +13,17 @@ import {
 } from "#/components/ui/dropdown-menu";
 import { PLATFORM_PERMISSIONS } from "#/config/permissions.config";
 import { PermissionGuard } from "#/features/auth/components/permission-guard";
-import type { plansTableFeatures } from "#/features/plans/config/plans.config.ts";
-import { usePlans } from "#/features/plans/context/plans-context.tsx";
-import type { PlanRecord } from "#/features/plans/types/plans.type.ts";
+import type { ownersTableFeatures } from "#/features/owners/config/owners.config.ts";
+import { useOwners } from "#/features/owners/context/owners-context.tsx";
+import type { OwnerRecord } from "#/features/owners/types/owners.type.ts";
 
-interface PlansTableRowActionsProps {
-	row: Row<typeof plansTableFeatures, PlanRecord>;
+interface OwnersTableRowActionsProps {
+	row: Row<typeof ownersTableFeatures, OwnerRecord>;
 }
 
 /** Row action menu with view, edit and delete permissions. */
-export function PlansTableRowActions({ row }: PlansTableRowActionsProps) {
-	const { setOpen, setCurrentRow } = usePlans();
+export function OwnersTableRowActions({ row }: OwnersTableRowActionsProps) {
+	const { setOpen, setCurrentRow } = useOwners();
 
 	return (
 		<DropdownMenu modal={false}>
@@ -38,7 +38,7 @@ export function PlansTableRowActions({ row }: PlansTableRowActionsProps) {
 			</DropdownMenuTrigger>
 
 			<DropdownMenuContent align="end" className="w-44">
-				<PermissionGuard permissions={[PLATFORM_PERMISSIONS.PlatformPlanView]}>
+				<PermissionGuard permissions={[PLATFORM_PERMISSIONS.PlatformOwnerView]}>
 					<DropdownMenuItem
 						className="w-full cursor-pointer"
 						onClick={() => {
@@ -53,7 +53,7 @@ export function PlansTableRowActions({ row }: PlansTableRowActionsProps) {
 					</DropdownMenuItem>
 				</PermissionGuard>
 
-				<PermissionGuard permissions={[PLATFORM_PERMISSIONS.PlatformPlanEdit]}>
+				<PermissionGuard permissions={[PLATFORM_PERMISSIONS.PlatformOwnerEdit]}>
 					<DropdownMenuItem
 						className="w-full cursor-pointer"
 						onClick={() => {
@@ -69,7 +69,7 @@ export function PlansTableRowActions({ row }: PlansTableRowActionsProps) {
 				</PermissionGuard>
 
 				<PermissionGuard
-					permissions={[PLATFORM_PERMISSIONS.PlatformPlanDelete]}
+					permissions={[PLATFORM_PERMISSIONS.PlatformOwnerDelete]}
 				>
 					<DropdownMenuItem
 						className="w-full cursor-pointer text-destructive focus:text-destructive"

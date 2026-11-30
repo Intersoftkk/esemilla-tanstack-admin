@@ -1,4 +1,4 @@
-// #/src/features/owners/components/owners-table.tsx
+// #/features/owners/components/owners-table.tsx
 
 import {
 	type Column,
@@ -8,7 +8,7 @@ import {
 	type Table as TableInstance,
 	useTable,
 } from "@tanstack/react-table";
-import { AlertCircle, CalendarRange, Plus } from "lucide-react";
+import { AlertCircle, Crown, Plus } from "lucide-react";
 import { useState } from "react";
 
 import { DataTablePagination } from "#/components/datatable/data-table-pagination.tsx";
@@ -34,31 +34,31 @@ import {
 } from "#/components/ui/table.tsx";
 import { PLATFORM_PERMISSIONS } from "#/config/permissions.config.ts";
 import { PermissionGuard } from "#/features/auth/components/permission-guard.tsx";
-import { PlansBulkActions } from "#/features/plans/components/plans-bulk-actions.tsx";
-import { PlansStats } from "#/features/plans/components/plans-stats.tsx";
-import { columns } from "#/features/plans/components/plans-table-columns.tsx";
-import { PlansTableToolbar } from "#/features/plans/components/plans-table-toolbar.tsx";
-import { plansTableFeatures } from "#/features/plans/config/plans.config.ts";
-import { usePlans } from "#/features/plans/context/plans-context.tsx";
-import { usePlansPaginateQuery } from "#/features/plans/queries/plan.queries.ts";
+import { OwnersBulkActions } from "#/features/owners/components/owners-bulk-actions.tsx";
+import { OwnersStats } from "#/features/owners/components/owners-stats.tsx";
+import { columns } from "#/features/owners/components/owners-table-columns.tsx";
+import { OwnersTableToolbar } from "#/features/owners/components/owners-table-toolbar.tsx";
+import { ownersTableFeatures } from "#/features/owners/config/owners.config.ts";
+import { useOwners } from "#/features/owners/context/owners-context.tsx";
+import { useOwnersPaginateQuery } from "#/features/owners/queries/owner.queries.ts";
 import {
-	EMPTY_PLAN_FILTERS,
-	hasActivePlanFilters,
-	type PlanFilters,
-	type PlanSearch,
-} from "#/features/plans/schema/plans-search.schema.ts";
-import type { PlanRecord } from "#/features/plans/types/plans.type.ts";
-import { downloadPlansCsv } from "#/features/plans/utils/plans.utils.ts";
+	EMPTY_OWNER_FILTERS,
+	hasActiveOwnerFilters,
+	type OwnerFilters,
+	type OwnerSearch,
+} from "#/features/owners/schema/owners-search.schema.ts";
+import type { OwnerRecord } from "#/features/owners/types/owners.type.ts";
+import { downloadOwnersCsv } from "#/features/owners/utils/owners.utils.ts";
 import { useDebounce } from "#/hooks/use-debounce";
 import type { NavigateFn } from "#/hooks/use-table-url-state";
 import { parseAsSpatieSort } from "#/lib/nuqs-parsers";
 
 interface Props {
-	search: PlanSearch;
+	search: OwnerSearch;
 	navigate: NavigateFn;
 }
 
-const EMPTY_DATA: PlanRecord[] = [];
+const EMPTY_DATA: OwnerRecord[] = [];
 
 /** Converts Spatie-style sort strings into table sorting state. */
 function sortToState(sort: string[]): SortingState {
@@ -72,9 +72,9 @@ function stateToSort(state: SortingState): string[] {
 	return value ? [value] : [];
 }
 
-/** Server-driven plans table with URL-synced state and summary actions. */
-export function PlansTable({ search, navigate }: Props) {
-	const { setOpen, setCurrentRow } = usePlans();
+/** Server-driven owners table with URL-synced state and summary actions. */
+export function OwnersTable({ search, navigate }: Props) {
+	const { setOpen, setCurrentRow } = useOwners();
 	const [rowSelection, setRowSelection] = useState({});
 	const [columnVisibility, setColumnVisibility] =
 		useState<ColumnVisibilityState>({});
@@ -88,15 +88,10 @@ export function PlansTable({ search, navigate }: Props) {
 		sortToState(search.sort ?? []),
 	);
 
-	const [filters, setFilters] = useState<PlanFilters>({
-		...EMPTY_PLAN_FILTERS,
+	const [filters, setFilters] = useState<OwnerFilters>({
+		...EMPTY_OWNER_FILTERS,
 		search: search.search ?? "",
-		is_active: search.is_active ?? [],
-		is_free: search.is_free ?? [],
-		billing_period: search.billing_period ?? [],
-		billing_interval: search.billing_interval ?? [],
-		currency: search.currency ?? [],
-		trial_days: search.trial_days ?? [],
+		status: search.status ?? [],
 	});
 
 	const debouncedFilters = useDebounce(filters, 500);
@@ -108,20 +103,20 @@ export function PlansTable({ search, navigate }: Props) {
 		isError,
 		error,
 		refetch,
-	} = usePlansPaginateQuery({
+	} = useOwnersPaginateQuery({
 		sorting,
 		filters: debouncedFilters,
 		pagination,
 	});
 
-	const plans = tableData?.data ?? EMPTY_DATA;
+	const owners = tableData?.data ?? EMPTY_DATA;
 
-	const syncSearch = (patch: Partial<PlanSearch>) =>
+	const syncSearch = (patch: Partial<OwnerSearch>) =>
 		navigate({
 			search: (prev) => ({ ...prev, ...patch }),
 		});
 
-	const onChangeFilters = (patch: Partial<PlanFilters>) => {
+	const onChangeFilters = (patch: Partial<OwnerFilters>) => {
 		const next = { ...filters, ...patch };
 		setFilters(next);
 		setPagination((current) => ({ ...current, pageIndex: 0 }));
@@ -142,9 +137,9 @@ export function PlansTable({ search, navigate }: Props) {
 	};
 
 	const table = useTable({
-		features: plansTableFeatures,
+		features: ownersTableFeatures,
 		columns,
-		data: plans,
+		data: owners,
 		state: { sorting, columnVisibility, rowSelection, pagination },
 		onSortingChange: (updater) => {
 			const next = typeof updater === "function" ? updater(sorting) : updater;
@@ -167,30 +162,30 @@ export function PlansTable({ search, navigate }: Props) {
 		rowCount: tableData?.total ?? 0,
 	});
 
-	const activeFilters = hasActivePlanFilters(filters);
+	const activeFilters = hasActiveOwnerFilters(filters);
 
 	return (
 		<div className="space-y-4">
-			<PlansStats
-				plans={plans}
+			<OwnersStats
+				owners={owners}
 				total={tableData?.total ?? 0}
 				isLoading={isLoading}
 			/>
 
-			<PlansTableToolbar
+			<OwnersTableToolbar
 				table={table}
 				filters={filters}
 				onChangeFilters={onChangeFilters}
 				isFetching={isFetching}
 				onRefresh={() => void refetch()}
-				onExport={() => downloadPlansCsv(plans)}
-				canExport={plans.length > 0}
+				onExport={() => downloadOwnersCsv(owners)}
+				canExport={owners.length > 0}
 			/>
 
 			{isError ? (
 				<Alert variant="destructive">
 					<AlertCircle className="h-4 w-4" />
-					<AlertTitle>Could not load plans</AlertTitle>
+					<AlertTitle>Could not load owners</AlertTitle>
 					<AlertDescription className="flex flex-wrap items-center gap-3">
 						<span>
 							{error instanceof Error
@@ -207,17 +202,17 @@ export function PlansTable({ search, navigate }: Props) {
 					columns={table.getAllColumns() as unknown as Array<Column<any, any>>}
 					rowCount={pagination.pageSize}
 				/>
-			) : plans.length === 0 ? (
+			) : owners.length === 0 ? (
 				<Empty className="rounded-2xl border border-dashed bg-linear-to-b from-muted/25 to-background py-14">
 					<EmptyHeader>
 						<EmptyMedia variant="icon">
-							<CalendarRange />
+							<Crown />
 						</EmptyMedia>
-						<EmptyTitle>No plans found</EmptyTitle>
+						<EmptyTitle>No owners found</EmptyTitle>
 						<EmptyDescription>
 							{activeFilters
 								? "Try adjusting your search or filters."
-								: "Create a plan to start tracking performance cycles."}
+								: "Create an owner to start tracking tenants."}
 						</EmptyDescription>
 					</EmptyHeader>
 					<EmptyContent>
@@ -225,17 +220,17 @@ export function PlansTable({ search, navigate }: Props) {
 							<Button
 								variant="outline"
 								size="sm"
-								onClick={() => onChangeFilters(EMPTY_PLAN_FILTERS)}
+								onClick={() => onChangeFilters(EMPTY_OWNER_FILTERS)}
 							>
 								Clear filters
 							</Button>
 						) : (
 							<PermissionGuard
-								permissions={[PLATFORM_PERMISSIONS.PlatformPlanCreate]}
+								permissions={[PLATFORM_PERMISSIONS.PlatformOwnerCreate]}
 							>
 								<Button size="sm" onClick={() => setOpen("add")}>
 									<Plus className="mr-1.5 h-3.5 w-3.5" />
-									Create plan
+									Create owner
 								</Button>
 							</PermissionGuard>
 						)}
@@ -304,13 +299,13 @@ export function PlansTable({ search, navigate }: Props) {
 
 			{isLoading ? (
 				<DataTablePaginationSkeleton />
-			) : !isError && plans.length > 0 ? (
+			) : !isError && owners.length > 0 ? (
 				<DataTablePagination
 					table={table as unknown as TableInstance<any, any>}
 				/>
 			) : null}
 
-			<PlansBulkActions table={table} />
+			<OwnersBulkActions table={table} />
 		</div>
 	);
 }

@@ -1,4 +1,4 @@
-// #/src/features/owners/config/owners.config.ts
+// #/features/owners/config/owners.config.ts
 import {
 	columnVisibilityFeature,
 	rowPaginationFeature,
@@ -12,7 +12,7 @@ import {
  * models are registered here. The features supply the state and APIs used by
  * the shared datatable components.
  */
-export const plansTableFeatures = tableFeatures({
+export const ownersTableFeatures = tableFeatures({
 	rowSelectionFeature,
 	rowSortingFeature,
 	columnVisibilityFeature,

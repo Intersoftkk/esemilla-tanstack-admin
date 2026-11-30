@@ -1,25 +1,25 @@
-// #/src/features/admins/components/admins-stats.tsx
-import { Archive, CalendarRange, CheckCircle2, Clock3 } from "lucide-react";
+// #/features/admins/components/admins-stats.tsx
+import { Archive, CheckCircle2, CircleOff, UserCog } from "lucide-react";
 
 import { Card, CardContent } from "#/components/ui/card.tsx";
 import { Skeleton } from "#/components/ui/skeleton.tsx";
-import type { PlanRecord } from "#/features/plans/types/plans.type.ts";
-import { countPlansByStatus } from "#/features/plans/utils/plans.utils.ts";
+import type { AdminRecord } from "#/features/admins/types/admins.type.ts";
+import { countAdminsByStatus } from "#/features/admins/utils/admins.utils.ts";
 import { cn } from "#/lib/utils.ts";
 
-interface PlansStatsProps {
-	plans: PlanRecord[];
+interface AdminsStatsProps {
+	admins: AdminRecord[];
 	total: number;
 	isLoading: boolean;
 }
 
-/** Stat cards give a quick overview of the plans list. */
-export function PlansStats({ plans, total, isLoading }: PlansStatsProps) {
+/** Stat cards give a quick overview of the admins list. */
+export function AdminsStats({ admins, total, isLoading }: AdminsStatsProps) {
 	if (isLoading) {
 		return (
 			<div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
 				{[1, 2, 3, 4].map((slot) => (
-					<Card key={`plan-stat-${slot}`} size="sm">
+					<Card key={`admin-stat-${slot}`} size="sm">
 						<CardContent className="flex items-center justify-between p-4">
 							<div className="space-y-2">
 								<Skeleton className="h-3 w-20" />
@@ -33,12 +33,12 @@ export function PlansStats({ plans, total, isLoading }: PlansStatsProps) {
 		);
 	}
 
-	const counts = countPlansByStatus(plans);
+	const counts = countAdminsByStatus(admins);
 	const items = [
 		{
-			label: "Total plans",
+			label: "Total admins",
 			value: total,
-			icon: CalendarRange,
+			icon: UserCog,
 		},
 		{
 			label: "Active",
@@ -46,13 +46,13 @@ export function PlansStats({ plans, total, isLoading }: PlansStatsProps) {
 			icon: CheckCircle2,
 		},
 		{
-			label: "Draft",
-			value: counts.draft,
-			icon: Clock3,
+			label: "Inactive",
+			value: counts.inactive,
+			icon: CircleOff,
 		},
 		{
-			label: "Completed / archived",
-			value: counts.completed + counts.archived,
+			label: "Suspended",
+			value: counts.suspended,
 			icon: Archive,
 		},
 	];
