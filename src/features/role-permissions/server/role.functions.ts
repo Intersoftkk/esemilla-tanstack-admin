@@ -6,7 +6,7 @@ import {
   roleSearchSchema,
   updateRoleSchema,
   getRoleByIdSchema,
-} from '#/features/auth/schema/role-permission.schema.ts'
+} from '#/features/role-permissions/schema/role-api.schema.ts'
 import {
   fetchPaginatedRoles,
   fetchRoles,
@@ -15,7 +15,7 @@ import {
   updateRoleRequest,
   deleteRoleRequest,
 } from '#/features/role-permissions/server/role.server.ts'
-import type { Role } from '#/features/auth/types/role-permission.type.ts'
+import type { Role } from '#/features/role-permissions/types/role.type.ts'
 import type { PaginatedResponse } from '#/types'
 
 export const getPaginatedRolesFn = createServerFn({ method: 'GET' })

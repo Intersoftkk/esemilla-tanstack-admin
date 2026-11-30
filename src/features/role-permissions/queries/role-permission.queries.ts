@@ -4,8 +4,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 
 import { ROLE_PERMISSION_KEYS } from "#/features/role-permissions/queries/role-permission.keys.ts";
-import type { RolePermissionFormData } from "#/features/role-permissions/schema/role-permissions-form.schema.ts";
-import type { RolePermissionsListParams } from "#/features/role-permissions/schema/role-permissions-search.schema.ts";
+import type { RolePermissionFormData } from "#/features/role-permissions/schema/role-form.schema.ts";
+import type { RolePermissionsListParams } from "#/features/role-permissions/schema/role-search.schema.ts";
 import {
 	createRolePermissionFn,
 	deleteRolePermissionFn,

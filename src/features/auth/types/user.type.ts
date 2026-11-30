@@ -1,3 +1,6 @@
+import type { PermissionRecord } from "#/features/role-permissions/types/permissions.type.ts";
+import type { Role } from "#/features/role-permissions/types/role.type.ts";
+
 // #/features/auth/types/user.type.ts
 
 export interface User {
@@ -11,15 +14,8 @@ export interface User {
 	mobileVerifiedAt: string | null;
 
 	/** Assigned roles to the user */
-	roles?: Role[];
+	roles?: (Role | string)[];
 
 	/** Direct or aggregated permissions assigned to the user */
-	permissions?: PermissionRecord[];
-}
-
-export interface AuthSession {
-	token: string;
-	user: User;
-	userId: string;
-	domain?: string;
+	permissions?: (PermissionRecord | string)[];
 }

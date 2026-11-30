@@ -12,7 +12,7 @@ import { rolePermissionStatusOptions } from "#/features/role-permissions/data/ro
 import {
 	EMPTY_ROLE_PERMISSION_FILTERS,
 	type RolePermissionFilters,
-} from "#/features/role-permissions/schema/role-permissions-search.schema.ts";
+} from "#/features/role-permissions/schema/role-search.schema.ts";
 import type { RolePermissionRecord } from "#/features/role-permissions/types/role-permissions.type.ts";
 
 interface Props {

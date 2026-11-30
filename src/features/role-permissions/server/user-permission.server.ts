@@ -1,11 +1,11 @@
-// #/features/auth/server/user-permission.server.ts
+// #/features/role-permissions/server/user-permission.server.ts
 
 import { api } from '#/server/api.server.ts'
 import { buildQueryString } from '#/utils/query-builder.ts'
 import type { QueryBuilderInput } from '#/utils/query-builder.ts'
 import type { PaginatedResponse } from '#/types'
-import type { UserPermission } from '#/features/auth/types/role-permission.types.ts'
-import type { UserPermissionFormData } from '#/features/auth/schema/role-permission.schema.ts'
+import type { UserPermission } from '#/features/role-permissions/types/permissions.type.ts'
+import type { AssignmentFormData } from '#/features/role-permissions/schema/assignment.schema.ts'
 
 /**
  * Fetch paginated permissions for a user
@@ -59,7 +59,7 @@ export async function fetchUserPermissionById(
  */
 export async function syncUserPermissionsRequest(
   userId: number | string,
-  formData: UserPermissionFormData | { permissions: string[] },
+  formData: AssignmentFormData | { permissions: string[] },
 ): Promise<UserPermission> {
   const { data } = await api.post<{ data: UserPermission }>(
     `/school/user/user/${userId}/permissions`,

@@ -1,4 +1,4 @@
-// #/features/role-permissions/schema/role-permissions-search.schema.ts
+// #/features/role-permissions/schema/role-search.schema.ts
 import { z } from "zod";
 
 export const rolePermissionSearchSchema = z.object({

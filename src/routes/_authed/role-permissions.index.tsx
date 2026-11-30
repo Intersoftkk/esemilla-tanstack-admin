@@ -2,7 +2,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import RolePermissionsPage from "#/features/role-permissions/role-permissions-page.tsx";
-import { rolePermissionSearchSchema } from "#/features/role-permissions/schema/role-permissions-search.schema.ts";
+import { rolePermissionSearchSchema } from "#/features/role-permissions/schema/role-search.schema.ts";
 import type { NavigateFn } from "#/hooks/use-table-url-state";
 import { pageHead } from "#/lib/head";
 

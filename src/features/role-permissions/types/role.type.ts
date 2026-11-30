@@ -1,18 +1,8 @@
-// #/features/role-permissions/types/role-permissions.type.ts
+import type { PermissionRecord } from "#/features/role-permissions/types/permissions.type.ts";
 
-export type RolePermissionStatus =
-	| "draft"
-	| "active"
-	| "completed"
-	| "archived";
-
-export interface RolePermissionRecord {
-	id: string;
-	tenant_id: string;
-	tenant?: { id: string; name?: string | null } | null;
-	name: string;
-	description?: string | null;
-	start_date?: string | null;
-	end_date?: string | null;
-	status: RolePermissionStatus;
+export interface Role {
+  id: number | string;
+  name: string;
+  guard_name?: string;
+  permissions?: (PermissionRecord | string)[];
 }
