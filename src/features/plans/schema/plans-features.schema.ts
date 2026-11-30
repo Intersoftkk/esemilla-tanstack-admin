@@ -1,20 +1,17 @@
-// #/features/plans/schema/features.schema.ts
-import { z } from "zod";
-
-const featureIdSchema = z.union([z.string(), z.number()]).transform(String);
+// #/features/plans/schema/plans-features.schema.ts
+/**
+ * Plan ↔ feature attachment payloads.
+ *
+ * The canonical definitions live in `#/features/features/schema/features.schema.ts`
+ * (the shared feature catalogue); this module re-exports them under plan-scoped
+ * names so plan call sites read naturally and there is a single source of truth.
+ */
+import {
+	featureIdsSchema,
+	type FeatureIdsInput,
+} from "#/features/features/schema/features.schema.ts";
 
 /** Payload accepted by the attach-features and sync-features endpoints. */
-export const planFeaturesSchema = z.object({
-	feature_ids: z.array(featureIdSchema),
-});
+export const planFeaturesSchema = featureIdsSchema;
 
-export type PlanFeaturesInput = z.infer<typeof planFeaturesSchema>;
-
-/** Payload for creating or editing a feature in the catalog. */
-export const featureSchema = z.object({
-	name: z.string().min(1, "Feature name is required"),
-	code: z.string().optional(),
-	description: z.string().optional(),
-});
-
-export type FeatureFormData = z.infer<typeof featureSchema>;
+export type PlanFeaturesInput = FeatureIdsInput;

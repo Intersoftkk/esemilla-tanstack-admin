@@ -4,7 +4,7 @@ import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import { CalendarRange, Edit, Loader, Plus } from "lucide-react";
 import { useState } from "react";
 import { Controller, type SubmitHandler, useForm } from "react-hook-form";
-import { InputField } from "#/components/fields/input-field.tsx";
+import { CurrencyField } from "#/components/fields/currency-field.tsx";
 import { SelectField } from "#/components/fields/select-field.tsx";
 import { Button } from "#/components/ui/button.tsx";
 import {
@@ -64,6 +64,8 @@ function toNumber(
 /** Dialog for creating or editing a plan. */
 export function PlansActionDialog({ currentRow, open, onOpenChange }: Props) {
 	const isEditMode = Boolean(currentRow?.id);
+	// The slug and sort order fields are only rendered on the edit page.
+	// On create, the slug is auto-generated from the plan name.
 	const [slugTouched, setSlugTouched] = useState(Boolean(currentRow?.slug));
 
 	const form = useForm<PlanFormData>({
@@ -102,6 +104,7 @@ export function PlansActionDialog({ currentRow, open, onOpenChange }: Props) {
 	const onSubmit: SubmitHandler<PlanFormData> = (data) => {
 		const payload: PlanFormData = {
 			...data,
+			slug: data.slug?.trim() ? data.slug.trim() : undefined,
 			currency: data.currency.toUpperCase(),
 		};
 		if (isEditMode && currentRow?.id) {
@@ -178,31 +181,30 @@ export function PlansActionDialog({ currentRow, open, onOpenChange }: Props) {
 						)}
 					/>
 
-					<Controller
-						control={form.control}
-						name="slug"
-						render={({ field, fieldState }) => (
-							<Field data-invalid={fieldState.invalid ? "true" : undefined}>
-								<FieldLabel htmlFor="slug">
-									Slug
-									<span className="ml-1 text-destructive">*</span>
-								</FieldLabel>
-								<Input
-									{...field}
-									id="slug"
-									placeholder="e.g. growth-plan"
-									aria-invalid={fieldState.invalid}
-									onChange={(event) => {
-										setSlugTouched(true);
-										field.onChange(event.target.value);
-									}}
-								/>
-								{fieldState.error && (
-									<FieldError>{fieldState.error.message}</FieldError>
-								)}
-							</Field>
-						)}
-					/>
+					{isEditMode && (
+						<Controller
+							control={form.control}
+							name="slug"
+							render={({ field, fieldState }) => (
+								<Field data-invalid={fieldState.invalid ? "true" : undefined}>
+									<FieldLabel htmlFor="slug">Slug</FieldLabel>
+									<Input
+										{...field}
+										id="slug"
+										placeholder="e.g. growth-plan"
+										aria-invalid={fieldState.invalid}
+										onChange={(event) => {
+											setSlugTouched(true);
+											field.onChange(event.target.value);
+										}}
+									/>
+									{fieldState.error && (
+										<FieldError>{fieldState.error.message}</FieldError>
+									)}
+								</Field>
+							)}
+						/>
+					)}
 
 					<div className="sm:col-span-2">
 						<Controller
@@ -261,11 +263,11 @@ export function PlansActionDialog({ currentRow, open, onOpenChange }: Props) {
 						)}
 					/>
 
-					<InputField
+					<CurrencyField
 						control={form.control}
 						name="currency"
 						label="Currency"
-						placeholder="USD"
+						placeholder="Select currency..."
 						required
 					/>
 
@@ -381,38 +383,40 @@ export function PlansActionDialog({ currentRow, open, onOpenChange }: Props) {
 						)}
 					/>
 
-					<div className="sm:col-span-2">
-						<Controller
-							control={form.control}
-							name="sort_order"
-							render={({ field, fieldState }) => (
-								<Field data-invalid={fieldState.invalid ? "true" : undefined}>
-									<FieldLabel htmlFor="sort_order">Sort Order</FieldLabel>
-									<Input
-										id="sort_order"
-										type="number"
-										min={0}
-										step={1}
-										name={field.name}
-										ref={field.ref}
-										onBlur={field.onBlur}
-										value={field.value ?? 0}
-										onChange={(event) =>
-											field.onChange(
-												event.target.value === ""
-													? 0
-													: Number(event.target.value),
-											)
-										}
-										aria-invalid={fieldState.invalid}
-									/>
-									{fieldState.error && (
-										<FieldError>{fieldState.error.message}</FieldError>
-									)}
-								</Field>
-							)}
-						/>
-					</div>
+					{isEditMode && (
+						<div className="sm:col-span-2">
+							<Controller
+								control={form.control}
+								name="sort_order"
+								render={({ field, fieldState }) => (
+									<Field data-invalid={fieldState.invalid ? "true" : undefined}>
+										<FieldLabel htmlFor="sort_order">Sort Order</FieldLabel>
+										<Input
+											id="sort_order"
+											type="number"
+											min={0}
+											step={1}
+											name={field.name}
+											ref={field.ref}
+											onBlur={field.onBlur}
+											value={field.value ?? 0}
+											onChange={(event) =>
+												field.onChange(
+													event.target.value === ""
+														? 0
+														: Number(event.target.value),
+												)
+											}
+											aria-invalid={fieldState.invalid}
+										/>
+										{fieldState.error && (
+											<FieldError>{fieldState.error.message}</FieldError>
+										)}
+									</Field>
+								)}
+							/>
+						</div>
+					)}
 
 					<Controller
 						control={form.control}

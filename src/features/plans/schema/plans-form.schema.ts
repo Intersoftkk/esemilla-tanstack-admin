@@ -1,9 +1,15 @@
 // #/features/plans/schema/plans-form.schema.ts
 import { z } from "zod";
 
+/**
+ * Plan form schema.
+ *
+ * `slug` is optional because it is auto-generated from the plan name and
+ * hidden from the create form; it can be entered manually on the edit page.
+ */
 export const planSchema = z.object({
 	name: z.string().trim().min(1, "Plan name is required"),
-	slug: z.string().trim().min(1, "Slug is required"),
+	slug: z.string().trim().optional(),
 	description: z.string().optional(),
 	price: z.number().min(0, "Price must be 0 or greater"),
 	currency: z.string().trim().min(1, "Currency is required"),

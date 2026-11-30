@@ -2,7 +2,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import { planFeaturesSchema } from "#/features/plans/schema/features.schema.ts";
+import { planFeaturesSchema } from "#/features/plans/schema/plans-features.schema.ts";
 import { planSchema } from "#/features/plans/schema/plans-form.schema.ts";
 import { plansListParamsSchema } from "#/features/plans/schema/plans-search.schema.ts";
 import {
