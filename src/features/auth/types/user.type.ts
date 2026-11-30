@@ -1,10 +1,5 @@
 // #/features/auth/types/user.type.ts
 
-import type {
-	PermissionRecord,
-	Role,
-} from "#/features/auth/types/role-permission.type.ts";
-
 export interface User {
 	id: string;
 	name: string;

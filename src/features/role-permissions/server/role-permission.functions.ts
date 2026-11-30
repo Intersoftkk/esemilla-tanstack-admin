@@ -1,18 +1,6 @@
 // #/features/auth/server/role-permission.functions.ts
 
 import { createServerFn } from '@tanstack/react-start'
-import {
-  getRolePermissionByIdSchema,
-  rolePermissionSearchSchema,
-} from '#/features/auth/schema/role-permission.schema.ts'
-import {
-  fetchPaginatedRolePermissions,
-  fetchRolePermissions,
-  fetchRolePermissionById,
-  syncRolePermissionsRequest,
-  deleteRolePermissionRequest,
-} from '#/features/auth/server/role-permission.server.ts'
-import type { RolePermission } from '#/features/auth/types/role-permission.types.ts'
 import type { PaginatedResponse } from '#/types'
 
 export const getPaginatedRolePermissionsFn = createServerFn({ method: 'GET' })

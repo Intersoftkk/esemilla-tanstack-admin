@@ -4,8 +4,6 @@ import { api } from '#/server/api.server.ts'
 import { buildQueryString } from '#/utils/query-builder.ts'
 import type { QueryBuilderInput } from '#/utils/query-builder.ts'
 import type { PaginatedResponse } from '#/types'
-import type { RolePermission } from '#/features/auth/types/role-permission.types.ts'
-import type { RolePermissionFormData } from '#/features/auth/schema/role-permission.schema.ts'
 
 /**
  * Fetch paginated permissions for a role
