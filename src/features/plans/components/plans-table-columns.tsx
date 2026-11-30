@@ -126,16 +126,16 @@ export const columns = columnHelper.columns([
 		},
 	}),
 
-	columnHelper.accessor("company", {
+	columnHelper.accessor("tenant", {
 		header: ({ column }) => (
-			<DataTableColumnHeader column={asAnyColumn(column)} title="Company" />
+			<DataTableColumnHeader column={asAnyColumn(column)} title="Tenant" />
 		),
 		cell: ({ row }) => (
 			<div
 				className="max-w-40 truncate text-muted-foreground"
-				title={row.original.company?.name ?? ""}
+				title={row.original.tenant?.name ?? ""}
 			>
-				{row.original.company?.name || "—"}
+				{row.original.tenant?.name || "—"}
 			</div>
 		),
 	}),

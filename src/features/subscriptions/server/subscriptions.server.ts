@@ -1,44 +1,42 @@
 // #/features/subscriptions/server/subscriptions.server.ts
 
 import type { SubscriptionFormData } from "#/features/subscriptions/schema/subscriptions-form.schema.ts";
-import type { SubscriptionsListParams } from "#/features/subscriptions/schema/subscriptions-search.schema.ts";
 import type { FeatureRecord } from "#/features/subscriptions/types/features.type.ts";
 import type { SubscriptionRecord } from "#/features/subscriptions/types/subscriptions.type.ts";
-import { buildQueryParams } from "#/lib/query-builder.ts";
 import { api } from "#/server/api.server.ts";
 import type { PaginatedResponse } from "#/types";
+import type { QueryBuilderInput } from "#/utils/query-builder.ts";
+import { buildQueryString } from "#/utils/query-builder.ts";
 
 /**
- * Fetches a paginated list of subscriptions from the backend.
+ * Fetch paginated subscriptions using Spatie QueryBuilder query parameters.
  */
 export async function fetchSubscriptions(
-	params: SubscriptionsListParams,
+	params?: QueryBuilderInput,
 ): Promise<PaginatedResponse<SubscriptionRecord>> {
-	const queryString = buildQueryParams({
-		sorting: params.sorting,
-		filters: params.filters,
-		pagination: params.pagination,
-	});
+	const qs = params ? buildQueryString(params) : "";
 	const { data } = await api.get<PaginatedResponse<SubscriptionRecord>>(
-		`/admin/subscriptions${queryString ? `?${queryString}` : ""}`,
+		`/admin/subscriptions${qs}`,
 	);
 	return data;
 }
 
 /**
- * Fetches a single subscription by ID.
+ * Fetch a single subscription by ID with optional includes and sparse fields.
  */
 export async function fetchSubscription(
 	id: string,
+	params?: Pick<QueryBuilderInput, "include" | "fields">,
 ): Promise<SubscriptionRecord> {
+	const qs = params ? buildQueryString(params) : "";
 	const { data } = await api.get<{ data: SubscriptionRecord }>(
-		`/admin/subscriptions/${encodeURIComponent(id)}`,
+		`/admin/subscriptions/${encodeURIComponent(id)}${qs}`,
 	);
 	return data.data;
 }
 
 /**
- * Creates a subscription in the backend.
+ * Create a new subscription.
  */
 export async function createSubscriptionRequest(
 	payload: SubscriptionFormData,
@@ -51,7 +49,7 @@ export async function createSubscriptionRequest(
 }
 
 /**
- * Updates an existing subscription in the backend.
+ * Update an existing subscription.
  */
 export async function updateSubscriptionRequest(
 	id: string,
@@ -65,27 +63,30 @@ export async function updateSubscriptionRequest(
 }
 
 /**
- * Deletes a subscription from the backend.
+ * Delete a subscription.
  */
-export async function deleteSubscriptionRequest(id: string): Promise<void> {
+export async function deleteSubscriptionRequest(
+	id: string,
+): Promise<{ success: boolean }> {
 	await api.delete(`/admin/subscriptions/${encodeURIComponent(id)}`);
+	return { success: true };
 }
 
 /**
- * Fetches the features currently assigned to a subscription.
+ * Fetch the features currently assigned to a subscription.
  */
 export async function fetchSubscriptionFeatures(
 	id: string,
 ): Promise<FeatureRecord[]> {
+	const qs = buildQueryString({ include: ["features"] });
 	const { data } = await api.get<{ data: SubscriptionRecord }>(
-		`/admin/subscriptions/${encodeURIComponent(id)}`,
-		{ params: { include: "features" } },
+		`/admin/subscriptions/${encodeURIComponent(id)}${qs}`,
 	);
 	return data.data.features ?? [];
 }
 
 /**
- * Attaches features to a subscription without removing existing ones.
+ * Attach features to a subscription without removing existing ones.
  */
 export async function attachSubscriptionFeatures(
 	id: string,
@@ -99,7 +100,7 @@ export async function attachSubscriptionFeatures(
 }
 
 /**
- * Replaces a subscription's features with exactly the given list.
+ * Replace a subscription's features with exactly the given list.
  */
 export async function syncSubscriptionFeatures(
 	id: string,

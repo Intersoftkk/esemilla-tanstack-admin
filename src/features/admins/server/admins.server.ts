@@ -1,21 +1,20 @@
 // #/features/admins/server/admins.server.ts
+
 import type { AdminRecord } from "#/features/admins/types/admins.type.ts";
-import {
-	type AdminListParams,
-	type AdminListResult,
-	buildAdminListQuery,
-} from "#/features/platform/schema/admin-list.schema.ts";
 import { api } from "#/server/api.server.ts";
+import type { PaginatedResponse } from "#/types";
+import type { QueryBuilderInput } from "#/utils/query-builder.ts";
+import { buildQueryString } from "#/utils/query-builder.ts";
 
 /**
- * Fetches paginated central admin accounts.
+ * Fetch paginated central admin accounts using Spatie QueryBuilder query parameters.
  */
 export async function fetchAdmins(
-	params: AdminListParams,
-): Promise<AdminListResult<AdminRecord>> {
-	const { data } = await api.get<AdminListResult<AdminRecord>>(
-		"/admin/admins",
-		{ params: buildAdminListQuery(params) },
+	params?: QueryBuilderInput,
+): Promise<PaginatedResponse<AdminRecord>> {
+	const qs = params ? buildQueryString(params) : "";
+	const { data } = await api.get<PaginatedResponse<AdminRecord>>(
+		`/admin/admins${qs}`,
 	);
 	return data;
 }

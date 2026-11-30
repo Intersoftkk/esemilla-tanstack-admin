@@ -10,7 +10,6 @@ import {
 	createPlan,
 	deletePlan,
 	deletePlans,
-	fetchCompanies,
 	fetchPaginatedPlans,
 	fetchPlanFeatures,
 	syncFeatures,
@@ -32,15 +31,6 @@ export function usePlansPaginateQuery(params: PlansListParams) {
 	return useQuery({
 		queryKey: PLAN_KEYS.lists(params),
 		queryFn: () => fetchPaginatedPlans(params),
-	});
-}
-
-/** Companies available for assignment when creating or editing a plan. */
-export function useCompaniesQuery() {
-	return useQuery({
-		queryKey: PLAN_KEYS.companies(),
-		queryFn: fetchCompanies,
-		staleTime: 1000 * 60 * 5,
 	});
 }
 

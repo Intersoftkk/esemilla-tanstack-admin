@@ -17,7 +17,7 @@ export function invoicesToCsv(invoices: InvoiceRecord[]): string {
 	const header = [
 		"ID",
 		"Name",
-		"Company",
+		"Tenant",
 		"Description",
 		"Start Date",
 		"End Date",
@@ -30,7 +30,7 @@ export function invoicesToCsv(invoices: InvoiceRecord[]): string {
 		[
 			invoice.id,
 			invoice.name,
-			invoice.company?.name ?? "",
+			invoice.tenant?.name ?? "",
 			invoice.description ?? "",
 			invoice.start_date ?? "",
 			invoice.end_date ?? "",

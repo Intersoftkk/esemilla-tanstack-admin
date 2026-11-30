@@ -3,7 +3,7 @@ import { z } from "zod";
 
 export const userSchema = z
 	.object({
-		company_id: z.string().min(1, "Company is required"),
+		tenant_id: z.string().min(1, "Tenant is required"),
 		name: z.string().min(1, "User name is required"),
 		description: z.string().optional(),
 		start_date: z.string().min(1, "Start date is required"),

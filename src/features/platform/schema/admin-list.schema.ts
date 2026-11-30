@@ -1,6 +1,7 @@
 // #/features/platform/schema/admin-list.schema.ts
 import { z } from "zod";
 import type { PaginatedResponse } from "#/types";
+import type { QueryBuilderInput } from "#/utils/query-builder.ts";
 
 /** Shared list parameters for the platform admin endpoints (Spatie query builder). */
 export const adminListParamsSchema = z.object({
@@ -18,26 +19,18 @@ export type AdminListParams = z.infer<typeof adminListParamsSchema>;
 export type AdminListResult<T> = PaginatedResponse<T>;
 
 /**
- * Turns the shared list params into the query string Laravel's Spatie query
- * builder expects (`page`, `per_page`, `filter[...]`).
+ * Maps the shared admin list params onto the QueryBuilderInput consumed by
+ * buildQueryString (`page`, `perPage`, `filter[...]`).
  */
-export function buildAdminListQuery(
+export function toQueryBuilderInput(
 	params: AdminListParams,
-	extra: Record<string, string | number | boolean | undefined> = {},
-): Record<string, string | number | boolean | undefined> {
-	const query: Record<string, string | number | boolean | undefined> = {
+): QueryBuilderInput {
+	return {
 		page: params.page,
-		per_page: params.perPage,
-		...extra,
+		perPage: params.perPage,
+		filters: {
+			...(params.search ? { search: params.search } : {}),
+			...params.filters,
+		},
 	};
-
-	if (params.search) {
-		query["filter[search]"] = params.search;
-	}
-
-	for (const [key, value] of Object.entries(params.filters ?? {})) {
-		query[`filter[${key}]`] = value;
-	}
-
-	return query;
 }

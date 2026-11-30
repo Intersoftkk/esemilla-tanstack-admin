@@ -9,7 +9,6 @@ import {
 	createNotification,
 	deleteNotification,
 	deleteNotifications,
-	fetchCompanies,
 	fetchPaginatedNotifications,
 	updateNotification,
 } from "#/features/notifications/service/notifications.service.ts";
@@ -29,15 +28,6 @@ export function useNotificationsPaginateQuery(params: NotificationsListParams) {
 	return useQuery({
 		queryKey: NOTIFICATION_KEYS.lists(params),
 		queryFn: () => fetchPaginatedNotifications(params),
-	});
-}
-
-/** Companies available for assignment when creating or editing a notification. */
-export function useCompaniesQuery() {
-	return useQuery({
-		queryKey: NOTIFICATION_KEYS.companies(),
-		queryFn: fetchCompanies,
-		staleTime: 1000 * 60 * 5,
 	});
 }
 

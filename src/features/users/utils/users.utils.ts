@@ -17,7 +17,7 @@ export function usersToCsv(users: UserRecord[]): string {
 	const header = [
 		"ID",
 		"Name",
-		"Company",
+		"Tenant",
 		"Description",
 		"Start Date",
 		"End Date",
@@ -30,7 +30,7 @@ export function usersToCsv(users: UserRecord[]): string {
 		[
 			user.id,
 			user.name,
-			user.company?.name ?? "",
+			user.tenant?.name ?? "",
 			user.description ?? "",
 			user.start_date ?? "",
 			user.end_date ?? "",

@@ -18,6 +18,7 @@ export async function fetchSettingGroups(): Promise<SettingGroup[]> {
  */
 export async function updateSettingsBulkRequest(
 	changes: Array<{ key: string; value: SettingValue }>,
-): Promise<void> {
+): Promise<{ success: boolean }> {
 	await api.put("/admin/settings/bulk", { settings: changes });
+	return { success: true };
 }

@@ -7,7 +7,6 @@ import {
 	createPlanFn,
 	deletePlanFn,
 	deletePlansFn,
-	getCompaniesFn,
 	getPlanFeaturesFn,
 	getPlanOptionsFn,
 	getPlansFn,
@@ -26,13 +25,6 @@ export async function fetchPaginatedPlans(
 	params: PlansListParams,
 ): Promise<PaginatedResponse<PlanRecord>> {
 	return getPlansFn({ data: params });
-}
-
-/** Client wrapper for the companies query. */
-export async function fetchCompanies(): Promise<
-	Awaited<ReturnType<typeof getCompaniesFn>>
-> {
-	return getCompaniesFn();
 }
 
 /** Client wrapper for the plan options query. */

@@ -1,44 +1,41 @@
 // #/features/support/server/support.server.ts
 
 import type { SupportFormData } from "#/features/support/schema/support-form.schema.ts";
-import type { SupportListParams } from "#/features/support/schema/support-search.schema.ts";
-import type {
-	CompanyOption,
-	SupportRecord,
-} from "#/features/support/types/support.type.ts";
-import { buildQueryParams } from "#/lib/query-builder.ts";
+import type { SupportRecord } from "#/features/support/types/support.type.ts";
 import { api } from "#/server/api.server.ts";
 import type { PaginatedResponse } from "#/types";
+import type { QueryBuilderInput } from "#/utils/query-builder.ts";
+import { buildQueryString } from "#/utils/query-builder.ts";
 
 /**
- * Fetches a paginated support list from the backend.
+ * Fetch paginated support tickets using Spatie QueryBuilder query parameters.
  */
 export async function fetchSupportList(
-	params: SupportListParams,
+	params?: QueryBuilderInput,
 ): Promise<PaginatedResponse<SupportRecord>> {
-	const queryString = buildQueryParams({
-		sorting: params.sorting,
-		filters: params.filters,
-		pagination: params.pagination,
-	});
+	const qs = params ? buildQueryString(params) : "";
 	const { data } = await api.get<PaginatedResponse<SupportRecord>>(
-		`/support${queryString ? `?${queryString}` : ""}`,
+		`/support${qs}`,
 	);
 	return data;
 }
 
 /**
- * Fetches a single support ticket by ID.
+ * Fetch a single support ticket by ID with optional includes and sparse fields.
  */
-export async function fetchSupport(id: string): Promise<SupportRecord> {
+export async function fetchSupport(
+	id: string,
+	params?: Pick<QueryBuilderInput, "include" | "fields">,
+): Promise<SupportRecord> {
+	const qs = params ? buildQueryString(params) : "";
 	const { data } = await api.get<{ data: SupportRecord }>(
-		`/support/${encodeURIComponent(id)}`,
+		`/support/${encodeURIComponent(id)}${qs}`,
 	);
 	return data.data;
 }
 
 /**
- * Raises a support ticket in the backend.
+ * Create a new support ticket.
  */
 export async function createSupportRequest(
 	payload: SupportFormData,
@@ -48,7 +45,7 @@ export async function createSupportRequest(
 }
 
 /**
- * Updates an existing support ticket in the backend.
+ * Update an existing support ticket.
  */
 export async function updateSupportRequest(
 	id: string,
@@ -62,23 +59,11 @@ export async function updateSupportRequest(
 }
 
 /**
- * Deletes a support ticket from the backend.
+ * Delete a support ticket.
  */
-export async function deleteSupportRequest(id: string): Promise<void> {
+export async function deleteSupportRequest(
+	id: string,
+): Promise<{ success: boolean }> {
 	await api.delete(`/support/${encodeURIComponent(id)}`);
-}
-
-/**
- * Fetches companies available for ticket assignment.
- */
-export async function fetchCompanies(): Promise<CompanyOption[]> {
-	try {
-		const { data } = await api.get<CompanyOption[]>("/companies", {
-			params: { per_page: 100 },
-		});
-		return data;
-	} catch (error) {
-		console.error("Failed to load companies for support tickets:", error);
-		return [];
-	}
+	return { success: true };
 }

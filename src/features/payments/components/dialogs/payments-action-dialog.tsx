@@ -26,7 +26,6 @@ import { Field, FieldError, FieldLabel } from "#/components/ui/field.tsx";
 import { Textarea } from "#/components/ui/textarea.tsx";
 import { paymentStatusOptions } from "#/features/payments/data/payment.constant";
 import {
-	useCompaniesQuery,
 	useCreatePaymentMutation,
 	useUpdatePaymentMutation,
 } from "#/features/payments/queries/payment.queries.ts";
@@ -35,6 +34,7 @@ import {
 	paymentSchema,
 } from "#/features/payments/schema/payments-form.schema.ts";
 import type { PaymentRecord } from "#/features/payments/types/payments.type.ts";
+import { useTenantOptionsQuery } from "#/features/tenants/queries/tenant.queries.ts";
 import type { Option } from "#/types";
 
 interface Props {
@@ -59,7 +59,7 @@ export function PaymentsActionDialog({
 	const form = useForm<PaymentFormData>({
 		resolver: standardSchemaResolver(paymentSchema),
 		defaultValues: {
-			company_id: currentRow?.company_id ? String(currentRow.company_id) : "",
+			tenant_id: currentRow?.tenant_id ? String(currentRow.tenant_id) : "",
 			name: currentRow?.name ?? "",
 			description: currentRow?.description ?? "",
 			start_date: toDateInput(currentRow?.start_date),
@@ -69,14 +69,14 @@ export function PaymentsActionDialog({
 	});
 
 	const {
-		data: companies = [],
-		isLoading: companiesLoading,
-		isError: companiesError,
-	} = useCompaniesQuery();
+		data: tenants = [],
+		isLoading: tenantsLoading,
+		isError: tenantsError,
+	} = useTenantOptionsQuery();
 
-	const companyOptions: Option[] = companies.map((company) => ({
-		value: String(company.id),
-		label: company.name ?? `Company ${company.id}`,
+	const tenantOptions: Option[] = tenants.map((tenant) => ({
+		value: String(tenant.id),
+		label: tenant.name ?? `Tenant ${tenant.id}`,
 	}));
 
 	const closeDialog = () => {
@@ -132,15 +132,15 @@ export function PaymentsActionDialog({
 					<div className="sm:col-span-2">
 						<ComboboxField
 							control={form.control as unknown as Control<any>}
-							name="company_id"
-							label="Company"
-							options={companyOptions}
+							name="tenant_id"
+							label="Tenant"
+							options={tenantOptions}
 							placeholder={
-								companiesLoading
+								tenantsLoading
 									? "Loading..."
-									: companiesError
-										? "Could not load companies"
-										: "Select company..."
+									: tenantsError
+										? "Could not load tenants"
+										: "Select tenant..."
 							}
 							required
 						/>

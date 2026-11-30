@@ -17,7 +17,7 @@ export function paymentsToCsv(payments: PaymentRecord[]): string {
 	const header = [
 		"ID",
 		"Name",
-		"Company",
+		"Tenant",
 		"Description",
 		"Start Date",
 		"End Date",
@@ -30,7 +30,7 @@ export function paymentsToCsv(payments: PaymentRecord[]): string {
 		[
 			payment.id,
 			payment.name,
-			payment.company?.name ?? "",
+			payment.tenant?.name ?? "",
 			payment.description ?? "",
 			payment.start_date ?? "",
 			payment.end_date ?? "",

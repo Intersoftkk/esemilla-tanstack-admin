@@ -11,7 +11,6 @@ import {
 	deleteFeatureFn,
 	deleteInvoiceFn,
 	deleteInvoicesFn,
-	getCompaniesFn,
 	getFeaturesFn,
 	getInvoiceFeaturesFn,
 	getInvoicesFn,
@@ -28,13 +27,6 @@ export async function fetchPaginatedInvoices(
 	params: InvoicesListParams,
 ): Promise<PaginatedResponse<InvoiceRecord>> {
 	return getInvoicesFn({ data: params });
-}
-
-/** Client wrapper for the companies query. */
-export async function fetchCompanies(): Promise<
-	Awaited<ReturnType<typeof getCompaniesFn>>
-> {
-	return getCompaniesFn();
 }
 
 /** Client wrapper for creating an invoice. */

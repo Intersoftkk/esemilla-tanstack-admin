@@ -30,7 +30,14 @@ import type {
 export const getSchoolsFn = createServerFn({ method: "GET" })
 	.validator((data?: unknown) => schoolListFiltersSchema.parse(data ?? {}))
 	.handler(async ({ data }): Promise<School[]> => {
-		return await fetchSchools(data);
+		return await fetchSchools({
+			include: ["plan"],
+			perPage: 100,
+			filters: {
+				search: data.search,
+				status: data.status,
+			},
+		});
 	});
 
 /**
@@ -39,7 +46,7 @@ export const getSchoolsFn = createServerFn({ method: "GET" })
 export const getSchoolByIdFn = createServerFn({ method: "GET" })
 	.validator((data: unknown) => schoolIdSchema.parse(data))
 	.handler(async ({ data: id }): Promise<School> => {
-		return await fetchSchoolById(id);
+		return await fetchSchoolById(id, { include: ["plan"] });
 	});
 
 /**

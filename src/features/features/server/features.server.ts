@@ -3,19 +3,20 @@
 import type { FeatureFormData } from "#/features/features/schema/features.schema.ts";
 import type { FeatureRecord } from "#/features/features/types/features.type.ts";
 import { api } from "#/server/api.server.ts";
+import { buildQueryString } from "#/utils/query-builder.ts";
 
 /**
- * Fetches the shared feature catalogue.
+ * Fetch the shared feature catalogue.
  */
 export async function fetchFeatures(): Promise<FeatureRecord[]> {
-	const { data } = await api.get<FeatureRecord[]>("/admin/features", {
-		params: { per_page: 100 },
-	});
+	const { data } = await api.get<FeatureRecord[]>(
+		`/admin/features${buildQueryString({ perPage: 100 })}`,
+	);
 	return data;
 }
 
 /**
- * Creates a feature in the shared catalogue.
+ * Create a new feature in the shared catalogue.
  */
 export async function createFeatureRequest(
 	payload: FeatureFormData,
@@ -28,7 +29,7 @@ export async function createFeatureRequest(
 }
 
 /**
- * Updates a feature in the shared catalogue.
+ * Update an existing feature in the shared catalogue.
  */
 export async function updateFeatureRequest(
 	id: string,
@@ -42,8 +43,11 @@ export async function updateFeatureRequest(
 }
 
 /**
- * Deletes a feature from the shared catalogue.
+ * Delete a feature from the shared catalogue.
  */
-export async function deleteFeatureRequest(id: string): Promise<void> {
+export async function deleteFeatureRequest(
+	id: string,
+): Promise<{ success: boolean }> {
 	await api.delete(`/admin/features/${encodeURIComponent(id)}`);
+	return { success: true };
 }

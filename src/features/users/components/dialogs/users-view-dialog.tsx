@@ -78,7 +78,7 @@ export function UsersViewDialog({ currentRow, open, onOpenChange }: Props) {
 									{currentRow.name}
 								</p>
 								<p className="mt-1 text-sm text-muted-foreground">
-									{currentRow.company?.name || "No company"}
+									{currentRow.tenant?.name || "No tenant"}
 								</p>
 							</div>
 							{getStatusBadge(currentRow.status)}

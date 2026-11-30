@@ -15,7 +15,7 @@ export const supportSearchSchema = z.object({
 	pageIndex: z.coerce.number().catch(1),
 	pageSize: z.coerce.number().catch(10),
 
-	company_ids: multiSelect,
+	tenant_ids: multiSelect,
 
 	status: multiSelect,
 
@@ -35,14 +35,14 @@ export type SupportSearch = z.infer<typeof supportSearchSchema>;
 
 export type SupportFilters = {
 	search: string;
-	company_ids: string[];
+	tenant_ids: string[];
 	status: string[];
 	priority: string[];
 };
 
 export const EMPTY_SUPPORT_FILTERS: SupportFilters = {
 	search: "",
-	company_ids: [],
+	tenant_ids: [],
 	status: [],
 	priority: [],
 };
@@ -53,7 +53,7 @@ export const supportListParamsSchema = z.object({
 	filters: z
 		.object({
 			search: z.string().optional(),
-			company_ids: z.array(z.string()).optional(),
+			tenant_ids: z.array(z.string()).optional(),
 			status: z.array(z.string()).optional(),
 			priority: z.array(z.string()).optional(),
 		})

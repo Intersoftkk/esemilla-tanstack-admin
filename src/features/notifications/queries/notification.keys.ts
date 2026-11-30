@@ -13,6 +13,4 @@ export const NOTIFICATION_KEYS = {
 	/** Key for a single notification detail. */
 	detail: (id: string | number) =>
 		[...NOTIFICATION_KEYS.details(), String(id)] as const,
-	/** Key for the companies available to notifications. */
-	companies: () => [...NOTIFICATION_KEYS.all, "companies"] as const,
 };

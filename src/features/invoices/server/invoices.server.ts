@@ -2,55 +2,55 @@
 
 import type { FeatureFormData } from "#/features/invoices/schema/features.schema.ts";
 import type { InvoiceFormData } from "#/features/invoices/schema/invoices-form.schema.ts";
-import type { InvoicesListParams } from "#/features/invoices/schema/invoices-search.schema.ts";
 import type { FeatureRecord } from "#/features/invoices/types/features.type.ts";
-import type {
-	CompanyOption,
-	InvoiceRecord,
-} from "#/features/invoices/types/invoices.type.ts";
-import { buildQueryParams } from "#/lib/query-builder.ts";
+import type { InvoiceRecord } from "#/features/invoices/types/invoices.type.ts";
 import { api } from "#/server/api.server.ts";
 import type { PaginatedResponse } from "#/types";
+import type { QueryBuilderInput } from "#/utils/query-builder.ts";
+import { buildQueryString } from "#/utils/query-builder.ts";
 
 /**
- * Fetches a paginated list of invoices from the backend.
+ * Fetch paginated invoices using Spatie QueryBuilder query parameters.
  */
 export async function fetchInvoices(
-	params: InvoicesListParams,
+	params?: QueryBuilderInput,
 ): Promise<PaginatedResponse<InvoiceRecord>> {
-	const queryString = buildQueryParams({
-		sorting: params.sorting,
-		filters: params.filters,
-		pagination: params.pagination,
-	});
+	const qs = params ? buildQueryString(params) : "";
 	const { data } = await api.get<PaginatedResponse<InvoiceRecord>>(
-		`/invoices${queryString ? `?${queryString}` : ""}`,
+		`/invoices${qs}`,
 	);
 	return data;
 }
 
 /**
- * Fetches a single invoice by ID.
+ * Fetch a single invoice by ID with optional includes and sparse fields.
  */
-export async function fetchInvoice(id: string): Promise<InvoiceRecord> {
+export async function fetchInvoice(
+	id: string,
+	params?: Pick<QueryBuilderInput, "include" | "fields">,
+): Promise<InvoiceRecord> {
+	const qs = params ? buildQueryString(params) : "";
 	const { data } = await api.get<{ data: InvoiceRecord }>(
-		`/invoices/${encodeURIComponent(id)}`,
+		`/invoices/${encodeURIComponent(id)}${qs}`,
 	);
 	return data.data;
 }
 
 /**
- * Creates an invoice in the backend.
+ * Create a new invoice.
  */
 export async function createInvoiceRequest(
 	payload: InvoiceFormData,
 ): Promise<InvoiceRecord> {
-	const { data } = await api.post<{ data: InvoiceRecord }>("/invoices", payload);
+	const { data } = await api.post<{ data: InvoiceRecord }>(
+		"/invoices",
+		payload,
+	);
 	return data.data;
 }
 
 /**
- * Updates an existing invoice in the backend.
+ * Update an existing invoice.
  */
 export async function updateInvoiceRequest(
 	id: string,
@@ -64,52 +64,40 @@ export async function updateInvoiceRequest(
 }
 
 /**
- * Deletes an invoice from the backend.
+ * Delete an invoice.
  */
-export async function deleteInvoiceRequest(id: string): Promise<void> {
+export async function deleteInvoiceRequest(
+	id: string,
+): Promise<{ success: boolean }> {
 	await api.delete(`/invoices/${encodeURIComponent(id)}`);
+	return { success: true };
 }
 
 /**
- * Fetches companies available for invoice assignment.
- */
-export async function fetchCompanies(): Promise<CompanyOption[]> {
-	try {
-		const { data } = await api.get<CompanyOption[]>("/companies", {
-			params: { per_page: 100 },
-		});
-		return data;
-	} catch (error) {
-		console.error("Failed to load companies for invoices:", error);
-		return [];
-	}
-}
-
-/**
- * Fetches the feature catalog from the Laravel `features` resource.
+ * Fetch the feature catalog from the Laravel `features` resource.
  */
 export async function fetchFeatures(): Promise<FeatureRecord[]> {
-	const { data } = await api.get<FeatureRecord[]>("/features", {
-		params: { per_page: 100 },
-	});
+	const { data } = await api.get<FeatureRecord[]>(
+		`/features${buildQueryString({ perPage: 100 })}`,
+	);
 	return data;
 }
 
 /**
- * Fetches the features currently assigned to an invoice.
+ * Fetch the features currently assigned to an invoice.
  */
 export async function fetchInvoiceFeatures(
 	id: string,
 ): Promise<FeatureRecord[]> {
+	const qs = buildQueryString({ include: ["features"] });
 	const { data } = await api.get<{ data: InvoiceRecord }>(
-		`/invoices/${encodeURIComponent(id)}`,
-		{ params: { include: "features" } },
+		`/invoices/${encodeURIComponent(id)}${qs}`,
 	);
 	return data.data.features ?? [];
 }
 
 /**
- * Attaches features to an invoice without removing existing ones.
+ * Attach features to an invoice without removing existing ones.
  */
 export async function attachInvoiceFeatures(
 	id: string,
@@ -123,7 +111,7 @@ export async function attachInvoiceFeatures(
 }
 
 /**
- * Replaces an invoice's features with exactly the given list.
+ * Replace an invoice's features with exactly the given list.
  */
 export async function syncInvoiceFeatures(
 	id: string,
@@ -137,7 +125,7 @@ export async function syncInvoiceFeatures(
 }
 
 /**
- * Creates a feature in the catalog.
+ * Create a new feature in the catalog.
  */
 export async function createFeatureRequest(
 	payload: FeatureFormData,
@@ -150,7 +138,7 @@ export async function createFeatureRequest(
 }
 
 /**
- * Updates a feature in the catalog.
+ * Update an existing feature in the catalog.
  */
 export async function updateFeatureRequest(
 	id: string,
@@ -164,8 +152,11 @@ export async function updateFeatureRequest(
 }
 
 /**
- * Deletes a feature from the catalog.
+ * Delete a feature from the catalog.
  */
-export async function deleteFeatureRequest(id: string): Promise<void> {
+export async function deleteFeatureRequest(
+	id: string,
+): Promise<{ success: boolean }> {
 	await api.delete(`/features/${encodeURIComponent(id)}`);
+	return { success: true };
 }

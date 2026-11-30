@@ -6,7 +6,6 @@ import {
 	createNotificationFn,
 	deleteNotificationFn,
 	deleteNotificationsFn,
-	getCompaniesFn,
 	getNotificationsFn,
 	updateNotificationFn,
 } from "#/features/notifications/server/notifications.functions.ts";
@@ -18,13 +17,6 @@ export async function fetchPaginatedNotifications(
 	params: NotificationsListParams,
 ): Promise<PaginatedResponse<NotificationRecord>> {
 	return getNotificationsFn({ data: params });
-}
-
-/** Client wrapper for the companies query. */
-export async function fetchCompanies(): Promise<
-	Awaited<ReturnType<typeof getCompaniesFn>>
-> {
-	return getCompaniesFn();
 }
 
 /** Client wrapper for creating a notification. */

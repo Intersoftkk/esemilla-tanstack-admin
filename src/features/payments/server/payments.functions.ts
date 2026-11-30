@@ -7,11 +7,11 @@ import { paymentsListParamsSchema } from "#/features/payments/schema/payments-se
 import {
 	createPaymentRequest,
 	deletePaymentRequest,
-	fetchCompanies,
 	fetchPayment,
 	fetchPayments,
 	updatePaymentRequest,
 } from "#/features/payments/server/payments.server.ts";
+import { toQueryBuilderInput } from "#/utils/query-builder.ts";
 
 const paymentIdSchema = z.union([z.string(), z.number()]).transform(String);
 
@@ -25,7 +25,7 @@ const updatePaymentSchema = z.object({
  */
 export const getPaymentsFn = createServerFn({ method: "GET" })
 	.validator((data: unknown) => paymentsListParamsSchema.parse(data ?? {}))
-	.handler(async ({ data }) => fetchPayments(data));
+	.handler(async ({ data }) => fetchPayments(toQueryBuilderInput(data)));
 
 /**
  * Server function: a single payment by ID.
@@ -33,13 +33,6 @@ export const getPaymentsFn = createServerFn({ method: "GET" })
 export const getPaymentFn = createServerFn({ method: "GET" })
 	.validator((data: unknown) => paymentIdSchema.parse(data))
 	.handler(async ({ data: id }) => fetchPayment(id));
-
-/**
- * Server function: companies available for payment assignment.
- */
-export const getCompaniesFn = createServerFn({ method: "GET" }).handler(
-	async () => fetchCompanies(),
-);
 
 /**
  * Server function: create a payment.

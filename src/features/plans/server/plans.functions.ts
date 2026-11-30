@@ -9,7 +9,6 @@ import {
 	attachPlanFeatures,
 	createPlanRequest,
 	deletePlanRequest,
-	fetchCompanies,
 	fetchPlan,
 	fetchPlanFeatures,
 	fetchPlanOptions,
@@ -17,10 +16,8 @@ import {
 	syncPlanFeatures,
 	updatePlanRequest,
 } from "#/features/plans/server/plans.server.ts";
-import type {
-	CompanyOption,
-	PlanOption,
-} from "#/features/plans/types/plans.type.ts";
+import type { PlanOption } from "#/features/plans/types/plans.type.ts";
+import { toQueryBuilderInput } from "#/utils/query-builder.ts";
 
 const planIdSchema = z.union([z.string(), z.number()]).transform(String);
 
@@ -34,7 +31,7 @@ const updatePlanSchema = z.object({
  */
 export const getPlansFn = createServerFn({ method: "GET" })
 	.validator((data: unknown) => plansListParamsSchema.parse(data ?? {}))
-	.handler(async ({ data }) => fetchPlans(data));
+	.handler(async ({ data }) => fetchPlans(toQueryBuilderInput(data)));
 
 /**
  * Server function: a single plan by ID.
@@ -42,13 +39,6 @@ export const getPlansFn = createServerFn({ method: "GET" })
 export const getPlanFn = createServerFn({ method: "GET" })
 	.validator((data: unknown) => planIdSchema.parse(data))
 	.handler(async ({ data: id }) => fetchPlan(id));
-
-/**
- * Server function: companies available for plan assignment.
- */
-export const getCompaniesFn = createServerFn({ method: "GET" }).handler(
-	async (): Promise<CompanyOption[]> => fetchCompanies(),
-);
 
 /**
  * Server function: create a plan.

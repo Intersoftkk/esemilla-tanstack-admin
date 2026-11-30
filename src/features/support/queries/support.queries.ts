@@ -9,7 +9,6 @@ import {
 	createSupport,
 	deleteSupport,
 	deleteSupports,
-	fetchCompanies,
 	fetchPaginatedSupport,
 	updateSupport,
 } from "#/features/support/service/support.service.ts";
@@ -29,15 +28,6 @@ export function useSupportPaginateQuery(params: SupportListParams) {
 	return useQuery({
 		queryKey: SUPPORT_KEYS.lists(params),
 		queryFn: () => fetchPaginatedSupport(params),
-	});
-}
-
-/** Companies available for assignment when creating or editing a support. */
-export function useCompaniesQuery() {
-	return useQuery({
-		queryKey: SUPPORT_KEYS.companies(),
-		queryFn: fetchCompanies,
-		staleTime: 1000 * 60 * 5,
 	});
 }
 

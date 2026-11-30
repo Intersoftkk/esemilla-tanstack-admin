@@ -13,7 +13,6 @@ import {
 	deleteFeature,
 	deleteInvoice,
 	deleteInvoices,
-	fetchCompanies,
 	fetchFeatures,
 	fetchInvoiceFeatures,
 	fetchPaginatedInvoices,
@@ -37,15 +36,6 @@ export function useInvoicesPaginateQuery(params: InvoicesListParams) {
 	return useQuery({
 		queryKey: INVOICE_KEYS.lists(params),
 		queryFn: () => fetchPaginatedInvoices(params),
-	});
-}
-
-/** Companies available for assignment when creating or editing an invoice. */
-export function useCompaniesQuery() {
-	return useQuery({
-		queryKey: INVOICE_KEYS.companies(),
-		queryFn: fetchCompanies,
-		staleTime: 1000 * 60 * 5,
 	});
 }
 

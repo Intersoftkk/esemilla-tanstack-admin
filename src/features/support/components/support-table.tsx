@@ -88,7 +88,7 @@ export function SupportTable({ search, navigate }: Props) {
 	const [filters, setFilters] = useState<SupportFilters>({
 		...EMPTY_SUPPORT_FILTERS,
 		search: search.search ?? "",
-		company_ids: search.company_ids ?? [],
+		tenant_ids: search.tenant_ids ?? [],
 		status: search.status ?? [],
 		priority: search.priority ?? [],
 	});
@@ -289,7 +289,7 @@ export function SupportTable({ search, navigate }: Props) {
 function hasActiveFiltersValue(filters: SupportFilters): boolean {
 	return Boolean(
 		filters.search.trim() ||
-			filters.company_ids.length ||
+			filters.tenant_ids.length ||
 			filters.status.length ||
 			filters.priority.length,
 	);

@@ -32,7 +32,7 @@ interface Props {
 function hasActiveFilters(filters: SupportFilters): boolean {
 	return Boolean(
 		filters.search.trim() ||
-			filters.company_ids.length ||
+			filters.tenant_ids.length ||
 			filters.status.length ||
 			filters.priority.length,
 	);

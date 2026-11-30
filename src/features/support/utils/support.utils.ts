@@ -17,7 +17,7 @@ export function supportToCsv(records: SupportRecord[]): string {
 	const header = [
 		"ID",
 		"Subject",
-		"Company",
+		"Tenant",
 		"Priority",
 		"Status",
 		"Assignee",
@@ -32,7 +32,7 @@ export function supportToCsv(records: SupportRecord[]): string {
 		[
 			record.id,
 			record.subject,
-			record.company?.name ?? "",
+			record.tenant?.name ?? "",
 			record.priority,
 			record.status,
 			record.assignee ?? "",

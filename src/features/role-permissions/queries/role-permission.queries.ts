@@ -9,7 +9,6 @@ import {
 	createRolePermission,
 	deleteRolePermission,
 	deleteRolePermissions,
-	fetchCompanies,
 	fetchPaginatedRolePermissions,
 	updateRolePermission,
 } from "#/features/role-permissions/service/role-permissions.service.ts";
@@ -31,15 +30,6 @@ export function useRolePermissionsPaginateQuery(
 	return useQuery({
 		queryKey: ROLE_PERMISSION_KEYS.lists(params),
 		queryFn: () => fetchPaginatedRolePermissions(params),
-	});
-}
-
-/** Companies available for assignment when creating or editing a role permission. */
-export function useCompaniesQuery() {
-	return useQuery({
-		queryKey: ROLE_PERMISSION_KEYS.companies(),
-		queryFn: fetchCompanies,
-		staleTime: 1000 * 60 * 5,
 	});
 }
 

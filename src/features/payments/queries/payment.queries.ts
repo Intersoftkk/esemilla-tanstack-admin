@@ -9,7 +9,6 @@ import {
 	createPayment,
 	deletePayment,
 	deletePayments,
-	fetchCompanies,
 	fetchPaginatedPayments,
 	updatePayment,
 } from "#/features/payments/service/payments.service.ts";
@@ -29,15 +28,6 @@ export function usePaymentsPaginateQuery(params: PaymentsListParams) {
 	return useQuery({
 		queryKey: PAYMENT_KEYS.lists(params),
 		queryFn: () => fetchPaginatedPayments(params),
-	});
-}
-
-/** Companies available for assignment when creating or editing a payment. */
-export function useCompaniesQuery() {
-	return useQuery({
-		queryKey: PAYMENT_KEYS.companies(),
-		queryFn: fetchCompanies,
-		staleTime: 1000 * 60 * 5,
 	});
 }
 

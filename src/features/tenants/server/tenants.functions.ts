@@ -2,7 +2,10 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import { adminListParamsSchema } from "#/features/platform/schema/admin-list.schema.ts";
+import {
+	adminListParamsSchema,
+	toQueryBuilderInput,
+} from "#/features/platform/schema/admin-list.schema.ts";
 import {
 	fetchTenant,
 	fetchTenantOptions,
@@ -17,7 +20,7 @@ const tenantIdSchema = z.union([z.string(), z.number()]).transform(String);
  */
 export const getTenantsFn = createServerFn({ method: "GET" })
 	.validator((data: unknown) => adminListParamsSchema.parse(data ?? {}))
-	.handler(async ({ data }) => fetchTenants(data));
+	.handler(async ({ data }) => fetchTenants(toQueryBuilderInput(data)));
 
 /**
  * Server function: a single tenant by ID.

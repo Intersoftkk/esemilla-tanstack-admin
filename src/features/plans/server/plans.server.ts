@@ -1,56 +1,58 @@
 // #/features/plans/server/plans.server.ts
 
 import type { PlanFormData } from "#/features/plans/schema/plans-form.schema.ts";
-import type { PlansListParams } from "#/features/plans/schema/plans-search.schema.ts";
 import type { FeatureRecord } from "#/features/plans/types/features.type.ts";
 import type {
-	CompanyOption,
 	PlanOption,
 	PlanRecord,
 } from "#/features/plans/types/plans.type.ts";
-import { buildQueryParams } from "#/lib/query-builder.ts";
 import { api } from "#/server/api.server.ts";
 import type { PaginatedResponse } from "#/types";
+import type { QueryBuilderInput } from "#/utils/query-builder.ts";
+import { buildQueryString } from "#/utils/query-builder.ts";
 
 /**
- * Fetches a paginated list of plans from the backend.
+ * Fetch paginated plans using Spatie QueryBuilder query parameters.
  */
 export async function fetchPlans(
-	params: PlansListParams,
+	params?: QueryBuilderInput,
 ): Promise<PaginatedResponse<PlanRecord>> {
-	const queryString = buildQueryParams({
-		sorting: params.sorting,
-		filters: params.filters,
-		pagination: params.pagination,
-	});
+	const qs = params ? buildQueryString(params) : "";
 	const { data } = await api.get<PaginatedResponse<PlanRecord>>(
-		`/admin/plans${queryString ? `?${queryString}` : ""}`,
+		`/admin/plans${qs}`,
 	);
 	return data;
 }
 
 /**
- * Fetches a single plan by ID.
+ * Fetch a single plan by ID with optional includes and sparse fields.
  */
-export async function fetchPlan(id: string): Promise<PlanRecord> {
+export async function fetchPlan(
+	id: string,
+	params?: Pick<QueryBuilderInput, "include" | "fields">,
+): Promise<PlanRecord> {
+	const qs = params ? buildQueryString(params) : "";
 	const { data } = await api.get<{ data: PlanRecord }>(
-		`/admin/plans/${encodeURIComponent(id)}`,
+		`/admin/plans/${encodeURIComponent(id)}${qs}`,
 	);
 	return data.data;
 }
 
 /**
- * Creates a plan in the backend.
+ * Create a new plan.
  */
 export async function createPlanRequest(
 	payload: PlanFormData,
 ): Promise<PlanRecord> {
-	const { data } = await api.post<{ data: PlanRecord }>("/admin/plans", payload);
+	const { data } = await api.post<{ data: PlanRecord }>(
+		"/admin/plans",
+		payload,
+	);
 	return data.data;
 }
 
 /**
- * Updates an existing plan in the backend.
+ * Update an existing plan.
  */
 export async function updatePlanRequest(
 	id: string,
@@ -64,40 +66,28 @@ export async function updatePlanRequest(
 }
 
 /**
- * Deletes a plan from the backend.
+ * Delete a plan.
  */
-export async function deletePlanRequest(id: string): Promise<void> {
+export async function deletePlanRequest(
+	id: string,
+): Promise<{ success: boolean }> {
 	await api.delete(`/admin/plans/${encodeURIComponent(id)}`);
+	return { success: true };
 }
 
 /**
- * Fetches companies available for plan assignment.
- */
-export async function fetchCompanies(): Promise<CompanyOption[]> {
-	try {
-		const { data } = await api.get<CompanyOption[]>("/companies", {
-			params: { per_page: 100 },
-		});
-		return data;
-	} catch (error) {
-		console.error("Failed to load companies for plans:", error);
-		return [];
-	}
-}
-
-/**
- * Fetches the features currently assigned to a plan.
+ * Fetch the features currently assigned to a plan.
  */
 export async function fetchPlanFeatures(id: string): Promise<FeatureRecord[]> {
+	const qs = buildQueryString({ include: ["features"] });
 	const { data } = await api.get<{ data: PlanRecord }>(
-		`/admin/plans/${encodeURIComponent(id)}`,
-		{ params: { include: "features" } },
+		`/admin/plans/${encodeURIComponent(id)}${qs}`,
 	);
 	return data.data.features ?? [];
 }
 
 /**
- * Attaches features to a plan without removing existing ones.
+ * Attach features to a plan without removing existing ones.
  */
 export async function attachPlanFeatures(
 	id: string,
@@ -111,7 +101,7 @@ export async function attachPlanFeatures(
 }
 
 /**
- * Replaces a plan's features with exactly the given list.
+ * Replace a plan's features with exactly the given list.
  */
 export async function syncPlanFeatures(
 	id: string,
@@ -125,13 +115,13 @@ export async function syncPlanFeatures(
 }
 
 /**
- * Fetches plan options for assignment pickers.
+ * Fetch plan options for assignment pickers.
  */
 export async function fetchPlanOptions(perPage = 100): Promise<PlanOption[]> {
 	try {
-		const { data } = await api.get<PlanOption[]>("/admin/plans", {
-			params: { per_page: perPage },
-		});
+		const { data } = await api.get<PlanOption[]>(
+			`/admin/plans${buildQueryString({ perPage })}`,
+		);
 		return data;
 	} catch (error) {
 		console.error("Failed to load plans:", error);

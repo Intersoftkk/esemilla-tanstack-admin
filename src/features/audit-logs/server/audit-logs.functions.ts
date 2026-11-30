@@ -6,7 +6,10 @@ import {
 	fetchAuditLogs,
 	fetchAuditLogsForRecord,
 } from "#/features/audit-logs/server/audit-logs.server.ts";
-import { adminListParamsSchema } from "#/features/platform/schema/admin-list.schema.ts";
+import {
+	adminListParamsSchema,
+	toQueryBuilderInput,
+} from "#/features/platform/schema/admin-list.schema.ts";
 
 const idSchema = z.union([z.string(), z.number()]).transform(String);
 
@@ -17,7 +20,7 @@ const recordSchema = z.object({ type: idSchema, id: idSchema });
  */
 export const getAuditLogsFn = createServerFn({ method: "GET" })
 	.validator((data: unknown) => adminListParamsSchema.parse(data ?? {}))
-	.handler(async ({ data }) => fetchAuditLogs(data));
+	.handler(async ({ data }) => fetchAuditLogs(toQueryBuilderInput(data)));
 
 /**
  * Server function: the audit trail of a single record.

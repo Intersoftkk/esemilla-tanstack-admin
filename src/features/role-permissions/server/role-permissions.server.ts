@@ -1,46 +1,41 @@
 // #/features/role-permissions/server/role-permissions.server.ts
 
 import type { RolePermissionFormData } from "#/features/role-permissions/schema/role-permissions-form.schema.ts";
-import type { RolePermissionsListParams } from "#/features/role-permissions/schema/role-permissions-search.schema.ts";
-import type {
-	CompanyOption,
-	RolePermissionRecord,
-} from "#/features/role-permissions/types/role-permissions.type.ts";
-import { buildQueryParams } from "#/lib/query-builder.ts";
+import type { RolePermissionRecord } from "#/features/role-permissions/types/role-permissions.type.ts";
 import { api } from "#/server/api.server.ts";
 import type { PaginatedResponse } from "#/types";
+import type { QueryBuilderInput } from "#/utils/query-builder.ts";
+import { buildQueryString } from "#/utils/query-builder.ts";
 
 /**
- * Fetches a paginated list of role permissions from the backend.
+ * Fetch paginated role permissions using Spatie QueryBuilder query parameters.
  */
 export async function fetchRolePermissions(
-	params: RolePermissionsListParams,
+	params?: QueryBuilderInput,
 ): Promise<PaginatedResponse<RolePermissionRecord>> {
-	const queryString = buildQueryParams({
-		sorting: params.sorting,
-		filters: params.filters,
-		pagination: params.pagination,
-	});
+	const qs = params ? buildQueryString(params) : "";
 	const { data } = await api.get<PaginatedResponse<RolePermissionRecord>>(
-		`/role-permissions${queryString ? `?${queryString}` : ""}`,
+		`/role-permissions${qs}`,
 	);
 	return data;
 }
 
 /**
- * Fetches a single role permission by ID.
+ * Fetch a single role permission by ID with optional includes and sparse fields.
  */
 export async function fetchRolePermission(
 	id: string,
+	params?: Pick<QueryBuilderInput, "include" | "fields">,
 ): Promise<RolePermissionRecord> {
+	const qs = params ? buildQueryString(params) : "";
 	const { data } = await api.get<{ data: RolePermissionRecord }>(
-		`/role-permissions/${encodeURIComponent(id)}`,
+		`/role-permissions/${encodeURIComponent(id)}${qs}`,
 	);
 	return data.data;
 }
 
 /**
- * Creates a role permission in the backend.
+ * Create a new role permission.
  */
 export async function createRolePermissionRequest(
 	payload: RolePermissionFormData,
@@ -53,7 +48,7 @@ export async function createRolePermissionRequest(
 }
 
 /**
- * Updates an existing role permission in the backend.
+ * Update an existing role permission.
  */
 export async function updateRolePermissionRequest(
 	id: string,
@@ -67,23 +62,11 @@ export async function updateRolePermissionRequest(
 }
 
 /**
- * Deletes a role permission from the backend.
+ * Delete a role permission.
  */
-export async function deleteRolePermissionRequest(id: string): Promise<void> {
+export async function deleteRolePermissionRequest(
+	id: string,
+): Promise<{ success: boolean }> {
 	await api.delete(`/role-permissions/${encodeURIComponent(id)}`);
-}
-
-/**
- * Fetches companies available for role permission assignment.
- */
-export async function fetchCompanies(): Promise<CompanyOption[]> {
-	try {
-		const { data } = await api.get<CompanyOption[]>("/companies", {
-			params: { per_page: 100 },
-		});
-		return data;
-	} catch (error) {
-		console.error("Failed to load companies for role permissions:", error);
-		return [];
-	}
+	return { success: true };
 }

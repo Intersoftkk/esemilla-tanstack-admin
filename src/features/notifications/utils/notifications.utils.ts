@@ -19,7 +19,7 @@ export function notificationsToCsv(
 	const header = [
 		"ID",
 		"Name",
-		"Company",
+		"Tenant",
 		"Description",
 		"Start Date",
 		"End Date",
@@ -32,7 +32,7 @@ export function notificationsToCsv(
 		[
 			notification.id,
 			notification.name,
-			notification.company?.name ?? "",
+			notification.tenant?.name ?? "",
 			notification.description ?? "",
 			notification.start_date ?? "",
 			notification.end_date ?? "",
