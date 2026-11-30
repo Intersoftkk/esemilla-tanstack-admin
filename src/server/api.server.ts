@@ -157,7 +157,7 @@ async function request<T = any>(
 		headers: response.headers,
 		config,
 	};
-
+	console.log(response,'response-api-file')
 	// Handle Auth Failures
 	if (response.status === 401) {
 		// iron-session v8: destroy() clears data + expires the cookie in one call

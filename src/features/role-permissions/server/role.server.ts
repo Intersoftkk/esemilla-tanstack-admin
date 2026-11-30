@@ -8,7 +8,6 @@ import { buildQueryString } from '#/utils/query-builder.ts'
 import type { QueryBuilderInput } from '#/utils/query-builder.ts'
 import type { PaginatedResponse } from '#/types'
 import type { Role } from '#/features/auth/types/role-permission.type.ts'
-import type { RoleFormData } from '#/features/auth/schema/role-permission.schema.ts'
 
 /**
  * Fetch paginated roles using Spatie QueryBuilder query parameters
@@ -18,7 +17,7 @@ export async function fetchPaginatedRoles(
 ): Promise<PaginatedResponse<Role>> {
   const qs = params ? buildQueryString(params) : ''
   const { data } = await api.get<PaginatedResponse<Role>>(
-    `/school/user/roles${qs}`,
+    `/admin/user/roles${qs}`,
   )
   return data
 }
@@ -28,7 +27,7 @@ export async function fetchPaginatedRoles(
  */
 export async function fetchRoles(params?: QueryBuilderInput): Promise<Role[]> {
   const qs = params ? buildQueryString(params) : ''
-  const { data } = await api.get<Role[]>(`/school/user/roles${qs}`)
+  const { data } = await api.get<Role[]>(`/admin/user/roles${qs}`)
   return data
 }
 
@@ -41,7 +40,7 @@ export async function fetchRoleById(
 ): Promise<Role> {
   const qs = params ? buildQueryString(params) : ''
   const { data } = await api.get<{ data: Role }>(
-    `/school/user/roles/${id}${qs}`,
+    `/admin/user/roles/${id}${qs}`,
   )
   return data.data
 }
@@ -51,7 +50,7 @@ export async function fetchRoleById(
  */
 export async function createRoleRequest(formData: RoleFormData): Promise<Role> {
   const { data } = await api.post<{ data: Role }>(
-    '/school/user/roles',
+    '/admin/user/roles',
     formData,
   )
   return data.data
@@ -65,7 +64,7 @@ export async function updateRoleRequest(
   formData: Partial<RoleFormData>,
 ): Promise<Role> {
   const { data } = await api.put<{ data: Role }>(
-    `/school/user/roles/${id}`,
+    `/admin/user/roles/${id}`,
     formData,
   )
   return data.data
@@ -77,7 +76,7 @@ export async function updateRoleRequest(
 export async function deleteRoleRequest(
   id: number,
 ): Promise<{ success: boolean }> {
-  await api.delete(`/school/user/roles/${id}`)
+  await api.delete(`/admin/user/roles/${id}`)
   return { success: true }
 }
 
