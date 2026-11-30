@@ -8,7 +8,6 @@ import {
 	type SubmitHandler,
 	useForm,
 } from "react-hook-form";
-import { ComboboxField } from "#/components/fields/combobox-field.tsx";
 import { DateField } from "#/components/fields/date-field.tsx";
 import { InputField } from "#/components/fields/input-field.tsx";
 import { SelectField } from "#/components/fields/select-field.tsx";
@@ -34,8 +33,6 @@ import {
 	rolePermissionSchema,
 } from "#/features/role-permissions/schema/role-permissions-form.schema.ts";
 import type { RolePermissionRecord } from "#/features/role-permissions/types/role-permissions.type.ts";
-import { useTenantOptionsQuery } from "#/features/tenants/queries/tenant.queries.ts";
-import type { Option } from "#/types";
 
 interface Props {
 	currentRow?: RolePermissionRecord | null;
@@ -59,7 +56,6 @@ export function RolePermissionsActionDialog({
 	const form = useForm<RolePermissionFormData>({
 		resolver: standardSchemaResolver(rolePermissionSchema),
 		defaultValues: {
-			tenant_id: currentRow?.tenant_id ? String(currentRow.tenant_id) : "",
 			name: currentRow?.name ?? "",
 			description: currentRow?.description ?? "",
 			start_date: toDateInput(currentRow?.start_date),
@@ -67,17 +63,6 @@ export function RolePermissionsActionDialog({
 			status: currentRow?.status ?? "draft",
 		},
 	});
-
-	const {
-		data: tenants = [],
-		isLoading: tenantsLoading,
-		isError: tenantsError,
-	} = useTenantOptionsQuery();
-
-	const tenantOptions: Option[] = tenants.map((tenant) => ({
-		value: String(tenant.id),
-		label: tenant.name ?? `Tenant ${tenant.id}`,
-	}));
 
 	const closeDialog = () => {
 		form.reset();
@@ -87,9 +72,11 @@ export function RolePermissionsActionDialog({
 	const createMutation = useCreateRolePermissionMutation({
 		onSuccess: closeDialog,
 	});
+
 	const updateMutation = useUpdateRolePermissionMutation({
 		onSuccess: closeDialog,
 	});
+
 	const mutation = isEditMode ? updateMutation : createMutation;
 
 	const onSubmit: SubmitHandler<RolePermissionFormData> = (data) => {
@@ -133,23 +120,6 @@ export function RolePermissionsActionDialog({
 					onSubmit={form.handleSubmit(onSubmit)}
 					className="grid gap-6 p-1 sm:grid-cols-2"
 				>
-					<div className="sm:col-span-2">
-						<ComboboxField
-							control={form.control as unknown as Control<any>}
-							name="tenant_id"
-							label="Tenant"
-							options={tenantOptions}
-							placeholder={
-								tenantsLoading
-									? "Loading..."
-									: tenantsError
-										? "Could not load tenants"
-										: "Select tenant..."
-							}
-							required
-						/>
-					</div>
-
 					<div className="sm:col-span-2">
 						<InputField
 							control={form.control}

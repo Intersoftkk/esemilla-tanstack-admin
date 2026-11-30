@@ -15,7 +15,7 @@ export async function fetchRolePermissions(
 ): Promise<PaginatedResponse<RolePermissionRecord>> {
 	const qs = params ? buildQueryString(params) : "";
 	const { data } = await api.get<PaginatedResponse<RolePermissionRecord>>(
-		`/role-permissions${qs}`,
+		`/admin/roles${qs}`,
 	);
 	return data;
 }
@@ -29,7 +29,7 @@ export async function fetchRolePermission(
 ): Promise<RolePermissionRecord> {
 	const qs = params ? buildQueryString(params) : "";
 	const { data } = await api.get<{ data: RolePermissionRecord }>(
-		`/role-permissions/${encodeURIComponent(id)}${qs}`,
+		`/admin/roles/${encodeURIComponent(id)}${qs}`,
 	);
 	return data.data;
 }
@@ -41,7 +41,7 @@ export async function createRolePermissionRequest(
 	payload: RolePermissionFormData,
 ): Promise<RolePermissionRecord> {
 	const { data } = await api.post<{ data: RolePermissionRecord }>(
-		"/role-permissions",
+		"/admin/roles",
 		payload,
 	);
 	return data.data;
@@ -55,7 +55,7 @@ export async function updateRolePermissionRequest(
 	payload: RolePermissionFormData,
 ): Promise<RolePermissionRecord> {
 	const { data } = await api.put<{ data: RolePermissionRecord }>(
-		`/role-permissions/${encodeURIComponent(id)}`,
+		`/admin/roles/${encodeURIComponent(id)}`,
 		payload,
 	);
 	return data.data;
@@ -67,6 +67,6 @@ export async function updateRolePermissionRequest(
 export async function deleteRolePermissionRequest(
 	id: string,
 ): Promise<{ success: boolean }> {
-	await api.delete(`/role-permissions/${encodeURIComponent(id)}`);
+	await api.delete(`/admin/roles/${encodeURIComponent(id)}`);
 	return { success: true };
 }
