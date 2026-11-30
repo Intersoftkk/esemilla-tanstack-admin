@@ -1,17 +1,18 @@
 // #/features/support/queries/support.queries.ts
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 
 import { SUPPORT_KEYS } from "#/features/support/queries/support.keys.ts";
 import type { SupportFormData } from "#/features/support/schema/support-form.schema.ts";
 import type { SupportListParams } from "#/features/support/schema/support-search.schema.ts";
 import {
-	createSupport,
-	deleteSupport,
-	deleteSupports,
-	fetchPaginatedSupport,
-	updateSupport,
-} from "#/features/support/service/support.service.ts";
+	createSupportFn,
+	deleteSupportFn,
+	deleteSupportsFn,
+	getSupportListFn,
+	updateSupportFn,
+} from "#/features/support/server/support.functions.ts";
 
 interface SupportMutationOptions {
 	/** Called after the cache has been invalidated and the toast shown. */
@@ -25,18 +26,21 @@ function getErrorMessage(error: unknown, fallback: string): string {
 
 /** Paginated support list, keyed by the current table state. */
 export function useSupportPaginateQuery(params: SupportListParams) {
+	const getSupportList = useServerFn(getSupportListFn);
+
 	return useQuery({
 		queryKey: SUPPORT_KEYS.lists(params),
-		queryFn: () => fetchPaginatedSupport(params),
+		queryFn: () => getSupportList({ data: params }),
 	});
 }
 
 /** Creates a support. */
 export function useCreateSupportMutation(options?: SupportMutationOptions) {
 	const queryClient = useQueryClient();
+	const createSupport = useServerFn(createSupportFn);
 
 	return useMutation({
-		mutationFn: (payload: SupportFormData) => createSupport(payload),
+		mutationFn: (payload: SupportFormData) => createSupport({ data: payload }),
 		onSuccess: async () => {
 			await queryClient.invalidateQueries({ queryKey: SUPPORT_KEYS.all });
 			toast.success("Ticket created successfully.");
@@ -50,10 +54,11 @@ export function useCreateSupportMutation(options?: SupportMutationOptions) {
 /** Updates an existing support. */
 export function useUpdateSupportMutation(options?: SupportMutationOptions) {
 	const queryClient = useQueryClient();
+	const updateSupport = useServerFn(updateSupportFn);
 
 	return useMutation({
 		mutationFn: ({ id, payload }: { id: string; payload: SupportFormData }) =>
-			updateSupport(id, payload),
+			updateSupport({ data: { id, payload } }),
 		onSuccess: async () => {
 			await queryClient.invalidateQueries({ queryKey: SUPPORT_KEYS.all });
 			toast.success("Ticket updated successfully.");
@@ -67,9 +72,10 @@ export function useUpdateSupportMutation(options?: SupportMutationOptions) {
 /** Deletes a single support. */
 export function useDeleteSupportMutation(options?: SupportMutationOptions) {
 	const queryClient = useQueryClient();
+	const deleteSupport = useServerFn(deleteSupportFn);
 
 	return useMutation({
-		mutationFn: (id: string) => deleteSupport(id),
+		mutationFn: (id: string) => deleteSupport({ data: id }),
 		onSuccess: async () => {
 			await queryClient.invalidateQueries({ queryKey: SUPPORT_KEYS.all });
 			toast.success("Ticket deleted successfully.");
@@ -83,9 +89,10 @@ export function useDeleteSupportMutation(options?: SupportMutationOptions) {
 /** Deletes the selected support in one batch. */
 export function useDeleteSupportsMutation(options?: SupportMutationOptions) {
 	const queryClient = useQueryClient();
+	const deleteSupports = useServerFn(deleteSupportsFn);
 
 	return useMutation({
-		mutationFn: (ids: string[]) => deleteSupports(ids),
+		mutationFn: (ids: string[]) => deleteSupports({ data: ids }),
 		onSuccess: async () => {
 			await queryClient.invalidateQueries({ queryKey: SUPPORT_KEYS.all });
 			toast.success("Selected tickets deleted successfully.");
