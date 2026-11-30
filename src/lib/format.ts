@@ -8,19 +8,25 @@ export function toDate(value?: string | null): Date | null {
 }
 
 export function formatCurrency(
-	amount: number,
-	currency = "USD",
+	amount?: number | string | null,
+	currency?: string | null,
 	options: Intl.NumberFormatOptions = {},
 ): string {
+	if (amount === null || amount === undefined || amount === "") return "—";
+	const numeric = typeof amount === "number" ? amount : Number(amount);
+	if (!Number.isFinite(numeric)) return String(amount);
+
+	const code = currency?.trim() || "USD";
+
 	try {
 		return new Intl.NumberFormat("en-US", {
 			style: "currency",
-			currency,
-			maximumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+			currency: code,
+			maximumFractionDigits: Number.isInteger(numeric) ? 0 : 2,
 			...options,
-		}).format(amount);
+		}).format(numeric);
 	} catch {
-		return `${currency} ${amount.toFixed(2)}`;
+		return `${code} ${numeric.toFixed(2)}`;
 	}
 }
 
