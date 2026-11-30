@@ -1,46 +1,44 @@
 // #/features/notifications/server/notifications.server.ts
 
 import type { NotificationFormData } from "#/features/notifications/schema/notifications-form.schema.ts";
-import type { NotificationsListParams } from "#/features/notifications/schema/notifications-search.schema.ts";
 import type {
 	CompanyOption,
 	NotificationRecord,
 } from "#/features/notifications/types/notifications.type.ts";
-import { buildQueryParams } from "#/lib/query-builder.ts";
 import { api } from "#/server/api.server.ts";
 import type { PaginatedResponse } from "#/types";
+import type { QueryBuilderInput } from "#/utils/query-builder.ts";
+import { buildQueryString } from "#/utils/query-builder.ts";
 
 /**
- * Fetches a paginated list of notifications from the backend.
+ * Fetch paginated notifications using Spatie QueryBuilder query parameters.
  */
 export async function fetchNotifications(
-	params: NotificationsListParams,
+	params?: QueryBuilderInput,
 ): Promise<PaginatedResponse<NotificationRecord>> {
-	const queryString = buildQueryParams({
-		sorting: params.sorting,
-		filters: params.filters,
-		pagination: params.pagination,
-	});
+	const qs = params ? buildQueryString(params) : "";
 	const { data } = await api.get<PaginatedResponse<NotificationRecord>>(
-		`/notifications${queryString ? `?${queryString}` : ""}`,
+		`/notifications${qs}`,
 	);
 	return data;
 }
 
 /**
- * Fetches a single notification by ID.
+ * Fetch a single notification by ID with optional includes and sparse fields.
  */
 export async function fetchNotification(
 	id: string,
+	params?: Pick<QueryBuilderInput, "include" | "fields">,
 ): Promise<NotificationRecord> {
+	const qs = params ? buildQueryString(params) : "";
 	const { data } = await api.get<{ data: NotificationRecord }>(
-		`/notifications/${encodeURIComponent(id)}`,
+		`/notifications/${encodeURIComponent(id)}${qs}`,
 	);
 	return data.data;
 }
 
 /**
- * Creates a notification in the backend.
+ * Create a new notification.
  */
 export async function createNotificationRequest(
 	payload: NotificationFormData,
@@ -53,7 +51,7 @@ export async function createNotificationRequest(
 }
 
 /**
- * Updates an existing notification in the backend.
+ * Update an existing notification.
  */
 export async function updateNotificationRequest(
 	id: string,
@@ -67,20 +65,23 @@ export async function updateNotificationRequest(
 }
 
 /**
- * Deletes a notification from the backend.
+ * Delete a notification.
  */
-export async function deleteNotificationRequest(id: string): Promise<void> {
+export async function deleteNotificationRequest(
+	id: string,
+): Promise<{ success: boolean }> {
 	await api.delete(`/notifications/${encodeURIComponent(id)}`);
+	return { success: true };
 }
 
 /**
- * Fetches companies available for notification assignment.
+ * Fetch companies available for notification assignment.
  */
 export async function fetchCompanies(): Promise<CompanyOption[]> {
 	try {
-		const { data } = await api.get<CompanyOption[]>("/companies", {
-			params: { per_page: 100 },
-		});
+		const { data } = await api.get<CompanyOption[]>(
+			`/companies${buildQueryString({ perPage: 100 })}`,
+		);
 		return data;
 	} catch (error) {
 		console.error("Failed to load companies for notifications:", error);

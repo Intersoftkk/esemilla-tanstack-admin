@@ -4,34 +4,32 @@ import type {
 	OwnerOption,
 	OwnerRecord,
 } from "#/features/owners/types/owners.type.ts";
-import {
-	type AdminListParams,
-	type AdminListResult,
-	buildAdminListQuery,
-} from "#/features/platform/schema/admin-list.schema.ts";
 import { api } from "#/server/api.server.ts";
+import type { PaginatedResponse } from "#/types";
+import type { QueryBuilderInput } from "#/utils/query-builder.ts";
+import { buildQueryString } from "#/utils/query-builder.ts";
 
 /**
- * Fetches paginated central owner profiles.
+ * Fetch paginated central owner profiles using Spatie QueryBuilder query parameters.
  */
 export async function fetchOwners(
-	params: AdminListParams,
-): Promise<AdminListResult<OwnerRecord>> {
-	const { data } = await api.get<AdminListResult<OwnerRecord>>(
-		"/admin/owners",
-		{ params: buildAdminListQuery(params) },
+	params?: QueryBuilderInput,
+): Promise<PaginatedResponse<OwnerRecord>> {
+	const qs = params ? buildQueryString(params) : "";
+	const { data } = await api.get<PaginatedResponse<OwnerRecord>>(
+		`/admin/owners${qs}`,
 	);
 	return data;
 }
 
 /**
- * Fetches owner options for assignment pickers.
+ * Fetch owner options for assignment pickers.
  */
 export async function fetchOwnerOptions(perPage = 100): Promise<OwnerOption[]> {
 	try {
-		const { data } = await api.get<OwnerOption[]>("/admin/owners", {
-			params: { per_page: perPage },
-		});
+		const { data } = await api.get<OwnerOption[]>(
+			`/admin/owners${buildQueryString({ perPage })}`,
+		);
 		return data;
 	} catch (error) {
 		console.error("Failed to load owners:", error);

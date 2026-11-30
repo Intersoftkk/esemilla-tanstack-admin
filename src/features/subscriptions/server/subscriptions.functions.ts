@@ -30,6 +30,7 @@ import {
 import type { OwnerOption } from "#/features/subscriptions/types/subscriptions.type.ts";
 import { getTenantOptionsFn } from "#/features/tenants/server/tenants.functions.ts";
 import type { TenantOption } from "#/features/tenants/types/tenants.type.ts";
+import { toQueryBuilderInput } from "#/utils/query-builder.ts";
 
 const subscriptionIdSchema = z
 	.union([z.string(), z.number()])
@@ -45,7 +46,7 @@ const updateSubscriptionSchema = z.object({
  */
 export const getSubscriptionsFn = createServerFn({ method: "GET" })
 	.validator((data: unknown) => subscriptionsListParamsSchema.parse(data ?? {}))
-	.handler(async ({ data }) => fetchSubscriptions(data));
+	.handler(async ({ data }) => fetchSubscriptions(toQueryBuilderInput(data)));
 
 /**
  * Server function: a single subscription by ID.

@@ -1,28 +1,30 @@
 // #/features/feature-usage/server/feature-usage.server.ts
+
 import type { FeatureUsageRecord } from "#/features/feature-usage/types/feature-usage.type.ts";
-import {
-	type AdminListParams,
-	type AdminListResult,
-	buildAdminListQuery,
-} from "#/features/platform/schema/admin-list.schema.ts";
 import { api } from "#/server/api.server.ts";
+import type { PaginatedResponse } from "#/types";
+import type { QueryBuilderInput } from "#/utils/query-builder.ts";
+import { buildQueryString } from "#/utils/query-builder.ts";
 
 /**
- * Fetches paginated feature usage counters.
+ * Fetch paginated feature usage counters using Spatie QueryBuilder query parameters.
  */
 export async function fetchFeatureUsages(
-	params: AdminListParams,
-): Promise<AdminListResult<FeatureUsageRecord>> {
-	const { data } = await api.get<AdminListResult<FeatureUsageRecord>>(
-		"/admin/feature-usage",
-		{ params: buildAdminListQuery(params) },
+	params?: QueryBuilderInput,
+): Promise<PaginatedResponse<FeatureUsageRecord>> {
+	const qs = params ? buildQueryString(params) : "";
+	const { data } = await api.get<PaginatedResponse<FeatureUsageRecord>>(
+		`/admin/feature-usage${qs}`,
 	);
 	return data;
 }
 
 /**
- * Resets the feature usage counter identified by ID.
+ * Reset the feature usage counter identified by ID.
  */
-export async function resetFeatureUsageRequest(id: string): Promise<void> {
+export async function resetFeatureUsageRequest(
+	id: string,
+): Promise<{ success: boolean }> {
 	await api.post(`/admin/feature-usage/${encodeURIComponent(id)}/reset`);
+	return { success: true };
 }

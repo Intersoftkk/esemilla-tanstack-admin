@@ -12,6 +12,7 @@ import {
 	fetchNotifications,
 	updateNotificationRequest,
 } from "#/features/notifications/server/notifications.server.ts";
+import { toQueryBuilderInput } from "#/utils/query-builder.ts";
 
 const notificationIdSchema = z
 	.union([z.string(), z.number()])
@@ -27,7 +28,7 @@ const updateNotificationSchema = z.object({
  */
 export const getNotificationsFn = createServerFn({ method: "GET" })
 	.validator((data: unknown) => notificationsListParamsSchema.parse(data ?? {}))
-	.handler(async ({ data }) => fetchNotifications(data));
+	.handler(async ({ data }) => fetchNotifications(toQueryBuilderInput(data)));
 
 /**
  * Server function: a single notification by ID.

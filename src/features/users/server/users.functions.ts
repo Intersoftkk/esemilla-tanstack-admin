@@ -12,6 +12,7 @@ import {
 	fetchUsers,
 	updateUserRequest,
 } from "#/features/users/server/users.server.ts";
+import { toQueryBuilderInput } from "#/utils/query-builder.ts";
 
 const userIdSchema = z.union([z.string(), z.number()]).transform(String);
 
@@ -25,7 +26,7 @@ const updateUserSchema = z.object({
  */
 export const getUsersFn = createServerFn({ method: "GET" })
 	.validator((data: unknown) => usersListParamsSchema.parse(data ?? {}))
-	.handler(async ({ data }) => fetchUsers(data));
+	.handler(async ({ data }) => fetchUsers(toQueryBuilderInput(data)));
 
 /**
  * Server function: a single user by ID.

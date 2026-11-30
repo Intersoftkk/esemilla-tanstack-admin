@@ -23,6 +23,7 @@ import {
 	updateFeatureRequest,
 	updateInvoiceRequest,
 } from "#/features/invoices/server/invoices.server.ts";
+import { toQueryBuilderInput } from "#/utils/query-builder.ts";
 
 const invoiceIdSchema = z.union([z.string(), z.number()]).transform(String);
 
@@ -36,7 +37,7 @@ const updateInvoiceSchema = z.object({
  */
 export const getInvoicesFn = createServerFn({ method: "GET" })
 	.validator((data: unknown) => invoicesListParamsSchema.parse(data ?? {}))
-	.handler(async ({ data }) => fetchInvoices(data));
+	.handler(async ({ data }) => fetchInvoices(toQueryBuilderInput(data)));
 
 /**
  * Server function: a single invoice by ID.

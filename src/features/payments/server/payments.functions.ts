@@ -12,6 +12,7 @@ import {
 	fetchPayments,
 	updatePaymentRequest,
 } from "#/features/payments/server/payments.server.ts";
+import { toQueryBuilderInput } from "#/utils/query-builder.ts";
 
 const paymentIdSchema = z.union([z.string(), z.number()]).transform(String);
 
@@ -25,7 +26,7 @@ const updatePaymentSchema = z.object({
  */
 export const getPaymentsFn = createServerFn({ method: "GET" })
 	.validator((data: unknown) => paymentsListParamsSchema.parse(data ?? {}))
-	.handler(async ({ data }) => fetchPayments(data));
+	.handler(async ({ data }) => fetchPayments(toQueryBuilderInput(data)));
 
 /**
  * Server function: a single payment by ID.

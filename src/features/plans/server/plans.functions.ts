@@ -21,6 +21,7 @@ import type {
 	CompanyOption,
 	PlanOption,
 } from "#/features/plans/types/plans.type.ts";
+import { toQueryBuilderInput } from "#/utils/query-builder.ts";
 
 const planIdSchema = z.union([z.string(), z.number()]).transform(String);
 
@@ -34,7 +35,7 @@ const updatePlanSchema = z.object({
  */
 export const getPlansFn = createServerFn({ method: "GET" })
 	.validator((data: unknown) => plansListParamsSchema.parse(data ?? {}))
-	.handler(async ({ data }) => fetchPlans(data));
+	.handler(async ({ data }) => fetchPlans(toQueryBuilderInput(data)));
 
 /**
  * Server function: a single plan by ID.

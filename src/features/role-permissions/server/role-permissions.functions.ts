@@ -12,6 +12,7 @@ import {
 	fetchRolePermissions,
 	updateRolePermissionRequest,
 } from "#/features/role-permissions/server/role-permissions.server.ts";
+import { toQueryBuilderInput } from "#/utils/query-builder.ts";
 
 const rolePermissionIdSchema = z
 	.union([z.string(), z.number()])
@@ -29,7 +30,7 @@ export const getRolePermissionsFn = createServerFn({ method: "GET" })
 	.validator((data: unknown) =>
 		rolePermissionsListParamsSchema.parse(data ?? {}),
 	)
-	.handler(async ({ data }) => fetchRolePermissions(data));
+	.handler(async ({ data }) => fetchRolePermissions(toQueryBuilderInput(data)));
 
 /**
  * Server function: a single rolePermission by ID.

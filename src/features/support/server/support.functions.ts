@@ -12,6 +12,7 @@ import {
 	fetchSupportList,
 	updateSupportRequest,
 } from "#/features/support/server/support.server.ts";
+import { toQueryBuilderInput } from "#/utils/query-builder.ts";
 
 const supportIdSchema = z.union([z.string(), z.number()]).transform(String);
 
@@ -25,7 +26,7 @@ const updateSupportSchema = z.object({
  */
 export const getSupportListFn = createServerFn({ method: "GET" })
 	.validator((data: unknown) => supportListParamsSchema.parse(data ?? {}))
-	.handler(async ({ data }) => fetchSupportList(data));
+	.handler(async ({ data }) => fetchSupportList(toQueryBuilderInput(data)));
 
 /**
  * Server function: a single support by ID.

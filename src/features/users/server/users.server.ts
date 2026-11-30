@@ -1,41 +1,42 @@
 // #/features/users/server/users.server.ts
 
 import type { UserFormData } from "#/features/users/schema/users-form.schema.ts";
-import type { UsersListParams } from "#/features/users/schema/users-search.schema.ts";
-import type { CompanyOption, UserRecord } from "#/features/users/types/users.type.ts";
-import { buildQueryParams } from "#/lib/query-builder.ts";
+import type {
+	CompanyOption,
+	UserRecord,
+} from "#/features/users/types/users.type.ts";
 import { api } from "#/server/api.server.ts";
 import type { PaginatedResponse } from "#/types";
+import type { QueryBuilderInput } from "#/utils/query-builder.ts";
+import { buildQueryString } from "#/utils/query-builder.ts";
 
 /**
- * Fetches a paginated list of users from the backend.
+ * Fetch paginated users using Spatie QueryBuilder query parameters.
  */
 export async function fetchUsers(
-	params: UsersListParams,
+	params?: QueryBuilderInput,
 ): Promise<PaginatedResponse<UserRecord>> {
-	const queryString = buildQueryParams({
-		sorting: params.sorting,
-		filters: params.filters,
-		pagination: params.pagination,
-	});
-	const { data } = await api.get<PaginatedResponse<UserRecord>>(
-		`/users${queryString ? `?${queryString}` : ""}`,
-	);
+	const qs = params ? buildQueryString(params) : "";
+	const { data } = await api.get<PaginatedResponse<UserRecord>>(`/users${qs}`);
 	return data;
 }
 
 /**
- * Fetches a single user by ID.
+ * Fetch a single user by ID with optional includes and sparse fields.
  */
-export async function fetchUser(id: string): Promise<UserRecord> {
+export async function fetchUser(
+	id: string,
+	params?: Pick<QueryBuilderInput, "include" | "fields">,
+): Promise<UserRecord> {
+	const qs = params ? buildQueryString(params) : "";
 	const { data } = await api.get<{ data: UserRecord }>(
-		`/users/${encodeURIComponent(id)}`,
+		`/users/${encodeURIComponent(id)}${qs}`,
 	);
 	return data.data;
 }
 
 /**
- * Creates a user in the backend.
+ * Create a new user.
  */
 export async function createUserRequest(
 	payload: UserFormData,
@@ -45,7 +46,7 @@ export async function createUserRequest(
 }
 
 /**
- * Updates an existing user in the backend.
+ * Update an existing user.
  */
 export async function updateUserRequest(
 	id: string,
@@ -59,20 +60,23 @@ export async function updateUserRequest(
 }
 
 /**
- * Deletes a user from the backend.
+ * Delete a user.
  */
-export async function deleteUserRequest(id: string): Promise<void> {
+export async function deleteUserRequest(
+	id: string,
+): Promise<{ success: boolean }> {
 	await api.delete(`/users/${encodeURIComponent(id)}`);
+	return { success: true };
 }
 
 /**
- * Fetches companies available for user assignment.
+ * Fetch companies available for user assignment.
  */
 export async function fetchCompanies(): Promise<CompanyOption[]> {
 	try {
-		const { data } = await api.get<CompanyOption[]>("/companies", {
-			params: { per_page: 100 },
-		});
+		const { data } = await api.get<CompanyOption[]>(
+			`/companies${buildQueryString({ perPage: 100 })}`,
+		);
 		return data;
 	} catch (error) {
 		console.error("Failed to load companies for users:", error);
