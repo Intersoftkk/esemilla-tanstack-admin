@@ -1,5 +1,5 @@
 // #/features/auth/components/reset-password-form.tsx
-import { useForm } from "@tanstack/react-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import {
@@ -13,22 +13,18 @@ import {
 	ShieldAlert,
 } from "lucide-react";
 import { useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
+import { InputField } from "#/components/fields/input-field.tsx";
 import { Button } from "#/components/ui/button";
-import { Field, FieldError, FieldLabel } from "#/components/ui/field";
-import { Input } from "#/components/ui/input";
 import { PasswordStrength } from "#/features/auth/components/password-strength.tsx";
-import { resetPasswordSchema } from "#/features/auth/schema/reset-password.schema";
+import {
+	resetPasswordSchema,
+	type ResetPasswordFormData,
+} from "#/features/auth/schema/reset-password.schema";
 import { resetPasswordFn } from "#/features/auth/server/auth.functions";
 import { cn } from "#/lib/utils";
-
-function errorMessage(error: unknown) {
-	if (typeof error === "string") return error;
-	if (error && typeof error === "object" && "message" in error)
-		return String(error.message);
-	return null;
-}
 
 export function ResetPasswordForm() {
 	const navigate = useNavigate();
@@ -42,43 +38,37 @@ export function ResetPasswordForm() {
 
 	const token = search.token ?? "";
 	const email = search.email ?? "";
+	const form = useForm<ResetPasswordFormData>({
+		defaultValues: { token, email, password: "", confirmPassword: "" },
+		resolver: zodResolver(resetPasswordSchema),
+	});
+	const password = useWatch({ control: form.control, name: "password" });
+	const confirmPassword = useWatch({
+		control: form.control,
+		name: "confirmPassword",
+	});
 
-	const form = useForm({
-		defaultValues: {
-			token,
-			email,
-			password: "",
-			confirmPassword: "",
-		},
-		validators: { onSubmit: resetPasswordSchema },
-		onSubmit: async ({ value }) => {
-			try {
-				await resetPassword({ data: value });
-				toast.success("Password updated — sign in with your new password.");
-				await navigate({ to: "/sign-in" });
-			} catch (error: unknown) {
-				const err = error as {
-					message?: string;
-					errors?: Record<string, Array<string>>;
-				};
-				for (const field of ["password", "confirmPassword"] as const) {
-					const message = err.errors?.[field]?.[0];
-					if (!message) continue;
-					form.setFieldMeta(field, (meta) => ({
-						...meta,
-						errorMap: { ...meta.errorMap, onSubmit: message },
-					}));
-				}
-				form.setErrorMap({
-					onSubmit: {
-						form:
-							err.message ||
-							"This reset link is invalid or has expired. Request a new one.",
-						fields: {},
-					},
-				});
+	const onSubmit = form.handleSubmit(async (value) => {
+		try {
+			await resetPassword({ data: value });
+			toast.success("Password updated — sign in with your new password.");
+			await navigate({ to: "/sign-in" });
+		} catch (error: unknown) {
+			const err = error as {
+				message?: string;
+				errors?: Record<string, Array<string>>;
+			};
+			for (const field of ["password", "confirmPassword"] as const) {
+				const message = err.errors?.[field]?.[0];
+				if (message) form.setError(field, { type: "server", message });
 			}
-		},
+			form.setError("root.server", {
+				type: "server",
+				message:
+					err.message ||
+					"This reset link is invalid or has expired. Request a new one.",
+			});
+		}
 	});
 
 	// A reset link without a token/email cannot work — explain instead of
@@ -130,167 +120,114 @@ export function ResetPasswordForm() {
 				</p>
 			</div>
 
-			<form
-				className="space-y-5"
-				onSubmit={(event) => {
-					event.preventDefault();
-					event.stopPropagation();
-					void form.handleSubmit();
-				}}
-			>
-				<form.Subscribe selector={(state) => state.errorMap.onSubmit}>
-					{(error) =>
-						error ? (
-							<div
-								role="alert"
-								className="rounded-md border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive"
+			<form className="space-y-5" onSubmit={onSubmit}>
+				<input type="hidden" {...form.register("token")} />
+				<input type="hidden" {...form.register("email")} />
+
+				{form.formState.errors.root?.server?.message ? (
+					<div
+						role="alert"
+						className="rounded-md border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive"
+					>
+						{form.formState.errors.root.server.message}
+					</div>
+				) : null}
+
+				<div className="space-y-2">
+					<label htmlFor="password" className="text-sm font-medium">
+						New password <span className="ml-1 text-destructive">*</span>
+					</label>
+					<InputField
+						control={form.control}
+						name="password"
+						aria-label="New password"
+						type={showPassword ? "text" : "password"}
+						autoComplete="new-password"
+						placeholder="Create a strong password"
+						leftIcon={Lock}
+						inputClassName="pr-10"
+						rightElement={
+							<button
+								type="button"
+								tabIndex={-1}
+								className={cn(
+									"absolute right-0 top-0 flex h-full items-center px-3 text-muted-foreground",
+									"hover:text-foreground",
+								)}
+								aria-label={showPassword ? "Hide password" : "Show password"}
+								onClick={() => setShowPassword((value) => !value)}
 							>
-								{typeof error === "string"
-									? error
-									: "This reset link is invalid or has expired."}
-							</div>
-						) : null
-					}
-				</form.Subscribe>
+								{showPassword ? (
+									<EyeOff className="h-4 w-4" aria-hidden="true" />
+								) : (
+									<Eye className="h-4 w-4" aria-hidden="true" />
+								)}
+							</button>
+						}
+						required
+					/>
+					<PasswordStrength password={password ?? ""} />
+				</div>
 
-				<form.Field name="password">
-					{(field) => {
-						const message = field.state.meta.errors
-							.map(errorMessage)
-							.find(Boolean);
-						return (
-							<Field data-invalid={message ? "true" : undefined}>
-								<FieldLabel htmlFor={field.name}>
-									New password <span className="ml-1 text-destructive">*</span>
-								</FieldLabel>
-								<div className="relative">
-									<Lock
-										className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-										aria-hidden="true"
-									/>
-									<Input
-										id={field.name}
-										name={field.name}
-										type={showPassword ? "text" : "password"}
-										autoComplete="new-password"
-										placeholder="Create a strong password"
-										className="pl-10 pr-10"
-										value={field.state.value}
-										onBlur={field.handleBlur}
-										onChange={(event) => field.handleChange(event.target.value)}
-										aria-invalid={!!message}
-									/>
-									<button
-										type="button"
-										tabIndex={-1}
-										className={cn(
-											"absolute right-0 top-0 flex h-full items-center px-3 text-muted-foreground",
-											"hover:text-foreground",
-										)}
-										aria-label={
-											showPassword ? "Hide password" : "Show password"
-										}
-										onClick={() => setShowPassword((value) => !value)}
-									>
-										{showPassword ? (
-											<EyeOff className="h-4 w-4" aria-hidden="true" />
-										) : (
-											<Eye className="h-4 w-4" aria-hidden="true" />
-										)}
-									</button>
-								</div>
-								<PasswordStrength password={field.state.value} />
-								{message && <FieldError>{message}</FieldError>}
-							</Field>
-						);
-					}}
-				</form.Field>
+				<div className="space-y-2">
+					<label htmlFor="confirmPassword" className="text-sm font-medium">
+						Confirm new password{" "}
+						<span className="ml-1 text-destructive">*</span>
+					</label>
+					<InputField
+						control={form.control}
+						name="confirmPassword"
+						aria-label="Confirm new password"
+						type={showConfirm ? "text" : "password"}
+						autoComplete="new-password"
+						placeholder="Repeat your password"
+						leftIcon={Lock}
+						inputClassName="pr-10"
+						rightElement={
+							<button
+								type="button"
+								tabIndex={-1}
+								className={cn(
+									"absolute right-0 top-0 flex h-full items-center px-3 text-muted-foreground",
+									"hover:text-foreground",
+								)}
+								aria-label={showConfirm ? "Hide password" : "Show password"}
+								onClick={() => setShowConfirm((value) => !value)}
+							>
+								{showConfirm ? (
+									<EyeOff className="h-4 w-4" aria-hidden="true" />
+								) : (
+									<Eye className="h-4 w-4" aria-hidden="true" />
+								)}
+							</button>
+						}
+						required
+					/>
+					{confirmPassword && confirmPassword === password ? (
+						<p className="flex items-center gap-1.5 text-[11px] text-emerald-600 dark:text-emerald-400">
+							<Check className="h-3 w-3" aria-hidden="true" />
+							Passwords match
+						</p>
+					) : null}
+				</div>
 
-				<form.Subscribe selector={(state) => state.values.password}>
-					{(password) => (
-						<form.Field name="confirmPassword">
-							{(field) => {
-								const message = field.state.meta.errors
-									.map(errorMessage)
-									.find(Boolean);
-								const matches =
-									field.state.value.length > 0 &&
-									field.state.value === password;
-								return (
-									<Field data-invalid={message ? "true" : undefined}>
-										<FieldLabel htmlFor={field.name}>
-											Confirm new password{" "}
-											<span className="ml-1 text-destructive">*</span>
-										</FieldLabel>
-										<div className="relative">
-											<Lock
-												className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-												aria-hidden="true"
-											/>
-											<Input
-												id={field.name}
-												name={field.name}
-												type={showConfirm ? "text" : "password"}
-												autoComplete="new-password"
-												placeholder="Repeat your password"
-												className="pl-10 pr-10"
-												value={field.state.value}
-												onBlur={field.handleBlur}
-												onChange={(event) =>
-													field.handleChange(event.target.value)
-												}
-												aria-invalid={!!message}
-											/>
-											<button
-												type="button"
-												tabIndex={-1}
-												className={cn(
-													"absolute right-0 top-0 flex h-full items-center px-3 text-muted-foreground",
-													"hover:text-foreground",
-												)}
-												aria-label={
-													showConfirm ? "Hide password" : "Show password"
-												}
-												onClick={() => setShowConfirm((value) => !value)}
-											>
-												{showConfirm ? (
-													<EyeOff className="h-4 w-4" aria-hidden="true" />
-												) : (
-													<Eye className="h-4 w-4" aria-hidden="true" />
-												)}
-											</button>
-										</div>
-										{matches && !message ? (
-											<p className="flex items-center gap-1.5 text-[11px] text-emerald-600 dark:text-emerald-400">
-												<Check className="h-3 w-3" aria-hidden="true" />
-												Passwords match
-											</p>
-										) : null}
-										{message && <FieldError>{message}</FieldError>}
-									</Field>
-								);
-							}}
-						</form.Field>
+				<Button
+					type="submit"
+					className="w-full"
+					disabled={form.formState.isSubmitting}
+				>
+					{form.formState.isSubmitting ? (
+						<>
+							<Loader
+								className="mr-2 h-4 w-4 animate-spin"
+								aria-hidden="true"
+							/>
+							Updating password...
+						</>
+					) : (
+						"Update password"
 					)}
-				</form.Subscribe>
-
-				<form.Subscribe selector={(state) => state.isSubmitting}>
-					{(isSubmitting) => (
-						<Button type="submit" className="w-full" disabled={isSubmitting}>
-							{isSubmitting ? (
-								<>
-									<Loader
-										className="mr-2 h-4 w-4 animate-spin"
-										aria-hidden="true"
-									/>
-									Updating password...
-								</>
-							) : (
-								"Update password"
-							)}
-						</Button>
-					)}
-				</form.Subscribe>
+				</Button>
 			</form>
 
 			<Link
