@@ -1,17 +1,18 @@
 // #/features/role-permissions/queries/role-permission.queries.ts
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 
 import { ROLE_PERMISSION_KEYS } from "#/features/role-permissions/queries/role-permission.keys.ts";
 import type { RolePermissionFormData } from "#/features/role-permissions/schema/role-permissions-form.schema.ts";
 import type { RolePermissionsListParams } from "#/features/role-permissions/schema/role-permissions-search.schema.ts";
 import {
-	createRolePermission,
-	deleteRolePermission,
-	deleteRolePermissions,
-	fetchPaginatedRolePermissions,
-	updateRolePermission,
-} from "#/features/role-permissions/service/role-permissions.service.ts";
+	createRolePermissionFn,
+	deleteRolePermissionFn,
+	deleteRolePermissionsFn,
+	getRolePermissionsFn,
+	updateRolePermissionFn,
+} from "#/features/role-permissions/server/role.functions.ts";
 
 interface RolePermissionMutationOptions {
 	/** Called after the cache has been invalidated and the toast shown. */
@@ -27,9 +28,11 @@ function getErrorMessage(error: unknown, fallback: string): string {
 export function useRolePermissionsPaginateQuery(
 	params: RolePermissionsListParams,
 ) {
+	const getRolePermissions = useServerFn(getRolePermissionsFn);
+
 	return useQuery({
 		queryKey: ROLE_PERMISSION_KEYS.lists(params),
-		queryFn: () => fetchPaginatedRolePermissions(params),
+		queryFn: () => getRolePermissions({ data: params }),
 	});
 }
 
@@ -38,10 +41,11 @@ export function useCreateRolePermissionMutation(
 	options?: RolePermissionMutationOptions,
 ) {
 	const queryClient = useQueryClient();
+	const createRolePermission = useServerFn(createRolePermissionFn);
 
 	return useMutation({
 		mutationFn: (payload: RolePermissionFormData) =>
-			createRolePermission(payload),
+			createRolePermission({ data: payload }),
 		onSuccess: async () => {
 			await queryClient.invalidateQueries({
 				queryKey: ROLE_PERMISSION_KEYS.all,
@@ -59,6 +63,7 @@ export function useUpdateRolePermissionMutation(
 	options?: RolePermissionMutationOptions,
 ) {
 	const queryClient = useQueryClient();
+	const updateRolePermission = useServerFn(updateRolePermissionFn);
 
 	return useMutation({
 		mutationFn: ({
@@ -67,7 +72,7 @@ export function useUpdateRolePermissionMutation(
 		}: {
 			id: string;
 			payload: RolePermissionFormData;
-		}) => updateRolePermission(id, payload),
+		}) => updateRolePermission({ data: { id, payload } }),
 		onSuccess: async () => {
 			await queryClient.invalidateQueries({
 				queryKey: ROLE_PERMISSION_KEYS.all,
@@ -85,9 +90,10 @@ export function useDeleteRolePermissionMutation(
 	options?: RolePermissionMutationOptions,
 ) {
 	const queryClient = useQueryClient();
+	const deleteRolePermission = useServerFn(deleteRolePermissionFn);
 
 	return useMutation({
-		mutationFn: (id: string) => deleteRolePermission(id),
+		mutationFn: (id: string) => deleteRolePermission({ data: id }),
 		onSuccess: async () => {
 			await queryClient.invalidateQueries({
 				queryKey: ROLE_PERMISSION_KEYS.all,
@@ -105,9 +111,10 @@ export function useDeleteRolePermissionsMutation(
 	options?: RolePermissionMutationOptions,
 ) {
 	const queryClient = useQueryClient();
+	const deleteRolePermissions = useServerFn(deleteRolePermissionsFn);
 
 	return useMutation({
-		mutationFn: (ids: string[]) => deleteRolePermissions(ids),
+		mutationFn: (ids: string[]) => deleteRolePermissions({ data: ids }),
 		onSuccess: async () => {
 			await queryClient.invalidateQueries({
 				queryKey: ROLE_PERMISSION_KEYS.all,
