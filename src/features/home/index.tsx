@@ -11,20 +11,11 @@ import {
 } from "lucide-react";
 
 import { Button } from "#/components/ui/button.tsx";
-import {
-	Tabs,
-	TabsContent,
-	TabsList,
-	TabsTrigger,
-} from "#/components/ui/tabs.tsx";
 import { APP_CONFIG } from "#/config/app.config.ts";
 import { usePermission } from "#/features/auth/hooks/use-permission";
 import { signOutFn } from "#/features/auth/server/auth.functions";
 import {
-	accessRoles,
 	consoleModules,
-	deskSteps,
-	platformStats,
 } from "#/features/home/data/home.data.ts";
 import { cn } from "#/lib/utils";
 
@@ -174,14 +165,14 @@ export default function HomePage() {
 								</span>
 								<span className="inline-flex items-center gap-1.5">
 									<Check
-										className="size-4 text-emerald-600 dark:text-emerald-400"
+										className="size-4 text-emerald-600"
 										aria-hidden="true"
 									/>
 									Full audit trail
 								</span>
 								<span className="inline-flex items-center gap-1.5">
 									<Check
-										className="size-4 text-emerald-600 dark:text-emerald-400"
+										className="size-4 text-emerald-600"
 										aria-hidden="true"
 									/>
 									Support SLAs tracked
@@ -205,7 +196,7 @@ export default function HomePage() {
 											3 tickets need attention
 										</p>
 									</div>
-									<span className="rounded-full bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-400">
+									<span className="rounded-full bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-700">
 										1 breaching SLA
 									</span>
 								</div>
@@ -260,167 +251,29 @@ export default function HomePage() {
 					</div>
 				</section>
 
-				{/* Platform numbers */}
-				<section className="border-y border-border/60 bg-muted/30">
-					<div className="mx-auto grid w-full max-w-6xl grid-cols-2 gap-6 px-4 py-8 sm:px-6 lg:grid-cols-4">
-						{platformStats.map((stat) => (
-							<div key={stat.id}>
-								<p className="text-2xl font-semibold tracking-tight tabular-nums text-foreground">
-									{stat.value}
-								</p>
-								<p className="mt-0.5 text-xs text-muted-foreground">
-									{stat.label}
+				{/* One page, three tabs */}
+				<section className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
+
+					<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+						{consoleModules.map((module) => (
+							<div
+								key={module.id}
+								className="rounded-2xl border border-border/70 bg-card p-5 transition-shadow hover:shadow-md"
+							>
+										<span className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-inset ring-primary/15">
+											<module.icon className="size-4.5" aria-hidden="true" />
+										</span>
+								<h3 className="mt-4 text-sm font-semibold text-foreground">
+									{module.title}
+								</h3>
+								<p className="mt-1.5 text-sm leading-6 text-muted-foreground">
+									{module.description}
 								</p>
 							</div>
 						))}
 					</div>
 				</section>
 
-				{/* One page, three tabs */}
-				<section className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
-					<div className="max-w-2xl">
-						<h2 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-							Everything the console covers
-						</h2>
-						<p className="mt-3 text-muted-foreground">
-							Modules, the support-desk routine and who can reach what — all on
-							this page, no menus to hunt through.
-						</p>
-					</div>
-
-					<Tabs defaultValue="modules" className="mt-10 gap-6">
-						<TabsList aria-label="Console information">
-							<TabsTrigger value="modules">Modules</TabsTrigger>
-							<TabsTrigger value="workflow">Desk workflow</TabsTrigger>
-							<TabsTrigger value="access">Access</TabsTrigger>
-						</TabsList>
-
-						<TabsContent value="modules">
-							<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-								{consoleModules.map((module) => (
-									<div
-										key={module.id}
-										className="rounded-2xl border border-border/70 bg-card p-5 transition-shadow hover:shadow-md"
-									>
-										<span className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-inset ring-primary/15">
-											<module.icon className="size-4.5" aria-hidden="true" />
-										</span>
-										<h3 className="mt-4 text-sm font-semibold text-foreground">
-											{module.title}
-										</h3>
-										<p className="mt-1.5 text-sm leading-6 text-muted-foreground">
-											{module.description}
-										</p>
-									</div>
-								))}
-							</div>
-						</TabsContent>
-
-						<TabsContent value="workflow">
-							<div className="space-y-6">
-								<p className="max-w-2xl text-sm text-muted-foreground">
-									The support queue is the front door of the platform. It is
-									built so the whole team can work it without stepping on each
-									other.
-								</p>
-								<div className="grid gap-4 md:grid-cols-3">
-									{deskSteps.map((step, index) => (
-										<div
-											key={step.id}
-											className="rounded-2xl border border-border/70 bg-card p-5"
-										>
-											<span className="flex size-8 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground tabular-nums">
-												{index + 1}
-											</span>
-											<h3 className="mt-4 text-sm font-semibold text-foreground">
-												{step.title}
-											</h3>
-											<p className="mt-1.5 text-sm leading-6 text-muted-foreground">
-												{step.description}
-											</p>
-										</div>
-									))}
-								</div>
-							</div>
-						</TabsContent>
-
-						<TabsContent value="access">
-							<div className="space-y-6">
-								<p className="max-w-2xl text-sm text-muted-foreground">
-									Access is granted per module through role permissions, so
-									support agents never need billing keys and finance never needs
-									the desk.
-								</p>
-								<div className="grid gap-4 md:grid-cols-3">
-									{accessRoles.map((role) => (
-										<div
-											key={role.id}
-											className="flex flex-col rounded-2xl border border-border/70 bg-card p-5"
-										>
-											<div className="flex items-center justify-between gap-2">
-												<h3 className="text-sm font-semibold text-foreground">
-													{role.name}
-												</h3>
-												<span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
-													{role.scope}
-												</span>
-											</div>
-											<ul className="mt-4 space-y-2">
-												{role.can.map((ability) => (
-													<li
-														key={ability}
-														className="flex items-start gap-2 text-sm text-muted-foreground"
-													>
-														<Check
-															className="mt-0.5 size-3.5 shrink-0 text-emerald-600 dark:text-emerald-400"
-															aria-hidden="true"
-														/>
-														{ability}
-													</li>
-												))}
-											</ul>
-										</div>
-									))}
-								</div>
-							</div>
-						</TabsContent>
-					</Tabs>
-				</section>
-
-				{/* Closing CTA */}
-				<section className="mx-auto w-full max-w-6xl px-4 pb-20 sm:px-6">
-					<div className="relative overflow-hidden rounded-3xl border border-border/70 bg-slate-950 px-6 py-12 text-center sm:px-12">
-						<div
-							className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_20%_0%,rgba(99,102,241,0.35),transparent_45%),radial-gradient(ellipse_at_85%_100%,rgba(14,165,233,0.28),transparent_45%)]"
-							aria-hidden="true"
-						/>
-						<div className="relative">
-							<h2 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
-								Sign in with your platform account
-							</h2>
-							<p className="mx-auto mt-3 max-w-xl text-sm text-slate-300 sm:text-base">
-								Console access is provisioned by the platform team. If you need
-								a role or your permissions changed, ask in the support channel.
-							</p>
-							<div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
-								<Button size="lg" asChild>
-									<Link to={user ? "/dashboard" : "/sign-in"}>
-										{user ? "Open console" : "Sign in"}
-										<ArrowRight className="size-4" aria-hidden="true" />
-									</Link>
-								</Button>
-								<Button
-									size="lg"
-									variant="outline"
-									className="border-white/25 bg-transparent text-white hover:bg-white/10 hover:text-white"
-									asChild
-								>
-									<a href={APP_CONFIG.links.support}>Request access</a>
-								</Button>
-							</div>
-						</div>
-					</div>
-				</section>
 			</main>
 
 			<footer className="border-t border-border/60">
