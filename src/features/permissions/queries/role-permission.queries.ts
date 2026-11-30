@@ -6,13 +6,7 @@ import { toast } from "sonner";
 import { ROLE_PERMISSION_KEYS } from "#/features/permissions/queries/role-permission.keys.ts";
 import type { RolePermissionFormData } from "#/features/permissions/schema/role-form.schema.ts";
 import type { RolePermissionsListParams } from "#/features/permissions/schema/role-search.schema.ts";
-import {
-	createRolePermissionFn,
-	deleteRolePermissionFn,
-	deleteRolePermissionsFn,
-	getRolePermissionsFn,
-	updateRolePermissionFn,
-} from "#/features/permissions/server/role.functions.ts";
+import {getRolePermissionsFn} from "#/features/permissions/server/role-permission.functions.ts";
 
 interface RolePermissionMutationOptions {
 	/** Called after the cache has been invalidated and the toast shown. */
