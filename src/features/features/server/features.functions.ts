@@ -17,19 +17,25 @@ const updateFeatureSchema = z.object({
 	payload: featureSchema,
 });
 
-/** Server function: the shared feature catalogue. */
+/**
+ * Server function: the shared feature catalogue.
+ */
 export const getFeaturesFn = createServerFn({ method: "GET" }).handler(
 	async (): Promise<FeatureRecord[]> => fetchFeatures(),
 );
 
-/** Server function: create a catalogue feature. */
+/**
+ * Server function: create a catalogue feature.
+ */
 export const createFeatureFn = createServerFn({ method: "POST" })
 	.validator((data: unknown) => featureSchema.parse(data))
 	.handler(
 		async ({ data }): Promise<FeatureRecord> => createFeatureRequest(data),
 	);
 
-/** Server function: update a catalogue feature. */
+/**
+ * Server function: update a catalogue feature.
+ */
 export const updateFeatureFn = createServerFn({ method: "POST" })
 	.validator((data: unknown) => updateFeatureSchema.parse(data))
 	.handler(
@@ -37,7 +43,9 @@ export const updateFeatureFn = createServerFn({ method: "POST" })
 			updateFeatureRequest(data.id, data.payload),
 	);
 
-/** Server function: delete a catalogue feature. */
+/**
+ * Server function: delete a catalogue feature.
+ */
 export const deleteFeatureFn = createServerFn({ method: "POST" })
 	.validator((data: unknown) => featureIdSchema.parse(data))
 	.handler(async ({ data: id }): Promise<void> => {

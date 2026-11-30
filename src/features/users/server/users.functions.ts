@@ -20,37 +20,51 @@ const updateUserSchema = z.object({
 	payload: userSchema,
 });
 
-/** Server function: paginated users list. */
+/**
+ * Server function: paginated users list.
+ */
 export const getUsersFn = createServerFn({ method: "GET" })
 	.validator((data: unknown) => usersListParamsSchema.parse(data ?? {}))
 	.handler(async ({ data }) => fetchUsers(data));
 
-/** Server function: a single user by ID. */
+/**
+ * Server function: a single user by ID.
+ */
 export const getUserFn = createServerFn({ method: "GET" })
 	.validator((data: unknown) => userIdSchema.parse(data))
 	.handler(async ({ data: id }) => fetchUser(id));
 
-/** Server function: companies available for user assignment. */
+/**
+ * Server function: companies available for user assignment.
+ */
 export const getCompaniesFn = createServerFn({ method: "GET" }).handler(
 	async () => fetchCompanies(),
 );
 
-/** Server function: create a user. */
+/**
+ * Server function: create a user.
+ */
 export const createUserFn = createServerFn({ method: "POST" })
 	.validator((data: unknown) => userSchema.parse(data))
 	.handler(async ({ data }) => createUserRequest(data));
 
-/** Server function: update a user. */
+/**
+ * Server function: update a user.
+ */
 export const updateUserFn = createServerFn({ method: "POST" })
 	.validator((data: unknown) => updateUserSchema.parse(data))
 	.handler(async ({ data }) => updateUserRequest(data.id, data.payload));
 
-/** Server function: delete a user. */
+/**
+ * Server function: delete a user.
+ */
 export const deleteUserFn = createServerFn({ method: "POST" })
 	.validator((data: unknown) => userIdSchema.parse(data))
 	.handler(async ({ data: id }) => deleteUserRequest(id));
 
-/** Server function: delete several users in one request. */
+/**
+ * Server function: delete several users in one request.
+ */
 export const deleteUsersFn = createServerFn({ method: "POST" })
 	.validator((data: unknown) => z.array(userIdSchema).min(1).parse(data))
 	.handler(async ({ data: ids }) => {

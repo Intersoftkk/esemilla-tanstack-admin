@@ -10,12 +10,16 @@ import { adminListParamsSchema } from "#/features/platform/schema/admin-list.sch
 
 const idSchema = z.union([z.string(), z.number()]).transform(String);
 
-/** Server function: platform-wide usage counters. */
+/**
+ * Server function: platform-wide usage counters.
+ */
 export const getFeatureUsagesFn = createServerFn({ method: "GET" })
 	.validator((data: unknown) => adminListParamsSchema.parse(data ?? {}))
 	.handler(async ({ data }) => fetchFeatureUsages(data));
 
-/** Server function: reset a usage counter. */
+/**
+ * Server function: reset a usage counter.
+ */
 export const resetFeatureUsageFn = createServerFn({ method: "POST" })
 	.validator((data: unknown) => idSchema.parse(data))
 	.handler(async ({ data: id }) => {

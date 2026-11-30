@@ -29,37 +29,51 @@ const updatePlanSchema = z.object({
 	payload: planSchema,
 });
 
-/** Server function: paginated plans list. */
+/**
+ * Server function: paginated plans list.
+ */
 export const getPlansFn = createServerFn({ method: "GET" })
 	.validator((data: unknown) => plansListParamsSchema.parse(data ?? {}))
 	.handler(async ({ data }) => fetchPlans(data));
 
-/** Server function: a single plan by ID. */
+/**
+ * Server function: a single plan by ID.
+ */
 export const getPlanFn = createServerFn({ method: "GET" })
 	.validator((data: unknown) => planIdSchema.parse(data))
 	.handler(async ({ data: id }) => fetchPlan(id));
 
-/** Server function: companies available for plan assignment. */
+/**
+ * Server function: companies available for plan assignment.
+ */
 export const getCompaniesFn = createServerFn({ method: "GET" }).handler(
 	async (): Promise<CompanyOption[]> => fetchCompanies(),
 );
 
-/** Server function: create a plan. */
+/**
+ * Server function: create a plan.
+ */
 export const createPlanFn = createServerFn({ method: "POST" })
 	.validator((data: unknown) => planSchema.parse(data))
 	.handler(async ({ data }) => createPlanRequest(data));
 
-/** Server function: update a plan. */
+/**
+ * Server function: update a plan.
+ */
 export const updatePlanFn = createServerFn({ method: "POST" })
 	.validator((data: unknown) => updatePlanSchema.parse(data))
 	.handler(async ({ data }) => updatePlanRequest(data.id, data.payload));
 
-/** Server function: delete a plan. */
+/**
+ * Server function: delete a plan.
+ */
 export const deletePlanFn = createServerFn({ method: "POST" })
 	.validator((data: unknown) => planIdSchema.parse(data))
 	.handler(async ({ data: id }) => deletePlanRequest(id));
 
-/** Server function: delete several plans in one request. */
+/**
+ * Server function: delete several plans in one request.
+ */
 export const deletePlansFn = createServerFn({ method: "POST" })
 	.validator((data: unknown) => z.array(planIdSchema).min(1).parse(data))
 	.handler(async ({ data: ids }) => {
@@ -67,7 +81,9 @@ export const deletePlansFn = createServerFn({ method: "POST" })
 		return { deleted: ids.length };
 	});
 
-/** Server function: features assigned to a plan. */
+/**
+ * Server function: features assigned to a plan.
+ */
 export const getPlanFeaturesFn = createServerFn({ method: "GET" })
 	.validator((data: unknown) => planIdSchema.parse(data))
 	.handler(async ({ data: id }) => fetchPlanFeatures(id));
@@ -77,17 +93,23 @@ const planFeaturesInputSchema = z.object({
 	feature_ids: planFeaturesSchema.shape.feature_ids,
 });
 
-/** Server function: attach features to a plan. */
+/**
+ * Server function: attach features to a plan.
+ */
 export const attachPlanFeaturesFn = createServerFn({ method: "POST" })
 	.validator((data: unknown) => planFeaturesInputSchema.parse(data))
 	.handler(async ({ data }) => attachPlanFeatures(data.id, data.feature_ids));
 
-/** Server function: replace a plan's features. */
+/**
+ * Server function: replace a plan's features.
+ */
 export const syncPlanFeaturesFn = createServerFn({ method: "POST" })
 	.validator((data: unknown) => planFeaturesInputSchema.parse(data))
 	.handler(async ({ data }) => syncPlanFeatures(data.id, data.feature_ids));
 
-/** Server function: plans reduced to picker options. */
+/**
+ * Server function: plans reduced to picker options.
+ */
 export const getPlanOptionsFn = createServerFn({ method: "GET" }).handler(
 	async (): Promise<PlanOption[]> => fetchPlanOptions(),
 );

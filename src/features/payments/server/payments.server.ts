@@ -10,7 +10,9 @@ import { buildQueryParams } from "#/lib/query-builder.ts";
 import { api } from "#/server/api.server.ts";
 import type { PaginatedResponse } from "#/types";
 
-/** Fetches paginated payments from the backend. */
+/**
+ * Fetches paginated payments from the backend.
+ */
 export async function fetchPayments(
 	params: PaymentsListParams,
 ): Promise<PaginatedResponse<PaymentRecord>> {
@@ -25,7 +27,9 @@ export async function fetchPayments(
 	return data;
 }
 
-/** Fetches a single payment by ID. */
+/**
+ * Fetches a single payment by ID.
+ */
 export async function fetchPayment(id: string): Promise<PaymentRecord> {
 	const { data } = await api.get<{ data: PaymentRecord }>(
 		`/payments/${encodeURIComponent(id)}`,
@@ -33,7 +37,9 @@ export async function fetchPayment(id: string): Promise<PaymentRecord> {
 	return data.data;
 }
 
-/** Creates a payment in the backend. */
+/**
+ * Creates a payment in the backend.
+ */
 export async function createPaymentRequest(
 	payload: PaymentFormData,
 ): Promise<PaymentRecord> {
@@ -41,7 +47,9 @@ export async function createPaymentRequest(
 	return data.data;
 }
 
-/** Updates an existing payment in the backend. */
+/**
+ * Updates an existing payment in the backend.
+ */
 export async function updatePaymentRequest(
 	id: string,
 	payload: PaymentFormData,
@@ -53,12 +61,16 @@ export async function updatePaymentRequest(
 	return data.data;
 }
 
-/** Deletes a payment from the backend. */
+/**
+ * Deletes a payment from the backend.
+ */
 export async function deletePaymentRequest(id: string): Promise<void> {
 	await api.delete(`/payments/${encodeURIComponent(id)}`);
 }
 
-/** Fetches companies available for payment assignment. */
+/**
+ * Fetches companies available for payment assignment.
+ */
 export async function fetchCompanies(): Promise<CompanyOption[]> {
 	try {
 		const { data } = await api.get<CompanyOption[]>("/companies", {

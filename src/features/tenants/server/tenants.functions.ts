@@ -12,17 +12,23 @@ import type { TenantOption } from "#/features/tenants/types/tenants.type.ts";
 
 const tenantIdSchema = z.union([z.string(), z.number()]).transform(String);
 
-/** Server function: paginated tenants. */
+/**
+ * Server function: paginated tenants.
+ */
 export const getTenantsFn = createServerFn({ method: "GET" })
 	.validator((data: unknown) => adminListParamsSchema.parse(data ?? {}))
 	.handler(async ({ data }) => fetchTenants(data));
 
-/** Server function: a single tenant by ID. */
+/**
+ * Server function: a single tenant by ID.
+ */
 export const getTenantFn = createServerFn({ method: "GET" })
 	.validator((data: unknown) => tenantIdSchema.parse(data))
 	.handler(async ({ data: id }) => fetchTenant(id));
 
-/** Server function: tenants reduced to picker options. */
+/**
+ * Server function: tenants reduced to picker options.
+ */
 export const getTenantOptionsFn = createServerFn({ method: "GET" }).handler(
 	async (): Promise<TenantOption[]> => fetchTenantOptions(),
 );

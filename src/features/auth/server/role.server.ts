@@ -7,7 +7,9 @@ import type { PaginatedResponse } from "#/types";
 import type { Role } from "#/features/auth/types/role-permission.type.ts";
 import type { RoleFormData } from "#/features/auth/schema/role-permission.schema.ts";
 
-/** Fetch paginated roles using Spatie QueryBuilder query parameters. */
+/**
+ * Fetch paginated roles using Spatie QueryBuilder query parameters.
+ */
 export async function fetchPaginatedRoles(
 	params?: QueryBuilderInput,
 ): Promise<PaginatedResponse<Role>> {
@@ -18,14 +20,18 @@ export async function fetchPaginatedRoles(
 	return data;
 }
 
-/** Fetch all roles (searchable / unpaginated) using Spatie QueryBuilder query parameters. */
+/**
+ * Fetch all roles (searchable / unpaginated) using Spatie QueryBuilder query parameters.
+ */
 export async function fetchRoles(params?: QueryBuilderInput): Promise<Role[]> {
 	const qs = params ? buildQueryString(params) : "";
 	const { data } = await api.get<Role[]>(`/school/user/roles${qs}`);
 	return data;
 }
 
-/** Fetch a single role by ID with optional includes and sparse fields. */
+/**
+ * Fetch a single role by ID with optional includes and sparse fields.
+ */
 export async function fetchRoleById(
 	id: number,
 	params?: Pick<QueryBuilderInput, "include" | "fields">,
@@ -35,13 +41,17 @@ export async function fetchRoleById(
 	return data.data;
 }
 
-/** Create a new role. */
+/**
+ * Create a new role.
+ */
 export async function createRoleRequest(formData: RoleFormData): Promise<Role> {
 	const { data } = await api.post<{ data: Role }>("/school/user/roles", formData);
 	return data.data;
 }
 
-/** Update an existing role. */
+/**
+ * Update an existing role.
+ */
 export async function updateRoleRequest(
 	id: number,
 	formData: Partial<RoleFormData>,
@@ -53,7 +63,9 @@ export async function updateRoleRequest(
 	return data.data;
 }
 
-/** Delete a role. */
+/**
+ * Delete a role.
+ */
 export async function deleteRoleRequest(
 	id: number,
 ): Promise<{ success: boolean }> {

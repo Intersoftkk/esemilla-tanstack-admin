@@ -22,41 +22,55 @@ const updateRolePermissionSchema = z.object({
 	payload: rolePermissionSchema,
 });
 
-/** Server function: paginated rolePermissions list. */
+/**
+ * Server function: paginated rolePermissions list.
+ */
 export const getRolePermissionsFn = createServerFn({ method: "GET" })
 	.validator((data: unknown) =>
 		rolePermissionsListParamsSchema.parse(data ?? {}),
 	)
 	.handler(async ({ data }) => fetchRolePermissions(data));
 
-/** Server function: a single rolePermission by ID. */
+/**
+ * Server function: a single rolePermission by ID.
+ */
 export const getRolePermissionFn = createServerFn({ method: "GET" })
 	.validator((data: unknown) => rolePermissionIdSchema.parse(data))
 	.handler(async ({ data: id }) => fetchRolePermission(id));
 
-/** Server function: companies available for rolePermission assignment. */
+/**
+ * Server function: companies available for rolePermission assignment.
+ */
 export const getCompaniesFn = createServerFn({ method: "GET" }).handler(
 	async () => fetchCompanies(),
 );
 
-/** Server function: create a role permission. */
+/**
+ * Server function: create a role permission.
+ */
 export const createRolePermissionFn = createServerFn({ method: "POST" })
 	.validator((data: unknown) => rolePermissionSchema.parse(data))
 	.handler(async ({ data }) => createRolePermissionRequest(data));
 
-/** Server function: update a role permission. */
+/**
+ * Server function: update a role permission.
+ */
 export const updateRolePermissionFn = createServerFn({ method: "POST" })
 	.validator((data: unknown) => updateRolePermissionSchema.parse(data))
 	.handler(async ({ data }) =>
 		updateRolePermissionRequest(data.id, data.payload),
 	);
 
-/** Server function: delete a role permission. */
+/**
+ * Server function: delete a role permission.
+ */
 export const deleteRolePermissionFn = createServerFn({ method: "POST" })
 	.validator((data: unknown) => rolePermissionIdSchema.parse(data))
 	.handler(async ({ data: id }) => deleteRolePermissionRequest(id));
 
-/** Server function: delete several rolePermissions in one request. */
+/**
+ * Server function: delete several rolePermissions in one request.
+ */
 export const deleteRolePermissionsFn = createServerFn({ method: "POST" })
 	.validator((data: unknown) =>
 		z.array(rolePermissionIdSchema).min(1).parse(data),

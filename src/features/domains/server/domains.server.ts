@@ -7,7 +7,9 @@ import {
 } from "#/features/platform/schema/admin-list.schema.ts";
 import { api } from "#/server/api.server.ts";
 
-/** `GET /admin/domains` */
+/**
+ * Fetches paginated custom domains.
+ */
 export async function fetchDomains(
 	params: AdminListParams,
 ): Promise<AdminListResult<DomainRecord>> {

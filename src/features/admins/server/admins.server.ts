@@ -7,7 +7,9 @@ import {
 } from "#/features/platform/schema/admin-list.schema.ts";
 import { api } from "#/server/api.server.ts";
 
-/** `GET /admin/admins` */
+/**
+ * Fetches paginated central admin accounts.
+ */
 export async function fetchAdmins(
 	params: AdminListParams,
 ): Promise<AdminListResult<AdminRecord>> {

@@ -8,7 +8,9 @@ import { buildQueryParams } from "#/lib/query-builder.ts";
 import { api } from "#/server/api.server.ts";
 import type { PaginatedResponse } from "#/types";
 
-/** Fetches a paginated list of subscriptions from the backend. */
+/**
+ * Fetches a paginated list of subscriptions from the backend.
+ */
 export async function fetchSubscriptions(
 	params: SubscriptionsListParams,
 ): Promise<PaginatedResponse<SubscriptionRecord>> {
@@ -23,7 +25,9 @@ export async function fetchSubscriptions(
 	return data;
 }
 
-/** Fetches a single subscription by ID. */
+/**
+ * Fetches a single subscription by ID.
+ */
 export async function fetchSubscription(
 	id: string,
 ): Promise<SubscriptionRecord> {
@@ -33,7 +37,9 @@ export async function fetchSubscription(
 	return data.data;
 }
 
-/** Creates a subscription in the backend. */
+/**
+ * Creates a subscription in the backend.
+ */
 export async function createSubscriptionRequest(
 	payload: SubscriptionFormData,
 ): Promise<SubscriptionRecord> {
@@ -44,7 +50,9 @@ export async function createSubscriptionRequest(
 	return data.data;
 }
 
-/** Updates an existing subscription in the backend. */
+/**
+ * Updates an existing subscription in the backend.
+ */
 export async function updateSubscriptionRequest(
 	id: string,
 	payload: SubscriptionFormData,
@@ -56,12 +64,16 @@ export async function updateSubscriptionRequest(
 	return data.data;
 }
 
-/** Deletes a subscription from the backend. */
+/**
+ * Deletes a subscription from the backend.
+ */
 export async function deleteSubscriptionRequest(id: string): Promise<void> {
 	await api.delete(`/admin/subscriptions/${encodeURIComponent(id)}`);
 }
 
-/** Fetches the features currently assigned to a subscription. */
+/**
+ * Fetches the features currently assigned to a subscription.
+ */
 export async function fetchSubscriptionFeatures(
 	id: string,
 ): Promise<FeatureRecord[]> {
@@ -72,7 +84,9 @@ export async function fetchSubscriptionFeatures(
 	return data.data.features ?? [];
 }
 
-/** Attaches features to a subscription without removing existing ones. */
+/**
+ * Attaches features to a subscription without removing existing ones.
+ */
 export async function attachSubscriptionFeatures(
 	id: string,
 	featureIds: string[],
@@ -84,7 +98,9 @@ export async function attachSubscriptionFeatures(
 	return data.data;
 }
 
-/** Replaces a subscription's features with exactly the given list. */
+/**
+ * Replaces a subscription's features with exactly the given list.
+ */
 export async function syncSubscriptionFeatures(
 	id: string,
 	featureIds: string[],

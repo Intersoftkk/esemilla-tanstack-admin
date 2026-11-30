@@ -11,7 +11,9 @@ import type {
 } from "#/features/tenants/types/tenants.type.ts";
 import { api } from "#/server/api.server.ts";
 
-/** `GET /admin/tenants` */
+/**
+ * Fetches paginated tenant workspaces.
+ */
 export async function fetchTenants(
 	params: AdminListParams,
 ): Promise<AdminListResult<TenantRecord>> {
@@ -22,7 +24,9 @@ export async function fetchTenants(
 	return data;
 }
 
-/** `GET /admin/tenants/{id}` */
+/**
+ * Fetches one tenant workspace by ID.
+ */
 export async function fetchTenant(id: string): Promise<TenantRecord> {
 	const { data } = await api.get<{ data: TenantRecord }>(
 		`/admin/tenants/${encodeURIComponent(id)}`,
@@ -30,7 +34,9 @@ export async function fetchTenant(id: string): Promise<TenantRecord> {
 	return data.data;
 }
 
-/** `GET /admin/tenants` reduced to the option fields used by assignment pickers. */
+/**
+ * Fetches tenant options for assignment pickers.
+ */
 export async function fetchTenantOptions(
 	perPage = 100,
 ): Promise<TenantOption[]> {

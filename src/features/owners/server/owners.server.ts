@@ -11,7 +11,9 @@ import {
 } from "#/features/platform/schema/admin-list.schema.ts";
 import { api } from "#/server/api.server.ts";
 
-/** `GET /admin/owners` */
+/**
+ * Fetches paginated central owner profiles.
+ */
 export async function fetchOwners(
 	params: AdminListParams,
 ): Promise<AdminListResult<OwnerRecord>> {
@@ -22,7 +24,9 @@ export async function fetchOwners(
 	return data;
 }
 
-/** `GET /admin/owners` reduced to the option fields used by assignment pickers. */
+/**
+ * Fetches owner options for assignment pickers.
+ */
 export async function fetchOwnerOptions(perPage = 100): Promise<OwnerOption[]> {
 	try {
 		const { data } = await api.get<OwnerOption[]>("/admin/owners", {

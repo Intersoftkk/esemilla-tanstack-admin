@@ -9,6 +9,9 @@ import type {
 } from "#/features/schools/types/schools.type.ts";
 import { ApiError, api } from "#/server/api.server.ts";
 
+/**
+ * Fetches schools from the backend with optional list filters.
+ */
 export async function fetchSchools(
 	filters?: SchoolListFilters,
 ): Promise<School[]> {
@@ -24,6 +27,9 @@ export async function fetchSchools(
 	return data;
 }
 
+/**
+ * Fetches a school by ID, including its plan relation.
+ */
 export async function fetchSchoolById(id: string): Promise<School> {
 	const { data } = await api.get<School>(
 		`/admin/tenants/${encodeURIComponent(id)}`,
@@ -33,6 +39,9 @@ export async function fetchSchoolById(id: string): Promise<School> {
 	return data;
 }
 
+/**
+ * Creates a school using the supplied onboarding payload.
+ */
 export async function createSchoolRequest(
 	payload: OnboardSchoolPayload,
 ): Promise<School | null> {
@@ -41,6 +50,9 @@ export async function createSchoolRequest(
 	return data;
 }
 
+/**
+ * Updates a school using its ID and submitted payload.
+ */
 export async function updateSchoolRequest(
 	id: string,
 	payload: UpdateSchoolPayload,
@@ -52,6 +64,9 @@ export async function updateSchoolRequest(
 	return data;
 }
 
+/**
+ * Updates the status of a school.
+ */
 export async function updateSchoolStatusRequest(
 	id: string,
 	status: SchoolStatus,
@@ -63,6 +78,9 @@ export async function updateSchoolStatusRequest(
 	return data;
 }
 
+/**
+ * Deletes a school from the backend.
+ */
 export async function deleteSchoolRequest(
 	id: string,
 ): Promise<{ success: boolean }> {
@@ -70,6 +88,9 @@ export async function deleteSchoolRequest(
 	return { success: true };
 }
 
+/**
+ * Checks the backend for school slug availability.
+ */
 export async function checkSlugAvailability(
 	slug: string,
 ): Promise<SlugAvailability> {
@@ -92,6 +113,9 @@ export async function checkSlugAvailability(
 	}
 }
 
+/**
+ * Fetches the plans available for school onboarding.
+ */
 export async function fetchSchoolPlans(): Promise<Plan[]> {
 	const { data } = await api.get<Plan[]>("/plans");
 	return data;
