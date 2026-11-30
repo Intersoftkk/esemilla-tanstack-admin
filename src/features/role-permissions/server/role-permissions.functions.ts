@@ -7,7 +7,6 @@ import { rolePermissionsListParamsSchema } from "#/features/role-permissions/sch
 import {
 	createRolePermissionRequest,
 	deleteRolePermissionRequest,
-	fetchCompanies,
 	fetchRolePermission,
 	fetchRolePermissions,
 	updateRolePermissionRequest,
@@ -38,13 +37,6 @@ export const getRolePermissionsFn = createServerFn({ method: "GET" })
 export const getRolePermissionFn = createServerFn({ method: "GET" })
 	.validator((data: unknown) => rolePermissionIdSchema.parse(data))
 	.handler(async ({ data: id }) => fetchRolePermission(id));
-
-/**
- * Server function: companies available for rolePermission assignment.
- */
-export const getCompaniesFn = createServerFn({ method: "GET" }).handler(
-	async () => fetchCompanies(),
-);
 
 /**
  * Server function: create a role permission.

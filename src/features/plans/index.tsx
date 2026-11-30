@@ -36,7 +36,7 @@ function PlansPageContent({ search, navigate }: PlansPageProps) {
 		<div className="space-y-6">
 			<PageHeader
 				title="Plans"
-				description="Create and manage performance review plans across companies."
+				description="Create and manage performance review plans across tenants."
 				icon={CalendarRange}
 				iconBgClassName="bg-gradient-to-br from-primary/20 via-primary/10 to-primary/5 ring-1 ring-primary/15"
 				actions={

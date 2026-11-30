@@ -1,10 +1,7 @@
 // #/features/role-permissions/server/role-permissions.server.ts
 
 import type { RolePermissionFormData } from "#/features/role-permissions/schema/role-permissions-form.schema.ts";
-import type {
-	CompanyOption,
-	RolePermissionRecord,
-} from "#/features/role-permissions/types/role-permissions.type.ts";
+import type { RolePermissionRecord } from "#/features/role-permissions/types/role-permissions.type.ts";
 import { api } from "#/server/api.server.ts";
 import type { PaginatedResponse } from "#/types";
 import type { QueryBuilderInput } from "#/utils/query-builder.ts";
@@ -72,19 +69,4 @@ export async function deleteRolePermissionRequest(
 ): Promise<{ success: boolean }> {
 	await api.delete(`/role-permissions/${encodeURIComponent(id)}`);
 	return { success: true };
-}
-
-/**
- * Fetch companies available for role permission assignment.
- */
-export async function fetchCompanies(): Promise<CompanyOption[]> {
-	try {
-		const { data } = await api.get<CompanyOption[]>(
-			`/companies${buildQueryString({ perPage: 100 })}`,
-		);
-		return data;
-	} catch (error) {
-		console.error("Failed to load companies for role permissions:", error);
-		return [];
-	}
 }

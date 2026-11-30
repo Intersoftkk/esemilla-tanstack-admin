@@ -3,7 +3,7 @@ import { z } from "zod";
 
 export const notificationSchema = z
 	.object({
-		company_id: z.string().min(1, "Company is required"),
+		tenant_id: z.string().min(1, "Tenant is required"),
 		name: z.string().min(1, "Title is required").max(255),
 		description: z.string().optional(),
 		start_date: z.string().min(1, "Start date is required"),

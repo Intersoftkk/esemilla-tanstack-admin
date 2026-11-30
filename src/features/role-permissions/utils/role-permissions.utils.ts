@@ -19,7 +19,7 @@ export function rolePermissionsToCsv(
 	const header = [
 		"ID",
 		"Name",
-		"Company",
+		"Tenant",
 		"Description",
 		"Start Date",
 		"End Date",
@@ -32,7 +32,7 @@ export function rolePermissionsToCsv(
 		[
 			rolePermission.id,
 			rolePermission.name,
-			rolePermission.company?.name ?? "",
+			rolePermission.tenant?.name ?? "",
 			rolePermission.description ?? "",
 			rolePermission.start_date ?? "",
 			rolePermission.end_date ?? "",

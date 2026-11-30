@@ -9,7 +9,6 @@ import {
 	createUser,
 	deleteUser,
 	deleteUsers,
-	fetchCompanies,
 	fetchPaginatedUsers,
 	updateUser,
 } from "#/features/users/service/users.service.ts";
@@ -29,15 +28,6 @@ export function useUsersPaginateQuery(params: UsersListParams) {
 	return useQuery({
 		queryKey: USER_KEYS.lists(params),
 		queryFn: () => fetchPaginatedUsers(params),
-	});
-}
-
-/** Companies available for assignment when creating or editing a user. */
-export function useCompaniesQuery() {
-	return useQuery({
-		queryKey: USER_KEYS.companies(),
-		queryFn: fetchCompanies,
-		staleTime: 1000 * 60 * 5,
 	});
 }
 

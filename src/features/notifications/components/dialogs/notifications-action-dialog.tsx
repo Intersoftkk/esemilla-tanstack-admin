@@ -26,7 +26,6 @@ import { Field, FieldError, FieldLabel } from "#/components/ui/field.tsx";
 import { Textarea } from "#/components/ui/textarea.tsx";
 import { notificationStatusOptions } from "#/features/notifications/data/notification.constant";
 import {
-	useCompaniesQuery,
 	useCreateNotificationMutation,
 	useUpdateNotificationMutation,
 } from "#/features/notifications/queries/notification.queries.ts";
@@ -35,6 +34,7 @@ import {
 	notificationSchema,
 } from "#/features/notifications/schema/notifications-form.schema.ts";
 import type { NotificationRecord } from "#/features/notifications/types/notifications.type.ts";
+import { useTenantOptionsQuery } from "#/features/tenants/queries/tenant.queries.ts";
 import type { Option } from "#/types";
 
 interface Props {
@@ -59,7 +59,7 @@ export function NotificationsActionDialog({
 	const form = useForm<NotificationFormData>({
 		resolver: standardSchemaResolver(notificationSchema),
 		defaultValues: {
-			company_id: currentRow?.company_id ? String(currentRow.company_id) : "",
+			tenant_id: currentRow?.tenant_id ? String(currentRow.tenant_id) : "",
 			name: currentRow?.name ?? "",
 			description: currentRow?.description ?? "",
 			start_date: toDateInput(currentRow?.start_date),
@@ -69,14 +69,14 @@ export function NotificationsActionDialog({
 	});
 
 	const {
-		data: companies = [],
-		isLoading: companiesLoading,
-		isError: companiesError,
-	} = useCompaniesQuery();
+		data: tenants = [],
+		isLoading: tenantsLoading,
+		isError: tenantsError,
+	} = useTenantOptionsQuery();
 
-	const companyOptions: Option[] = companies.map((company) => ({
-		value: String(company.id),
-		label: company.name ?? `Company ${company.id}`,
+	const tenantOptions: Option[] = tenants.map((tenant) => ({
+		value: String(tenant.id),
+		label: tenant.name ?? `Tenant ${tenant.id}`,
 	}));
 
 	const closeDialog = () => {
@@ -136,15 +136,15 @@ export function NotificationsActionDialog({
 					<div className="sm:col-span-2">
 						<ComboboxField
 							control={form.control as unknown as Control<any>}
-							name="company_id"
-							label="Company"
-							options={companyOptions}
+							name="tenant_id"
+							label="Tenant"
+							options={tenantOptions}
 							placeholder={
-								companiesLoading
+								tenantsLoading
 									? "Loading..."
-									: companiesError
-										? "Could not load companies"
-										: "Select company..."
+									: tenantsError
+										? "Could not load tenants"
+										: "Select tenant..."
 							}
 							required
 						/>

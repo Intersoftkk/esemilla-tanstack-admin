@@ -13,6 +13,4 @@ export const PAYMENT_KEYS = {
 	/** Key for a single payment detail. */
 	detail: (id: string | number) =>
 		[...PAYMENT_KEYS.details(), String(id)] as const,
-	/** Key for the companies available to payments. */
-	companies: () => [...PAYMENT_KEYS.all, "companies"] as const,
 };

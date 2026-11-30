@@ -3,10 +3,7 @@
 import type { FeatureFormData } from "#/features/invoices/schema/features.schema.ts";
 import type { InvoiceFormData } from "#/features/invoices/schema/invoices-form.schema.ts";
 import type { FeatureRecord } from "#/features/invoices/types/features.type.ts";
-import type {
-	CompanyOption,
-	InvoiceRecord,
-} from "#/features/invoices/types/invoices.type.ts";
+import type { InvoiceRecord } from "#/features/invoices/types/invoices.type.ts";
 import { api } from "#/server/api.server.ts";
 import type { PaginatedResponse } from "#/types";
 import type { QueryBuilderInput } from "#/utils/query-builder.ts";
@@ -74,21 +71,6 @@ export async function deleteInvoiceRequest(
 ): Promise<{ success: boolean }> {
 	await api.delete(`/invoices/${encodeURIComponent(id)}`);
 	return { success: true };
-}
-
-/**
- * Fetch companies available for invoice assignment.
- */
-export async function fetchCompanies(): Promise<CompanyOption[]> {
-	try {
-		const { data } = await api.get<CompanyOption[]>(
-			`/companies${buildQueryString({ perPage: 100 })}`,
-		);
-		return data;
-	} catch (error) {
-		console.error("Failed to load companies for invoices:", error);
-		return [];
-	}
 }
 
 /**

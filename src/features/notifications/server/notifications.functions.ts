@@ -7,7 +7,6 @@ import { notificationsListParamsSchema } from "#/features/notifications/schema/n
 import {
 	createNotificationRequest,
 	deleteNotificationRequest,
-	fetchCompanies,
 	fetchNotification,
 	fetchNotifications,
 	updateNotificationRequest,
@@ -36,13 +35,6 @@ export const getNotificationsFn = createServerFn({ method: "GET" })
 export const getNotificationFn = createServerFn({ method: "GET" })
 	.validator((data: unknown) => notificationIdSchema.parse(data))
 	.handler(async ({ data: id }) => fetchNotification(id));
-
-/**
- * Server function: companies available for notification assignment.
- */
-export const getCompaniesFn = createServerFn({ method: "GET" }).handler(
-	async () => fetchCompanies(),
-);
 
 /**
  * Server function: create a notification.

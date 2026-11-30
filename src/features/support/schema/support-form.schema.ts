@@ -3,7 +3,7 @@ import { z } from "zod";
 
 export const supportSchema = z
 	.object({
-		company_id: z.string().min(1, "Company is required"),
+		tenant_id: z.string().min(1, "Tenant is required"),
 		subject: z.string().min(1, "Subject is required").max(255),
 		description: z.string().optional(),
 		priority: z.enum(["low", "normal", "high", "urgent"]),

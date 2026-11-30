@@ -14,7 +14,6 @@ import {
 	createInvoiceRequest,
 	deleteFeatureRequest,
 	deleteInvoiceRequest,
-	fetchCompanies,
 	fetchFeatures,
 	fetchInvoice,
 	fetchInvoiceFeatures,
@@ -45,13 +44,6 @@ export const getInvoicesFn = createServerFn({ method: "GET" })
 export const getInvoiceFn = createServerFn({ method: "GET" })
 	.validator((data: unknown) => invoiceIdSchema.parse(data))
 	.handler(async ({ data: id }) => fetchInvoice(id));
-
-/**
- * Server function: companies available for invoice assignment.
- */
-export const getCompaniesFn = createServerFn({ method: "GET" }).handler(
-	async () => fetchCompanies(),
-);
 
 /**
  * Server function: create an invoice.

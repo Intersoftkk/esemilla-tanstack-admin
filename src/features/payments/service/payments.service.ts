@@ -6,7 +6,6 @@ import {
 	createPaymentFn,
 	deletePaymentFn,
 	deletePaymentsFn,
-	getCompaniesFn,
 	getPaymentsFn,
 	updatePaymentFn,
 } from "#/features/payments/server/payments.functions.ts";
@@ -18,13 +17,6 @@ export async function fetchPaginatedPayments(
 	params: PaymentsListParams,
 ): Promise<PaginatedResponse<PaymentRecord>> {
 	return getPaymentsFn({ data: params });
-}
-
-/** Client wrapper for the companies query. */
-export async function fetchCompanies(): Promise<
-	Awaited<ReturnType<typeof getCompaniesFn>>
-> {
-	return getCompaniesFn();
 }
 
 /** Client wrapper for creating a payment. */

@@ -1,10 +1,7 @@
 // #/features/support/server/support.server.ts
 
 import type { SupportFormData } from "#/features/support/schema/support-form.schema.ts";
-import type {
-	CompanyOption,
-	SupportRecord,
-} from "#/features/support/types/support.type.ts";
+import type { SupportRecord } from "#/features/support/types/support.type.ts";
 import { api } from "#/server/api.server.ts";
 import type { PaginatedResponse } from "#/types";
 import type { QueryBuilderInput } from "#/utils/query-builder.ts";
@@ -69,19 +66,4 @@ export async function deleteSupportRequest(
 ): Promise<{ success: boolean }> {
 	await api.delete(`/support/${encodeURIComponent(id)}`);
 	return { success: true };
-}
-
-/**
- * Fetch companies available for ticket assignment.
- */
-export async function fetchCompanies(): Promise<CompanyOption[]> {
-	try {
-		const { data } = await api.get<CompanyOption[]>(
-			`/companies${buildQueryString({ perPage: 100 })}`,
-		);
-		return data;
-	} catch (error) {
-		console.error("Failed to load companies for support tickets:", error);
-		return [];
-	}
 }

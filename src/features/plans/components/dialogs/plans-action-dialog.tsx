@@ -26,7 +26,6 @@ import { Field, FieldError, FieldLabel } from "#/components/ui/field.tsx";
 import { Textarea } from "#/components/ui/textarea.tsx";
 import { planStatusOptions } from "#/features/plans/data/plan.constant";
 import {
-	useCompaniesQuery,
 	useCreatePlanMutation,
 	useUpdatePlanMutation,
 } from "#/features/plans/queries/plan.queries.ts";
@@ -35,6 +34,7 @@ import {
 	planSchema,
 } from "#/features/plans/schema/plans-form.schema.ts";
 import type { PlanRecord } from "#/features/plans/types/plans.type.ts";
+import { useTenantOptionsQuery } from "#/features/tenants/queries/tenant.queries.ts";
 import type { Option } from "#/types";
 
 interface Props {
@@ -55,7 +55,7 @@ export function PlansActionDialog({ currentRow, open, onOpenChange }: Props) {
 	const form = useForm<PlanFormData>({
 		resolver: standardSchemaResolver(planSchema),
 		defaultValues: {
-			company_id: currentRow?.company_id ? String(currentRow.company_id) : "",
+			tenant_id: currentRow?.tenant_id ? String(currentRow.tenant_id) : "",
 			name: currentRow?.name ?? "",
 			description: currentRow?.description ?? "",
 			start_date: toDateInput(currentRow?.start_date),
@@ -65,14 +65,14 @@ export function PlansActionDialog({ currentRow, open, onOpenChange }: Props) {
 	});
 
 	const {
-		data: companies = [],
-		isLoading: companiesLoading,
-		isError: companiesError,
-	} = useCompaniesQuery();
+		data: tenants = [],
+		isLoading: tenantsLoading,
+		isError: tenantsError,
+	} = useTenantOptionsQuery();
 
-	const companyOptions: Option[] = companies.map((company) => ({
-		value: String(company.id),
-		label: company.name ?? `Company ${company.id}`,
+	const tenantOptions: Option[] = tenants.map((tenant) => ({
+		value: String(tenant.id),
+		label: tenant.name ?? `Tenant ${tenant.id}`,
 	}));
 
 	const closeDialog = () => {
@@ -128,15 +128,15 @@ export function PlansActionDialog({ currentRow, open, onOpenChange }: Props) {
 					<div className="sm:col-span-2">
 						<ComboboxField
 							control={form.control as unknown as Control<any>}
-							name="company_id"
-							label="Company"
-							options={companyOptions}
+							name="tenant_id"
+							label="Tenant"
+							options={tenantOptions}
 							placeholder={
-								companiesLoading
+								tenantsLoading
 									? "Loading..."
-									: companiesError
-										? "Could not load companies"
-										: "Select company..."
+									: tenantsError
+										? "Could not load tenants"
+										: "Select tenant..."
 							}
 							required
 						/>

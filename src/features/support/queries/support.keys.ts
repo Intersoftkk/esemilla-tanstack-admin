@@ -13,6 +13,4 @@ export const SUPPORT_KEYS = {
 	/** Key for a single support detail. */
 	detail: (id: string | number) =>
 		[...SUPPORT_KEYS.details(), String(id)] as const,
-	/** Key for the companies available to support. */
-	companies: () => [...SUPPORT_KEYS.all, "companies"] as const,
 };

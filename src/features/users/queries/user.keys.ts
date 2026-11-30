@@ -13,6 +13,4 @@ export const USER_KEYS = {
 	/** Key for a single user detail. */
 	detail: (id: string | number) =>
 		[...USER_KEYS.details(), String(id)] as const,
-	/** Key for the companies available to users. */
-	companies: () => [...USER_KEYS.all, "companies"] as const,
 };

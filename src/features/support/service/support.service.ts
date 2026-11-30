@@ -6,7 +6,6 @@ import {
 	createSupportFn,
 	deleteSupportFn,
 	deleteSupportsFn,
-	getCompaniesFn,
 	getSupportListFn,
 	updateSupportFn,
 } from "#/features/support/server/support.functions.ts";
@@ -18,13 +17,6 @@ export async function fetchPaginatedSupport(
 	params: SupportListParams,
 ): Promise<PaginatedResponse<SupportRecord>> {
 	return getSupportListFn({ data: params });
-}
-
-/** Client wrapper for the companies query. */
-export async function fetchCompanies(): Promise<
-	Awaited<ReturnType<typeof getCompaniesFn>>
-> {
-	return getCompaniesFn();
 }
 
 /** Client wrapper for creating a support. */

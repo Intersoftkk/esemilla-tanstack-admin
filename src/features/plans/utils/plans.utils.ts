@@ -17,7 +17,7 @@ export function plansToCsv(plans: PlanRecord[]): string {
 	const header = [
 		"ID",
 		"Name",
-		"Company",
+		"Tenant",
 		"Description",
 		"Start Date",
 		"End Date",
@@ -30,7 +30,7 @@ export function plansToCsv(plans: PlanRecord[]): string {
 		[
 			plan.id,
 			plan.name,
-			plan.company?.name ?? "",
+			plan.tenant?.name ?? "",
 			plan.description ?? "",
 			plan.start_date ?? "",
 			plan.end_date ?? "",

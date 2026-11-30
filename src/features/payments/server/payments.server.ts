@@ -1,10 +1,7 @@
 // #/features/payments/server/payments.server.ts
 
 import type { PaymentFormData } from "#/features/payments/schema/payments-form.schema.ts";
-import type {
-	CompanyOption,
-	PaymentRecord,
-} from "#/features/payments/types/payments.type.ts";
+import type { PaymentRecord } from "#/features/payments/types/payments.type.ts";
 import { api } from "#/server/api.server.ts";
 import type { PaginatedResponse } from "#/types";
 import type { QueryBuilderInput } from "#/utils/query-builder.ts";
@@ -72,19 +69,4 @@ export async function deletePaymentRequest(
 ): Promise<{ success: boolean }> {
 	await api.delete(`/payments/${encodeURIComponent(id)}`);
 	return { success: true };
-}
-
-/**
- * Fetch companies available for payment assignment.
- */
-export async function fetchCompanies(): Promise<CompanyOption[]> {
-	try {
-		const { data } = await api.get<CompanyOption[]>(
-			`/companies${buildQueryString({ perPage: 100 })}`,
-		);
-		return data;
-	} catch (error) {
-		console.error("Failed to load companies for payments:", error);
-		return [];
-	}
 }

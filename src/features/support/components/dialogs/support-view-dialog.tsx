@@ -102,7 +102,7 @@ export function SupportViewDialog({ currentRow, open, onOpenChange }: Props) {
 									{currentRow.subject}
 								</p>
 								<p className="mt-1 text-sm text-muted-foreground">
-									{currentRow.company?.name || "No company"}
+									{currentRow.tenant?.name || "No tenant"}
 								</p>
 							</div>
 							<div className="flex shrink-0 flex-col items-end gap-1.5">

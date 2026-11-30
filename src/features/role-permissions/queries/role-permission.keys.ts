@@ -13,6 +13,4 @@ export const ROLE_PERMISSION_KEYS = {
 	/** Key for a single rolePermission detail. */
 	detail: (id: string | number) =>
 		[...ROLE_PERMISSION_KEYS.details(), String(id)] as const,
-	/** Key for the companies available to rolePermissions. */
-	companies: () => [...ROLE_PERMISSION_KEYS.all, "companies"] as const,
 };

@@ -7,7 +7,6 @@ import { supportListParamsSchema } from "#/features/support/schema/support-searc
 import {
 	createSupportRequest,
 	deleteSupportRequest,
-	fetchCompanies,
 	fetchSupport,
 	fetchSupportList,
 	updateSupportRequest,
@@ -34,13 +33,6 @@ export const getSupportListFn = createServerFn({ method: "GET" })
 export const getSupportFn = createServerFn({ method: "GET" })
 	.validator((data: unknown) => supportIdSchema.parse(data))
 	.handler(async ({ data: id }) => fetchSupport(id));
-
-/**
- * Server function: companies available for support assignment.
- */
-export const getCompaniesFn = createServerFn({ method: "GET" }).handler(
-	async () => fetchCompanies(),
-);
 
 /**
  * Server function: create a support.

@@ -3,7 +3,6 @@
 import type { PlanFormData } from "#/features/plans/schema/plans-form.schema.ts";
 import type { FeatureRecord } from "#/features/plans/types/features.type.ts";
 import type {
-	CompanyOption,
 	PlanOption,
 	PlanRecord,
 } from "#/features/plans/types/plans.type.ts";
@@ -74,21 +73,6 @@ export async function deletePlanRequest(
 ): Promise<{ success: boolean }> {
 	await api.delete(`/admin/plans/${encodeURIComponent(id)}`);
 	return { success: true };
-}
-
-/**
- * Fetch companies available for plan assignment.
- */
-export async function fetchCompanies(): Promise<CompanyOption[]> {
-	try {
-		const { data } = await api.get<CompanyOption[]>(
-			`/companies${buildQueryString({ perPage: 100 })}`,
-		);
-		return data;
-	} catch (error) {
-		console.error("Failed to load companies for plans:", error);
-		return [];
-	}
 }
 
 /**

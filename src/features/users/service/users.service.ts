@@ -6,7 +6,6 @@ import {
 	createUserFn,
 	deleteUserFn,
 	deleteUsersFn,
-	getCompaniesFn,
 	getUsersFn,
 	updateUserFn,
 } from "#/features/users/server/users.functions.ts";
@@ -18,13 +17,6 @@ export async function fetchPaginatedUsers(
 	params: UsersListParams,
 ): Promise<PaginatedResponse<UserRecord>> {
 	return getUsersFn({ data: params });
-}
-
-/** Client wrapper for the companies query. */
-export async function fetchCompanies(): Promise<
-	Awaited<ReturnType<typeof getCompaniesFn>>
-> {
-	return getCompaniesFn();
 }
 
 /** Client wrapper for creating a user. */

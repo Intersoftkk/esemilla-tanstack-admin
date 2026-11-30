@@ -1,10 +1,7 @@
 // #/features/users/server/users.server.ts
 
 import type { UserFormData } from "#/features/users/schema/users-form.schema.ts";
-import type {
-	CompanyOption,
-	UserRecord,
-} from "#/features/users/types/users.type.ts";
+import type { UserRecord } from "#/features/users/types/users.type.ts";
 import { api } from "#/server/api.server.ts";
 import type { PaginatedResponse } from "#/types";
 import type { QueryBuilderInput } from "#/utils/query-builder.ts";
@@ -67,19 +64,4 @@ export async function deleteUserRequest(
 ): Promise<{ success: boolean }> {
 	await api.delete(`/users/${encodeURIComponent(id)}`);
 	return { success: true };
-}
-
-/**
- * Fetch companies available for user assignment.
- */
-export async function fetchCompanies(): Promise<CompanyOption[]> {
-	try {
-		const { data } = await api.get<CompanyOption[]>(
-			`/companies${buildQueryString({ perPage: 100 })}`,
-		);
-		return data;
-	} catch (error) {
-		console.error("Failed to load companies for users:", error);
-		return [];
-	}
 }

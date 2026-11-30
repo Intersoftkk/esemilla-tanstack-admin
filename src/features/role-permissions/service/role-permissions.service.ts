@@ -6,7 +6,6 @@ import {
 	createRolePermissionFn,
 	deleteRolePermissionFn,
 	deleteRolePermissionsFn,
-	getCompaniesFn,
 	getRolePermissionsFn,
 	updateRolePermissionFn,
 } from "#/features/role-permissions/server/role-permissions.functions.ts";
@@ -18,13 +17,6 @@ export async function fetchPaginatedRolePermissions(
 	params: RolePermissionsListParams,
 ): Promise<PaginatedResponse<RolePermissionRecord>> {
 	return getRolePermissionsFn({ data: params });
-}
-
-/** Client wrapper for the companies query. */
-export async function fetchCompanies(): Promise<
-	Awaited<ReturnType<typeof getCompaniesFn>>
-> {
-	return getCompaniesFn();
 }
 
 /** Client wrapper for creating a role permission. */

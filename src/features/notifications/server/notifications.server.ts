@@ -1,10 +1,7 @@
 // #/features/notifications/server/notifications.server.ts
 
 import type { NotificationFormData } from "#/features/notifications/schema/notifications-form.schema.ts";
-import type {
-	CompanyOption,
-	NotificationRecord,
-} from "#/features/notifications/types/notifications.type.ts";
+import type { NotificationRecord } from "#/features/notifications/types/notifications.type.ts";
 import { api } from "#/server/api.server.ts";
 import type { PaginatedResponse } from "#/types";
 import type { QueryBuilderInput } from "#/utils/query-builder.ts";
@@ -72,19 +69,4 @@ export async function deleteNotificationRequest(
 ): Promise<{ success: boolean }> {
 	await api.delete(`/notifications/${encodeURIComponent(id)}`);
 	return { success: true };
-}
-
-/**
- * Fetch companies available for notification assignment.
- */
-export async function fetchCompanies(): Promise<CompanyOption[]> {
-	try {
-		const { data } = await api.get<CompanyOption[]>(
-			`/companies${buildQueryString({ perPage: 100 })}`,
-		);
-		return data;
-	} catch (error) {
-		console.error("Failed to load companies for notifications:", error);
-		return [];
-	}
 }

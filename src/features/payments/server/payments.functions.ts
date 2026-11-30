@@ -7,7 +7,6 @@ import { paymentsListParamsSchema } from "#/features/payments/schema/payments-se
 import {
 	createPaymentRequest,
 	deletePaymentRequest,
-	fetchCompanies,
 	fetchPayment,
 	fetchPayments,
 	updatePaymentRequest,
@@ -34,13 +33,6 @@ export const getPaymentsFn = createServerFn({ method: "GET" })
 export const getPaymentFn = createServerFn({ method: "GET" })
 	.validator((data: unknown) => paymentIdSchema.parse(data))
 	.handler(async ({ data: id }) => fetchPayment(id));
-
-/**
- * Server function: companies available for payment assignment.
- */
-export const getCompaniesFn = createServerFn({ method: "GET" }).handler(
-	async () => fetchCompanies(),
-);
 
 /**
  * Server function: create a payment.
