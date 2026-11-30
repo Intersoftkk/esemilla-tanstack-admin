@@ -1,5 +1,6 @@
 // #/features/invoices/queries/invoice.queries.ts
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 
 import { INVOICE_KEYS } from "#/features/invoices/queries/invoice.keys.ts";
@@ -7,19 +8,19 @@ import type { FeatureFormData } from "#/features/invoices/schema/features.schema
 import type { InvoiceFormData } from "#/features/invoices/schema/invoices-form.schema.ts";
 import type { InvoicesListParams } from "#/features/invoices/schema/invoices-search.schema.ts";
 import {
-	attachFeatures,
-	createFeature,
-	createInvoice,
-	deleteFeature,
-	deleteInvoice,
-	deleteInvoices,
-	fetchFeatures,
-	fetchInvoiceFeatures,
-	fetchPaginatedInvoices,
-	syncFeatures,
-	updateFeature,
-	updateInvoice,
-} from "#/features/invoices/service/invoices.service.ts";
+	attachInvoiceFeaturesFn,
+	createFeatureFn,
+	createInvoiceFn,
+	deleteFeatureFn,
+	deleteInvoiceFn,
+	deleteInvoicesFn,
+	getFeaturesFn,
+	getInvoiceFeaturesFn,
+	getInvoicesFn,
+	syncInvoiceFeaturesFn,
+	updateFeatureFn,
+	updateInvoiceFn,
+} from "#/features/invoices/server/invoices.functions.ts";
 
 interface InvoiceMutationOptions {
 	/** Called after the cache has been invalidated and the toast shown. */
@@ -33,18 +34,21 @@ function getErrorMessage(error: unknown, fallback: string): string {
 
 /** Paginated invoices list, keyed by the current table state. */
 export function useInvoicesPaginateQuery(params: InvoicesListParams) {
+	const getInvoices = useServerFn(getInvoicesFn);
+
 	return useQuery({
 		queryKey: INVOICE_KEYS.lists(params),
-		queryFn: () => fetchPaginatedInvoices(params),
+		queryFn: () => getInvoices({ data: params }),
 	});
 }
 
 /** Creates an invoice. */
 export function useCreateInvoiceMutation(options?: InvoiceMutationOptions) {
 	const queryClient = useQueryClient();
+	const createInvoice = useServerFn(createInvoiceFn);
 
 	return useMutation({
-		mutationFn: (payload: InvoiceFormData) => createInvoice(payload),
+		mutationFn: (payload: InvoiceFormData) => createInvoice({ data: payload }),
 		onSuccess: async () => {
 			await queryClient.invalidateQueries({ queryKey: INVOICE_KEYS.all });
 			toast.success("Invoice created successfully.");
@@ -58,10 +62,11 @@ export function useCreateInvoiceMutation(options?: InvoiceMutationOptions) {
 /** Updates an existing invoice. */
 export function useUpdateInvoiceMutation(options?: InvoiceMutationOptions) {
 	const queryClient = useQueryClient();
+	const updateInvoice = useServerFn(updateInvoiceFn);
 
 	return useMutation({
 		mutationFn: ({ id, payload }: { id: string; payload: InvoiceFormData }) =>
-			updateInvoice(id, payload),
+			updateInvoice({ data: { id, payload } }),
 		onSuccess: async () => {
 			await queryClient.invalidateQueries({ queryKey: INVOICE_KEYS.all });
 			toast.success("Invoice updated successfully.");
@@ -75,9 +80,10 @@ export function useUpdateInvoiceMutation(options?: InvoiceMutationOptions) {
 /** Deletes a single invoice. */
 export function useDeleteInvoiceMutation(options?: InvoiceMutationOptions) {
 	const queryClient = useQueryClient();
+	const deleteInvoice = useServerFn(deleteInvoiceFn);
 
 	return useMutation({
-		mutationFn: (id: string) => deleteInvoice(id),
+		mutationFn: (id: string) => deleteInvoice({ data: id }),
 		onSuccess: async () => {
 			await queryClient.invalidateQueries({ queryKey: INVOICE_KEYS.all });
 			toast.success("Invoice deleted successfully.");
@@ -91,9 +97,10 @@ export function useDeleteInvoiceMutation(options?: InvoiceMutationOptions) {
 /** Deletes the selected invoices in one batch. */
 export function useDeleteInvoicesMutation(options?: InvoiceMutationOptions) {
 	const queryClient = useQueryClient();
+	const deleteInvoices = useServerFn(deleteInvoicesFn);
 
 	return useMutation({
-		mutationFn: (ids: string[]) => deleteInvoices(ids),
+		mutationFn: (ids: string[]) => deleteInvoices({ data: ids }),
 		onSuccess: async () => {
 			await queryClient.invalidateQueries({ queryKey: INVOICE_KEYS.all });
 			toast.success("Selected invoices deleted successfully.");
@@ -106,9 +113,11 @@ export function useDeleteInvoicesMutation(options?: InvoiceMutationOptions) {
 
 /** Feature catalog available to invoices. */
 export function useFeaturesQuery(enabled = true) {
+	const getFeatures = useServerFn(getFeaturesFn);
+
 	return useQuery({
 		queryKey: INVOICE_KEYS.features(),
-		queryFn: fetchFeatures,
+		queryFn: () => getFeatures(),
 		enabled,
 		staleTime: 1000 * 60 * 5,
 	});
@@ -116,9 +125,11 @@ export function useFeaturesQuery(enabled = true) {
 
 /** Features already assigned to an invoice. */
 export function useInvoiceFeaturesQuery(invoiceId?: string, enabled = true) {
+	const getInvoiceFeatures = useServerFn(getInvoiceFeaturesFn);
+
 	return useQuery({
 		queryKey: INVOICE_KEYS.invoiceFeatures(invoiceId ?? ""),
-		queryFn: () => fetchInvoiceFeatures(invoiceId as string),
+		queryFn: () => getInvoiceFeatures({ data: invoiceId as string }),
 		enabled: enabled && Boolean(invoiceId),
 	});
 }
@@ -128,10 +139,11 @@ export function useAttachInvoiceFeaturesMutation(
 	options?: InvoiceMutationOptions,
 ) {
 	const queryClient = useQueryClient();
+	const attachInvoiceFeatures = useServerFn(attachInvoiceFeaturesFn);
 
 	return useMutation({
 		mutationFn: ({ id, featureIds }: { id: string; featureIds: string[] }) =>
-			attachFeatures(id, featureIds),
+			attachInvoiceFeatures({ data: { id, feature_ids: featureIds } }),
 		onSuccess: async (_result, variables) => {
 			await Promise.all([
 				queryClient.invalidateQueries({ queryKey: INVOICE_KEYS.all }),
@@ -152,10 +164,11 @@ export function useSyncInvoiceFeaturesMutation(
 	options?: InvoiceMutationOptions,
 ) {
 	const queryClient = useQueryClient();
+	const syncInvoiceFeatures = useServerFn(syncInvoiceFeaturesFn);
 
 	return useMutation({
 		mutationFn: ({ id, featureIds }: { id: string; featureIds: string[] }) =>
-			syncFeatures(id, featureIds),
+			syncInvoiceFeatures({ data: { id, feature_ids: featureIds } }),
 		onSuccess: async (_result, variables) => {
 			await Promise.all([
 				queryClient.invalidateQueries({ queryKey: INVOICE_KEYS.all }),
@@ -174,9 +187,10 @@ export function useSyncInvoiceFeaturesMutation(
 /** Creates a feature in the catalog. */
 export function useCreateFeatureMutation(options?: InvoiceMutationOptions) {
 	const queryClient = useQueryClient();
+	const createFeature = useServerFn(createFeatureFn);
 
 	return useMutation({
-		mutationFn: (payload: FeatureFormData) => createFeature(payload),
+		mutationFn: (payload: FeatureFormData) => createFeature({ data: payload }),
 		onSuccess: async () => {
 			await Promise.all([
 				queryClient.invalidateQueries({
@@ -195,10 +209,11 @@ export function useCreateFeatureMutation(options?: InvoiceMutationOptions) {
 /** Updates a feature in the catalog. */
 export function useUpdateFeatureMutation(options?: InvoiceMutationOptions) {
 	const queryClient = useQueryClient();
+	const updateFeature = useServerFn(updateFeatureFn);
 
 	return useMutation({
 		mutationFn: ({ id, payload }: { id: string; payload: FeatureFormData }) =>
-			updateFeature(id, payload),
+			updateFeature({ data: { id, payload } }),
 		onSuccess: async () => {
 			await Promise.all([
 				queryClient.invalidateQueries({
@@ -217,9 +232,10 @@ export function useUpdateFeatureMutation(options?: InvoiceMutationOptions) {
 /** Deletes a feature from the catalog. */
 export function useDeleteFeatureMutation(options?: InvoiceMutationOptions) {
 	const queryClient = useQueryClient();
+	const deleteFeature = useServerFn(deleteFeatureFn);
 
 	return useMutation({
-		mutationFn: (id: string) => deleteFeature(id),
+		mutationFn: (id: string) => deleteFeature({ data: id }),
 		onSuccess: async () => {
 			await Promise.all([
 				queryClient.invalidateQueries({

@@ -2,11 +2,11 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import {
-	createFeature,
-	deleteFeature,
+	createFeatureRequest,
+	deleteFeatureRequest,
 	fetchFeatures,
-	updateFeature,
-} from "#/features/features/service/features.service.ts";
+	updateFeatureRequest,
+} from "#/features/features/server/features.server.ts";
 import type { FeatureRecord } from "#/features/features/types/features.type.ts";
 import { getOwnerOptionsFn } from "#/features/owners/server/owners.functions.ts";
 import { getPlanOptionsFn } from "#/features/plans/server/plans.functions.ts";
@@ -159,7 +159,7 @@ const updateFeatureSchema = z.object({
 export const createFeatureFn = createServerFn({ method: "POST" })
 	.validator((data: unknown) => featureSchema.parse(data))
 	.handler(async ({ data }) => {
-		await createFeature(data);
+		await createFeatureRequest(data);
 	});
 
 /**
@@ -168,7 +168,7 @@ export const createFeatureFn = createServerFn({ method: "POST" })
 export const updateFeatureFn = createServerFn({ method: "POST" })
 	.validator((data: unknown) => updateFeatureSchema.parse(data))
 	.handler(async ({ data }) => {
-		await updateFeature(data.id, data.payload);
+		await updateFeatureRequest(data.id, data.payload);
 	});
 
 /**
@@ -177,5 +177,5 @@ export const updateFeatureFn = createServerFn({ method: "POST" })
 export const deleteFeatureFn = createServerFn({ method: "POST" })
 	.validator((data: unknown) => subscriptionIdSchema.parse(data))
 	.handler(async ({ data: id }) => {
-		await deleteFeature(id);
+		await deleteFeatureRequest(id);
 	});
