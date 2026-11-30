@@ -13,10 +13,12 @@ import {
 	deleteFeature,
 	deleteSubscription,
 	deleteSubscriptions,
-	fetchCompanies,
 	fetchFeatures,
+	fetchOwnerOptions,
 	fetchPaginatedSubscriptions,
+	fetchPlanOptions,
 	fetchSubscriptionFeatures,
+	fetchTenantOptions,
 	syncFeatures,
 	updateFeature,
 	updateSubscription,
@@ -40,11 +42,29 @@ export function useSubscriptionsPaginateQuery(params: SubscriptionsListParams) {
 	});
 }
 
-/** Companies available for assignment when creating or editing a subscription. */
-export function useCompaniesQuery() {
+/** Owners available for assignment when creating or editing a subscription. */
+export function useOwnersQuery() {
 	return useQuery({
-		queryKey: SUBSCRIPTION_KEYS.companies(),
-		queryFn: fetchCompanies,
+		queryKey: SUBSCRIPTION_KEYS.owners(),
+		queryFn: fetchOwnerOptions,
+		staleTime: 1000 * 60 * 5,
+	});
+}
+
+/** Plans available for assignment on a subscription. */
+export function usePlansQuery() {
+	return useQuery({
+		queryKey: SUBSCRIPTION_KEYS.plans(),
+		queryFn: fetchPlanOptions,
+		staleTime: 1000 * 60 * 5,
+	});
+}
+
+/** Tenants (schools) available for assignment on a subscription. */
+export function useTenantsQuery() {
+	return useQuery({
+		queryKey: SUBSCRIPTION_KEYS.tenants(),
+		queryFn: fetchTenantOptions,
 		staleTime: 1000 * 60 * 5,
 	});
 }

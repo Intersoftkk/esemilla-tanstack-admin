@@ -23,7 +23,7 @@ import {
 	useDeleteFeatureMutation,
 	useFeaturesQuery,
 	useUpdateFeatureMutation,
-} from "#/features/plans/queries/plan.queries.ts";
+} from "#/features/features/queries/feature.queries.ts";
 import type { FeatureRecord } from "#/features/plans/types/features.type.ts";
 
 interface Props {

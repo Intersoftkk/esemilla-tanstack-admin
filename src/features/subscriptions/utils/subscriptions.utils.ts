@@ -19,7 +19,9 @@ export function subscriptionsToCsv(
 	const header = [
 		"ID",
 		"Name",
-		"Company",
+		"Owner",
+		"Tenant",
+		"Plan",
 		"Description",
 		"Start Date",
 		"End Date",
@@ -32,7 +34,9 @@ export function subscriptionsToCsv(
 		[
 			subscription.id,
 			subscription.name,
-			subscription.company?.name ?? "",
+			subscription.owner?.name ?? "",
+			subscription.tenant_id ?? "",
+			subscription.plan?.name ?? "",
 			subscription.description ?? "",
 			subscription.start_date ?? "",
 			subscription.end_date ?? "",

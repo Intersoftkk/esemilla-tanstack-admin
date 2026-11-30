@@ -1,26 +1,24 @@
 // #/features/plans/service/plans.service.ts
 
-import type { FeatureFormData } from "#/features/plans/schema/features.schema.ts";
-
 import type { PlanFormData } from "#/features/plans/schema/plans-form.schema.ts";
 import type { PlansListParams } from "#/features/plans/schema/plans-search.schema.ts";
 import {
 	attachPlanFeaturesFn,
-	createFeatureFn,
 	createPlanFn,
-	deleteFeatureFn,
 	deletePlanFn,
 	deletePlansFn,
 	getCompaniesFn,
-	getFeaturesFn,
 	getPlanFeaturesFn,
+	getPlanOptionsFn,
 	getPlansFn,
 	syncPlanFeaturesFn,
-	updateFeatureFn,
 	updatePlanFn,
 } from "#/features/plans/server/plans.functions.ts";
 import type { FeatureRecord } from "#/features/plans/types/features.type.ts";
-import type { PlanRecord } from "#/features/plans/types/plans.type.ts";
+import type {
+	PlanOption,
+	PlanRecord,
+} from "#/features/plans/types/plans.type.ts";
 import type { PaginatedResponse } from "#/types";
 
 /** Client-side wrappers around the server functions for the plans feature. */
@@ -35,6 +33,11 @@ export async function fetchCompanies(): Promise<
 	Awaited<ReturnType<typeof getCompaniesFn>>
 > {
 	return getCompaniesFn();
+}
+
+/** Client wrapper for the plan options query. */
+export async function fetchPlanOptions(): Promise<PlanOption[]> {
+	return getPlanOptionsFn();
 }
 
 /** Client wrapper for creating a plan. */
@@ -60,11 +63,6 @@ export async function deletePlans(ids: string[]): Promise<void> {
 	await deletePlansFn({ data: ids });
 }
 
-/** Client wrapper for the feature catalog query. */
-export async function fetchFeatures(): Promise<FeatureRecord[]> {
-	return getFeaturesFn();
-}
-
 /** Client wrapper for a plan's assigned features query. */
 export async function fetchPlanFeatures(id: string): Promise<FeatureRecord[]> {
 	return getPlanFeaturesFn({ data: id });
@@ -84,22 +82,4 @@ export async function syncFeatures(
 	featureIds: string[],
 ): Promise<void> {
 	await syncPlanFeaturesFn({ data: { id, feature_ids: featureIds } });
-}
-
-/** Client wrapper for creating a catalog feature. */
-export async function createFeature(payload: FeatureFormData): Promise<void> {
-	await createFeatureFn({ data: payload });
-}
-
-/** Client wrapper for updating a catalog feature. */
-export async function updateFeature(
-	id: string,
-	payload: FeatureFormData,
-): Promise<void> {
-	await updateFeatureFn({ data: { id, payload } });
-}
-
-/** Client wrapper for deleting a catalog feature. */
-export async function deleteFeature(id: string): Promise<void> {
-	await deleteFeatureFn({ data: id });
 }
