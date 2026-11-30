@@ -43,23 +43,23 @@ export const PLATFORM_PERMISSIONS = {
 	PlatformFeatureUsageEdit: "platform.feature-usage.edit",
 
 	// User (platform / central users)
-	PlatformUserView: "platform.user.view",
-	PlatformUserCreate: "platform.user.create",
-	PlatformUserEdit: "platform.user.edit",
-	PlatformUserDelete: "platform.user.delete",
+	PlatformUserView: "user.view",
+	PlatformUserCreate: "user.create",
+	PlatformUserEdit: "user.edit",
+	PlatformUserDelete: "user.delete",
 
 	// Access control (roles, permissions and their assignments)
-	PlatformRoleView: "platform.role.view",
-	PlatformRoleCreate: "platform.role.create",
-	PlatformRoleEdit: "platform.role.edit",
-	PlatformRoleDelete: "platform.role.delete",
-	PlatformPermissionView: "platform.permission.view",
-	PlatformUserRoleView: "platform.user-role.view",
-	PlatformUserRoleAssign: "platform.user-role.assign",
-	PlatformUserPermissionView: "platform.user-permission.view",
-	PlatformUserPermissionAssign: "platform.user-permission.assign",
-	PlatformRolePermissionView: "platform.role-permission.view",
-	PlatformRolePermissionAssign: "platform.role-permission.assign",
+	PlatformRoleView: "role.view",
+	PlatformRoleCreate: "role.create",
+	PlatformRoleEdit: "role.edit",
+	PlatformRoleDelete: "role.delete",
+	PlatformPermissionView: "permission.view",
+	PlatformUserRoleView: "user-role.view",
+	PlatformUserRoleAssign: "user-role.assign",
+	PlatformUserPermissionView: "user-permission.view",
+	PlatformUserPermissionAssign: "user-permission.assign",
+	PlatformRolePermissionView: "role-permission.view",
+	PlatformRolePermissionAssign: "role-permission.assign",
 
 	// Payments / settlement
 	PlatformPaymentView: "platform.payment.view",

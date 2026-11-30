@@ -4,13 +4,11 @@ import { type Column, createColumnHelper } from "@tanstack/react-table";
 import { format, isValid, parseISO } from "date-fns";
 
 import { DataTableColumnHeader } from "#/components/datatable/data-table-column-header.tsx";
-import { Badge } from "#/components/ui/badge";
 import { Checkbox } from "#/components/ui/checkbox";
 import { UsersTableRowActions } from "#/features/users/components/users-table-row-actions.tsx";
 import type { usersTableFeatures } from "#/features/users/config/users.config.ts";
 import type {
 	UserRecord,
-	UserStatus,
 } from "#/features/users/types/users.type.ts";
 import { cn } from "#/lib/utils";
 
@@ -29,40 +27,6 @@ function formatDate(value?: string | null): string {
 	if (!value) return "—";
 	const date = parseISO(value);
 	return isValid(date) ? format(date, "dd MMM yyyy") : value;
-}
-
-const statusConfig: Record<UserStatus, { label: string; className: string }> = {
-	draft: {
-		label: "Draft",
-		className: "bg-amber-500/10 text-amber-700 dark:text-amber-400",
-	},
-	active: {
-		label: "Active",
-		className: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
-	},
-	completed: {
-		label: "Completed",
-		className: "bg-blue-500/10 text-blue-700 dark:text-blue-400",
-	},
-	archived: {
-		label: "Archived",
-		className: "bg-muted text-muted-foreground",
-	},
-};
-
-/** Renders a compact, colour-coded status badge. */
-function StatusBadge({ status }: { status: UserStatus }) {
-	const config = statusConfig[status];
-
-	return (
-		<Badge
-			variant="outline"
-			className={cn("gap-1.5 border-transparent", config.className)}
-		>
-			<span className="h-1.5 w-1.5 rounded-full bg-current" />
-			{config.label}
-		</Badge>
-	);
 }
 
 export const columns = columnHelper.columns([
@@ -180,7 +144,11 @@ export const columns = columnHelper.columns([
 		header: ({ column }) => (
 			<DataTableColumnHeader column={asAnyColumn(column)} title="Status" />
 		),
-		cell: ({ row }) => <StatusBadge status={row.original.status} />,
+		cell: ({ row }) => (
+			<div className="text-muted-foreground tabular-nums">
+				{formatDate(row.original.status)}
+			</div>
+		),
 	}),
 
 	columnHelper.display({

@@ -8,7 +8,6 @@ import {
 	type SubmitHandler,
 	useForm,
 } from "react-hook-form";
-import { ComboboxField } from "#/components/fields/combobox-field.tsx";
 import { DateField } from "#/components/fields/date-field.tsx";
 import { InputField } from "#/components/fields/input-field.tsx";
 import { SelectField } from "#/components/fields/select-field.tsx";
@@ -24,7 +23,6 @@ import {
 } from "#/components/ui/dialog.tsx";
 import { Field, FieldError, FieldLabel } from "#/components/ui/field.tsx";
 import { Textarea } from "#/components/ui/textarea.tsx";
-import { useTenantOptionsQuery } from "#/features/tenants/queries/tenant.queries.ts";
 import { userStatusOptions } from "#/features/users/data/user.constant";
 import {
 	useCreateUserMutation,
@@ -35,7 +33,6 @@ import {
 	userSchema,
 } from "#/features/users/schema/users-form.schema.ts";
 import type { UserRecord } from "#/features/users/types/users.type.ts";
-import type { Option } from "#/types";
 
 interface Props {
 	currentRow?: UserRecord | null;
@@ -63,17 +60,6 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
 			status: currentRow?.status ?? "draft",
 		},
 	});
-
-	const {
-		data: tenants = [],
-		isLoading: tenantsLoading,
-		isError: tenantsError,
-	} = useTenantOptionsQuery();
-
-	const tenantOptions: Option[] = tenants.map((tenant) => ({
-		value: String(tenant.id),
-		label: tenant.name ?? `Tenant ${tenant.id}`,
-	}));
 
 	const closeDialog = () => {
 		form.reset();
@@ -125,22 +111,6 @@ export function UsersActionDialog({ currentRow, open, onOpenChange }: Props) {
 					onSubmit={form.handleSubmit(onSubmit)}
 					className="grid gap-6 p-1 sm:grid-cols-2"
 				>
-					<div className="sm:col-span-2">
-						<ComboboxField
-							control={form.control as unknown as Control<any>}
-							name="tenant_id"
-							label="Tenant"
-							options={tenantOptions}
-							placeholder={
-								tenantsLoading
-									? "Loading..."
-									: tenantsError
-										? "Could not load tenants"
-										: "Select tenant..."
-							}
-							required
-						/>
-					</div>
 
 					<div className="sm:col-span-2">
 						<InputField
