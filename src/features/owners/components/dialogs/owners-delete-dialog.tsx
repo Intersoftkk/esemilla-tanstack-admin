@@ -1,4 +1,4 @@
-// #/src/features/owners/components/dialogs/owners-delete-dialog.tsx
+// #/features/owners/components/dialogs/owners-delete-dialog.tsx
 
 import { AlertTriangle, Loader } from "lucide-react";
 import { useState } from "react";
@@ -6,19 +6,19 @@ import { ConfirmDialog } from "#/components/confirm-dialog.tsx";
 import { Alert, AlertDescription, AlertTitle } from "#/components/ui/alert.tsx";
 import { Input } from "#/components/ui/input.tsx";
 import { Label } from "#/components/ui/label.tsx";
-import { useDeletePlanMutation } from "#/features/plans/queries/plan.queries.ts";
-import type { PlanRecord } from "#/features/plans/types/plans.type.ts";
+import { useDeleteOwnerMutation } from "#/features/owners/queries/owner.queries.ts";
+import type { OwnerRecord } from "#/features/owners/types/owners.type.ts";
 
 interface Props {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
-	currentRow: PlanRecord;
+	currentRow: OwnerRecord;
 }
 
-/** Confirmation dialog that deletes a plan after ID confirmation. */
-export function PlansDeleteDialog({ open, onOpenChange, currentRow }: Props) {
+/** Confirmation dialog that deletes an owner after ID confirmation. */
+export function OwnersDeleteDialog({ open, onOpenChange, currentRow }: Props) {
 	const [value, setValue] = useState("");
-	const mutation = useDeletePlanMutation({
+	const mutation = useDeleteOwnerMutation({
 		onSuccess: () => {
 			setValue("");
 			onOpenChange(false);
@@ -49,16 +49,16 @@ export function PlansDeleteDialog({ open, onOpenChange, currentRow }: Props) {
 							size={18}
 						/>
 					)}
-					Delete Plan
+					Delete Owner
 				</span>
 			}
 			desc={
 				<div className="space-y-4">
 					<p className="mb-2">
-						Are you sure you want to delete the plan with ID{" "}
+						Are you sure you want to delete the owner with ID{" "}
 						<span className="font-bold">{currentRow.id}</span>?
 						<br />
-						This action will permanently remove this plan from the system. This
+						This action will permanently remove this owner from the system. This
 						cannot be undone.
 					</p>
 

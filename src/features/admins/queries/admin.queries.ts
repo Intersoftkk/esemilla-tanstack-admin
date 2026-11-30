@@ -1,26 +1,22 @@
-// #/src/features/admins/queries/admin.queries.ts
+// #/features/admins/queries/admin.queries.ts
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 
-import { PLAN_KEYS } from "#/features/plans/queries/plan.keys.ts";
-import type { PlanFormData } from "#/features/plans/schema/plans-form.schema.ts";
-import type { PlansListParams } from "#/features/plans/schema/plans-search.schema.ts";
+import { ADMIN_KEYS } from "#/features/admins/queries/admin.keys.ts";
+import type { AdminFormData } from "#/features/admins/schema/admins-form.schema.ts";
+import type { AdminsListParams } from "#/features/admins/schema/admins-search.schema.ts";
 import {
-	attachPlanFeaturesFn,
-	createPlanFn,
-	deletePlanFn,
-	deletePlansFn,
-	getPlanFeaturesFn,
-	getPlanFn,
-	getPlanOptionsFn,
-	getPlansFn,
-	syncPlanFeaturesFn,
-	updatePlanFn,
-	updatePlansFn,
-} from "#/features/plans/server/plans.functions.ts";
+	createAdminFn,
+	deleteAdminFn,
+	deleteAdminsFn,
+	getAdminFn,
+	getAdminsFn,
+	updateAdminFn,
+	updateAdminsFn,
+} from "#/features/admins/server/admins.functions.ts";
 
-interface PlanMutationOptions {
+interface AdminMutationOptions {
 	/** Called after the cache has been invalidated and the toast shown. */
 	onSuccess?: () => void;
 }
@@ -30,184 +26,118 @@ function getErrorMessage(error: unknown, fallback: string): string {
 	return error instanceof Error && error.message ? error.message : fallback;
 }
 
-/** Paginated plans list, keyed by the current table state. */
-export function usePlansPaginateQuery(params: PlansListParams) {
-	const getPlans = useServerFn(getPlansFn);
+/** Paginated admins list, keyed by the current table state. */
+export function useAdminsPaginateQuery(params: AdminsListParams) {
+	const getAdmins = useServerFn(getAdminsFn);
 
 	return useQuery({
-		queryKey: PLAN_KEYS.lists(params),
-		queryFn: () => getPlans({ data: params }),
+		queryKey: ADMIN_KEYS.lists(params),
+		queryFn: () => getAdmins({ data: params }),
 	});
 }
 
-/** A single plan by ID. */
-export function usePlanQuery(id?: string, enabled = true) {
-	const getPlan = useServerFn(getPlanFn);
+/** A single admin by ID. */
+export function useAdminQuery(id?: string, enabled = true) {
+	const getAdmin = useServerFn(getAdminFn);
 
 	return useQuery({
-		queryKey: PLAN_KEYS.detail(id ?? ""),
-		queryFn: () => getPlan({ data: id as string }),
+		queryKey: ADMIN_KEYS.detail(id ?? ""),
+		queryFn: () => getAdmin({ data: id as string }),
 		enabled: enabled && Boolean(id),
 	});
 }
 
-/** Plans available for picker options. */
-export function usePlanOptionsQuery() {
-	const getPlanOptions = useServerFn(getPlanOptionsFn);
-
-	return useQuery({
-		queryKey: PLAN_KEYS.options(),
-		queryFn: () => getPlanOptions(),
-		staleTime: 1000 * 60 * 5,
-	});
-}
-
-/** Creates a plan. */
-export function useCreatePlanMutation(options?: PlanMutationOptions) {
+/** Creates an admin. */
+export function useCreateAdminMutation(options?: AdminMutationOptions) {
 	const queryClient = useQueryClient();
-	const createPlan = useServerFn(createPlanFn);
+	const createAdmin = useServerFn(createAdminFn);
 
 	return useMutation({
-		mutationFn: (payload: PlanFormData) => createPlan({ data: payload }),
+		mutationFn: (payload: AdminFormData) => createAdmin({ data: payload }),
 		onSuccess: async () => {
-			await queryClient.invalidateQueries({ queryKey: PLAN_KEYS.all });
-			toast.success("Plan created successfully.");
+			await queryClient.invalidateQueries({ queryKey: ADMIN_KEYS.all });
+			toast.success("Admin created successfully.");
 			options?.onSuccess?.();
 		},
 		onError: (error) =>
-			toast.error(getErrorMessage(error, "Could not create plan.")),
+			toast.error(getErrorMessage(error, "Could not create admin.")),
 	});
 }
 
-/** Updates an existing plan. */
-export function useUpdatePlanMutation(options?: PlanMutationOptions) {
+/** Updates an existing admin. */
+export function useUpdateAdminMutation(options?: AdminMutationOptions) {
 	const queryClient = useQueryClient();
-	const updatePlan = useServerFn(updatePlanFn);
+	const updateAdmin = useServerFn(updateAdminFn);
 
 	return useMutation({
-		mutationFn: ({ id, payload }: { id: string; payload: PlanFormData }) =>
-			updatePlan({ data: { id, payload } }),
+		mutationFn: ({ id, payload }: { id: string; payload: AdminFormData }) =>
+			updateAdmin({ data: { id, payload } }),
 		onSuccess: async () => {
-			await queryClient.invalidateQueries({ queryKey: PLAN_KEYS.all });
-			toast.success("Plan updated successfully.");
+			await queryClient.invalidateQueries({ queryKey: ADMIN_KEYS.all });
+			toast.success("Admin updated successfully.");
 			options?.onSuccess?.();
 		},
 		onError: (error) =>
-			toast.error(getErrorMessage(error, "Could not update plan.")),
+			toast.error(getErrorMessage(error, "Could not update admin.")),
 	});
 }
 
-/** Updates multiple plans in one batch. */
-export function useBulkUpdatePlansMutation(options?: PlanMutationOptions) {
+/** Updates multiple admins in one batch. */
+export function useBulkUpdateAdminsMutation(options?: AdminMutationOptions) {
 	const queryClient = useQueryClient();
-	const updatePlans = useServerFn(updatePlansFn);
+	const updateAdmins = useServerFn(updateAdminsFn);
 
 	return useMutation({
 		mutationFn: ({
 			items,
 		}: {
-			items: Array<{ id: string; payload: PlanFormData }>;
+			items: Array<{ id: string; payload: AdminFormData }>;
 			successMessage?: string;
-		}) => updatePlans({ data: { items } }),
+		}) => updateAdmins({ data: { items } }),
 		onSuccess: async (_result, variables) => {
-			await queryClient.invalidateQueries({ queryKey: PLAN_KEYS.all });
+			await queryClient.invalidateQueries({ queryKey: ADMIN_KEYS.all });
 			toast.success(
-				variables.successMessage ?? "Selected plans updated successfully.",
+				variables.successMessage ?? "Selected admins updated successfully.",
 			);
 			options?.onSuccess?.();
 		},
 		onError: (error) =>
-			toast.error(getErrorMessage(error, "Could not update selected plans.")),
+			toast.error(
+				getErrorMessage(error, "Could not update selected admins."),
+			),
 	});
 }
 
-/** Deletes a single plan. */
-export function useDeletePlanMutation(options?: PlanMutationOptions) {
+/** Deletes a single admin. */
+export function useDeleteAdminMutation(options?: AdminMutationOptions) {
 	const queryClient = useQueryClient();
-	const deletePlan = useServerFn(deletePlanFn);
+	const deleteAdmin = useServerFn(deleteAdminFn);
 
 	return useMutation({
-		mutationFn: (id: string) => deletePlan({ data: id }),
+		mutationFn: (id: string) => deleteAdmin({ data: id }),
 		onSuccess: async () => {
-			await queryClient.invalidateQueries({ queryKey: PLAN_KEYS.all });
-			toast.success("Plan deleted successfully.");
+			await queryClient.invalidateQueries({ queryKey: ADMIN_KEYS.all });
+			toast.success("Admin deleted successfully.");
 			options?.onSuccess?.();
 		},
 		onError: (error) =>
-			toast.error(getErrorMessage(error, "Could not delete plan.")),
+			toast.error(getErrorMessage(error, "Could not delete admin.")),
 	});
 }
 
-/** Deletes the selected plans in one batch. */
-export function useDeletePlansMutation(options?: PlanMutationOptions) {
+/** Deletes the selected admins in one batch. */
+export function useDeleteAdminsMutation(options?: AdminMutationOptions) {
 	const queryClient = useQueryClient();
-	const deletePlans = useServerFn(deletePlansFn);
+	const deleteAdmins = useServerFn(deleteAdminsFn);
 
 	return useMutation({
-		mutationFn: (ids: string[]) => deletePlans({ data: ids }),
+		mutationFn: (ids: string[]) => deleteAdmins({ data: ids }),
 		onSuccess: async () => {
-			await queryClient.invalidateQueries({ queryKey: PLAN_KEYS.all });
-			toast.success("Selected plans deleted successfully.");
+			await queryClient.invalidateQueries({ queryKey: ADMIN_KEYS.all });
+			toast.success("Selected admins deleted successfully.");
 			options?.onSuccess?.();
 		},
 		onError: (error) =>
-			toast.error(getErrorMessage(error, "Could not delete plans.")),
-	});
-}
-
-/** Features already assigned to a plan. */
-export function usePlanFeaturesQuery(planId?: string, enabled = true) {
-	const getPlanFeatures = useServerFn(getPlanFeaturesFn);
-
-	return useQuery({
-		queryKey: PLAN_KEYS.planFeatures(planId ?? ""),
-		queryFn: () => getPlanFeatures({ data: planId as string }),
-		enabled: enabled && Boolean(planId),
-	});
-}
-
-/** Attaches selected features to a plan without removing existing ones. */
-export function useAttachPlanFeaturesMutation(options?: PlanMutationOptions) {
-	const queryClient = useQueryClient();
-	const attachFeatures = useServerFn(attachPlanFeaturesFn);
-
-	return useMutation({
-		mutationFn: ({ id, featureIds }: { id: string; featureIds: string[] }) =>
-			attachFeatures({ data: { id, feature_ids: featureIds } }),
-		onSuccess: async (_result, variables) => {
-			await Promise.all([
-				queryClient.invalidateQueries({ queryKey: PLAN_KEYS.all }),
-				queryClient.invalidateQueries({
-					queryKey: PLAN_KEYS.planFeatures(variables.id),
-				}),
-			]);
-			toast.success("Features attached to the plan.");
-			options?.onSuccess?.();
-		},
-		onError: (error) =>
-			toast.error(getErrorMessage(error, "Could not attach features.")),
-	});
-}
-
-/** Replaces a plan's features with the selected list. */
-export function useSyncPlanFeaturesMutation(options?: PlanMutationOptions) {
-	const queryClient = useQueryClient();
-	const syncFeatures = useServerFn(syncPlanFeaturesFn);
-
-	return useMutation({
-		mutationFn: ({ id, featureIds }: { id: string; featureIds: string[] }) =>
-			syncFeatures({ data: { id, feature_ids: featureIds } }),
-		onSuccess: async (_result, variables) => {
-			await Promise.all([
-				queryClient.invalidateQueries({ queryKey: PLAN_KEYS.all }),
-				queryClient.invalidateQueries({
-					queryKey: PLAN_KEYS.planFeatures(variables.id),
-				}),
-			]);
-			toast.success("Plan features synchronized.");
-			options?.onSuccess?.();
-		},
-		onError: (error) =>
-			toast.error(getErrorMessage(error, "Could not sync features.")),
+			toast.error(getErrorMessage(error, "Could not delete admins.")),
 	});
 }

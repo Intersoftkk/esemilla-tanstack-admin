@@ -1,40 +1,40 @@
-// #/src/features/owners/context/owners-context.tsx
+// #/features/owners/context/owners-context.tsx
 import React, { useState } from "react";
-import type { PlanRecord } from "#/features/plans/types/plans.type.ts";
+import type { OwnerRecord } from "#/features/owners/types/owners.type.ts";
 import useDialogState from "#/hooks/use-dialog-state";
 
-type PlansDialogType = "add" | "view" | "edit" | "delete" | "feature-manager";
+type OwnersDialogType = "add" | "view" | "edit" | "delete";
 
-interface PlansContextType {
-	open: PlansDialogType | null;
-	setOpen: (type: PlansDialogType | null) => void;
-	currentRow: PlanRecord | null;
-	setCurrentRow: React.Dispatch<React.SetStateAction<PlanRecord | null>>;
+interface OwnersContextType {
+	open: OwnersDialogType | null;
+	setOpen: (type: OwnersDialogType | null) => void;
+	currentRow: OwnerRecord | null;
+	setCurrentRow: React.Dispatch<React.SetStateAction<OwnerRecord | null>>;
 }
 
-const PlansContext = React.createContext<PlansContextType | null>(null);
+const OwnersContext = React.createContext<OwnersContextType | null>(null);
 
 interface Props {
 	children: React.ReactNode;
 }
 
-/** Provides the dialog state shared by the plans page components. */
-export default function PlansProvider({ children }: Props) {
-	const [open, setOpen] = useDialogState<PlansDialogType>(null);
-	const [currentRow, setCurrentRow] = useState<PlanRecord | null>(null);
+/** Provides the dialog state shared by the owners page components. */
+export default function OwnersProvider({ children }: Props) {
+	const [open, setOpen] = useDialogState<OwnersDialogType>(null);
+	const [currentRow, setCurrentRow] = useState<OwnerRecord | null>(null);
 
 	return (
-		<PlansContext.Provider value={{ open, setOpen, currentRow, setCurrentRow }}>
+		<OwnersContext.Provider value={{ open, setOpen, currentRow, setCurrentRow }}>
 			{children}
-		</PlansContext.Provider>
+		</OwnersContext.Provider>
 	);
 }
 
-/** Accesses the plans dialog context. */
-export const usePlans = () => {
-	const context = React.useContext(PlansContext);
+/** Accesses the owners dialog context. */
+export const useOwners = () => {
+	const context = React.useContext(OwnersContext);
 	if (!context) {
-		throw new Error("usePlans must be used within a PlansProvider");
+		throw new Error("useOwners must be used within a OwnersProvider");
 	}
 	return context;
 };

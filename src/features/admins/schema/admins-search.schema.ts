@@ -1,4 +1,4 @@
-// #/src/features/admins/schema/admins-search.schema.ts
+// #/features/admins/schema/admins-search.schema.ts
 import { z } from "zod";
 
 const stringArrayParam = z
@@ -10,7 +10,7 @@ const stringArrayParam = z
 		return arr.map((s) => s.trim()).filter(Boolean);
 	});
 
-export const planSearchSchema = z.object({
+export const adminSearchSchema = z.object({
 	search: z
 		.string()
 		.optional()
@@ -28,63 +28,41 @@ export const planSearchSchema = z.object({
 		.catch(10)
 		.transform((n) => n ?? 10),
 
-	is_active: stringArrayParam,
-	is_free: stringArrayParam,
-	billing_period: stringArrayParam,
-	billing_interval: stringArrayParam,
-	currency: stringArrayParam,
-	trial_days: stringArrayParam,
+	status: stringArrayParam,
+	roles: stringArrayParam,
 
 	sort: stringArrayParam,
 });
 
-export type PlanSearch = z.infer<typeof planSearchSchema>;
+export type AdminSearch = z.infer<typeof adminSearchSchema>;
 
-export type PlanFilters = {
+export type AdminFilters = {
 	search: string;
-	is_active: string[];
-	is_free: string[];
-	billing_period: string[];
-	billing_interval: string[];
-	currency: string[];
-	trial_days: string[];
+	status: string[];
+	roles: string[];
 };
 
-export const EMPTY_PLAN_FILTERS: PlanFilters = {
+export const EMPTY_ADMIN_FILTERS: AdminFilters = {
 	search: "",
-	is_active: [],
-	is_free: [],
-	billing_period: [],
-	billing_interval: [],
-	currency: [],
-	trial_days: [],
+	status: [],
+	roles: [],
 };
 
-/** Checks whether any plan list filter is currently active. */
-export function hasActivePlanFilters(filters: PlanFilters): boolean {
+/** Checks whether any admin list filter is currently active. */
+export function hasActiveAdminFilters(filters: AdminFilters): boolean {
 	return Boolean(
-		filters.search.trim() ||
-			filters.is_active.length ||
-			filters.is_free.length ||
-			filters.billing_period.length ||
-			filters.billing_interval.length ||
-			filters.currency.length ||
-			filters.trial_days.length,
+		filters.search.trim() || filters.status.length || filters.roles.length,
 	);
 }
 
-/** Payload accepted by the plans list server function. */
-export const plansListParamsSchema = z.object({
+/** Payload accepted by the admins list server function. */
+export const adminsListParamsSchema = z.object({
 	sorting: z.array(z.object({ id: z.string(), desc: z.boolean() })).optional(),
 	filters: z
 		.object({
 			search: z.string().optional(),
-			is_active: z.array(z.string()).optional(),
-			is_free: z.array(z.string()).optional(),
-			billing_period: z.array(z.string()).optional(),
-			billing_interval: z.array(z.string()).optional(),
-			currency: z.array(z.string()).optional(),
-			trial_days: z.array(z.string()).optional(),
+			status: z.array(z.string()).optional(),
+			roles: z.array(z.string()).optional(),
 		})
 		.optional(),
 	pagination: z
@@ -92,4 +70,4 @@ export const plansListParamsSchema = z.object({
 		.optional(),
 });
 
-export type PlansListParams = z.infer<typeof plansListParamsSchema>;
+export type AdminsListParams = z.infer<typeof adminsListParamsSchema>;

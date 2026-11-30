@@ -1,4 +1,4 @@
-// #/src/features/admins/components/admins-table.tsx
+// #/features/admins/components/admins-table.tsx
 
 import {
 	type Column,
@@ -8,7 +8,7 @@ import {
 	type Table as TableInstance,
 	useTable,
 } from "@tanstack/react-table";
-import { AlertCircle, CalendarRange, Plus } from "lucide-react";
+import { AlertCircle, Plus, UserCog } from "lucide-react";
 import { useState } from "react";
 
 import { DataTablePagination } from "#/components/datatable/data-table-pagination.tsx";
@@ -34,31 +34,31 @@ import {
 } from "#/components/ui/table.tsx";
 import { PLATFORM_PERMISSIONS } from "#/config/permissions.config.ts";
 import { PermissionGuard } from "#/features/auth/components/permission-guard.tsx";
-import { PlansBulkActions } from "#/features/plans/components/plans-bulk-actions.tsx";
-import { PlansStats } from "#/features/plans/components/plans-stats.tsx";
-import { columns } from "#/features/plans/components/plans-table-columns.tsx";
-import { PlansTableToolbar } from "#/features/plans/components/plans-table-toolbar.tsx";
-import { plansTableFeatures } from "#/features/plans/config/plans.config.ts";
-import { usePlans } from "#/features/plans/context/plans-context.tsx";
-import { usePlansPaginateQuery } from "#/features/plans/queries/plan.queries.ts";
+import { AdminsBulkActions } from "#/features/admins/components/admins-bulk-actions.tsx";
+import { AdminsStats } from "#/features/admins/components/admins-stats.tsx";
+import { columns } from "#/features/admins/components/admins-table-columns.tsx";
+import { AdminsTableToolbar } from "#/features/admins/components/admins-table-toolbar.tsx";
+import { adminsTableFeatures } from "#/features/admins/config/admins.config.ts";
+import { useAdmins } from "#/features/admins/context/admins-context.tsx";
+import { useAdminsPaginateQuery } from "#/features/admins/queries/admin.queries.ts";
 import {
-	EMPTY_PLAN_FILTERS,
-	hasActivePlanFilters,
-	type PlanFilters,
-	type PlanSearch,
-} from "#/features/plans/schema/plans-search.schema.ts";
-import type { PlanRecord } from "#/features/plans/types/plans.type.ts";
-import { downloadPlansCsv } from "#/features/plans/utils/plans.utils.ts";
+	EMPTY_ADMIN_FILTERS,
+	hasActiveAdminFilters,
+	type AdminFilters,
+	type AdminSearch,
+} from "#/features/admins/schema/admins-search.schema.ts";
+import type { AdminRecord } from "#/features/admins/types/admins.type.ts";
+import { downloadAdminsCsv } from "#/features/admins/utils/admins.utils.ts";
 import { useDebounce } from "#/hooks/use-debounce";
 import type { NavigateFn } from "#/hooks/use-table-url-state";
 import { parseAsSpatieSort } from "#/lib/nuqs-parsers";
 
 interface Props {
-	search: PlanSearch;
+	search: AdminSearch;
 	navigate: NavigateFn;
 }
 
-const EMPTY_DATA: PlanRecord[] = [];
+const EMPTY_DATA: AdminRecord[] = [];
 
 /** Converts Spatie-style sort strings into table sorting state. */
 function sortToState(sort: string[]): SortingState {
@@ -72,9 +72,9 @@ function stateToSort(state: SortingState): string[] {
 	return value ? [value] : [];
 }
 
-/** Server-driven plans table with URL-synced state and summary actions. */
-export function PlansTable({ search, navigate }: Props) {
-	const { setOpen, setCurrentRow } = usePlans();
+/** Server-driven admins table with URL-synced state and summary actions. */
+export function AdminsTable({ search, navigate }: Props) {
+	const { setOpen, setCurrentRow } = useAdmins();
 	const [rowSelection, setRowSelection] = useState({});
 	const [columnVisibility, setColumnVisibility] =
 		useState<ColumnVisibilityState>({});
@@ -88,15 +88,11 @@ export function PlansTable({ search, navigate }: Props) {
 		sortToState(search.sort ?? []),
 	);
 
-	const [filters, setFilters] = useState<PlanFilters>({
-		...EMPTY_PLAN_FILTERS,
+	const [filters, setFilters] = useState<AdminFilters>({
+		...EMPTY_ADMIN_FILTERS,
 		search: search.search ?? "",
-		is_active: search.is_active ?? [],
-		is_free: search.is_free ?? [],
-		billing_period: search.billing_period ?? [],
-		billing_interval: search.billing_interval ?? [],
-		currency: search.currency ?? [],
-		trial_days: search.trial_days ?? [],
+		status: search.status ?? [],
+		roles: search.roles ?? [],
 	});
 
 	const debouncedFilters = useDebounce(filters, 500);
@@ -108,20 +104,20 @@ export function PlansTable({ search, navigate }: Props) {
 		isError,
 		error,
 		refetch,
-	} = usePlansPaginateQuery({
+	} = useAdminsPaginateQuery({
 		sorting,
 		filters: debouncedFilters,
 		pagination,
 	});
 
-	const plans = tableData?.data ?? EMPTY_DATA;
+	const admins = tableData?.data ?? EMPTY_DATA;
 
-	const syncSearch = (patch: Partial<PlanSearch>) =>
+	const syncSearch = (patch: Partial<AdminSearch>) =>
 		navigate({
 			search: (prev) => ({ ...prev, ...patch }),
 		});
 
-	const onChangeFilters = (patch: Partial<PlanFilters>) => {
+	const onChangeFilters = (patch: Partial<AdminFilters>) => {
 		const next = { ...filters, ...patch };
 		setFilters(next);
 		setPagination((current) => ({ ...current, pageIndex: 0 }));
@@ -142,9 +138,9 @@ export function PlansTable({ search, navigate }: Props) {
 	};
 
 	const table = useTable({
-		features: plansTableFeatures,
+		features: adminsTableFeatures,
 		columns,
-		data: plans,
+		data: admins,
 		state: { sorting, columnVisibility, rowSelection, pagination },
 		onSortingChange: (updater) => {
 			const next = typeof updater === "function" ? updater(sorting) : updater;
@@ -167,30 +163,30 @@ export function PlansTable({ search, navigate }: Props) {
 		rowCount: tableData?.total ?? 0,
 	});
 
-	const activeFilters = hasActivePlanFilters(filters);
+	const activeFilters = hasActiveAdminFilters(filters);
 
 	return (
 		<div className="space-y-4">
-			<PlansStats
-				plans={plans}
+			<AdminsStats
+				admins={admins}
 				total={tableData?.total ?? 0}
 				isLoading={isLoading}
 			/>
 
-			<PlansTableToolbar
+			<AdminsTableToolbar
 				table={table}
 				filters={filters}
 				onChangeFilters={onChangeFilters}
 				isFetching={isFetching}
 				onRefresh={() => void refetch()}
-				onExport={() => downloadPlansCsv(plans)}
-				canExport={plans.length > 0}
+				onExport={() => downloadAdminsCsv(admins)}
+				canExport={admins.length > 0}
 			/>
 
 			{isError ? (
 				<Alert variant="destructive">
 					<AlertCircle className="h-4 w-4" />
-					<AlertTitle>Could not load plans</AlertTitle>
+					<AlertTitle>Could not load admins</AlertTitle>
 					<AlertDescription className="flex flex-wrap items-center gap-3">
 						<span>
 							{error instanceof Error
@@ -207,17 +203,17 @@ export function PlansTable({ search, navigate }: Props) {
 					columns={table.getAllColumns() as unknown as Array<Column<any, any>>}
 					rowCount={pagination.pageSize}
 				/>
-			) : plans.length === 0 ? (
+			) : admins.length === 0 ? (
 				<Empty className="rounded-2xl border border-dashed bg-linear-to-b from-muted/25 to-background py-14">
 					<EmptyHeader>
 						<EmptyMedia variant="icon">
-							<CalendarRange />
+							<UserCog />
 						</EmptyMedia>
-						<EmptyTitle>No plans found</EmptyTitle>
+						<EmptyTitle>No admins found</EmptyTitle>
 						<EmptyDescription>
 							{activeFilters
 								? "Try adjusting your search or filters."
-								: "Create a plan to start tracking performance cycles."}
+								: "Create an admin to grant console access."}
 						</EmptyDescription>
 					</EmptyHeader>
 					<EmptyContent>
@@ -225,17 +221,17 @@ export function PlansTable({ search, navigate }: Props) {
 							<Button
 								variant="outline"
 								size="sm"
-								onClick={() => onChangeFilters(EMPTY_PLAN_FILTERS)}
+								onClick={() => onChangeFilters(EMPTY_ADMIN_FILTERS)}
 							>
 								Clear filters
 							</Button>
 						) : (
 							<PermissionGuard
-								permissions={[PLATFORM_PERMISSIONS.PlatformPlanCreate]}
+								permissions={[PLATFORM_PERMISSIONS.PlatformAdminCreate]}
 							>
 								<Button size="sm" onClick={() => setOpen("add")}>
 									<Plus className="mr-1.5 h-3.5 w-3.5" />
-									Create plan
+									Create admin
 								</Button>
 							</PermissionGuard>
 						)}
@@ -304,13 +300,13 @@ export function PlansTable({ search, navigate }: Props) {
 
 			{isLoading ? (
 				<DataTablePaginationSkeleton />
-			) : !isError && plans.length > 0 ? (
+			) : !isError && admins.length > 0 ? (
 				<DataTablePagination
 					table={table as unknown as TableInstance<any, any>}
 				/>
 			) : null}
 
-			<PlansBulkActions table={table} />
+			<AdminsBulkActions table={table} />
 		</div>
 	);
 }

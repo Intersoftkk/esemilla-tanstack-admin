@@ -1,40 +1,40 @@
-// #/src/features/admins/context/admins-context.tsx
+// #/features/admins/context/admins-context.tsx
 import React, { useState } from "react";
-import type { PlanRecord } from "#/features/plans/types/plans.type.ts";
+import type { AdminRecord } from "#/features/admins/types/admins.type.ts";
 import useDialogState from "#/hooks/use-dialog-state";
 
-type PlansDialogType = "add" | "view" | "edit" | "delete" | "feature-manager";
+type AdminsDialogType = "add" | "view" | "edit" | "delete";
 
-interface PlansContextType {
-	open: PlansDialogType | null;
-	setOpen: (type: PlansDialogType | null) => void;
-	currentRow: PlanRecord | null;
-	setCurrentRow: React.Dispatch<React.SetStateAction<PlanRecord | null>>;
+interface AdminsContextType {
+	open: AdminsDialogType | null;
+	setOpen: (type: AdminsDialogType | null) => void;
+	currentRow: AdminRecord | null;
+	setCurrentRow: React.Dispatch<React.SetStateAction<AdminRecord | null>>;
 }
 
-const PlansContext = React.createContext<PlansContextType | null>(null);
+const AdminsContext = React.createContext<AdminsContextType | null>(null);
 
 interface Props {
 	children: React.ReactNode;
 }
 
-/** Provides the dialog state shared by the plans page components. */
-export default function PlansProvider({ children }: Props) {
-	const [open, setOpen] = useDialogState<PlansDialogType>(null);
-	const [currentRow, setCurrentRow] = useState<PlanRecord | null>(null);
+/** Provides the dialog state shared by the admins page components. */
+export default function AdminsProvider({ children }: Props) {
+	const [open, setOpen] = useDialogState<AdminsDialogType>(null);
+	const [currentRow, setCurrentRow] = useState<AdminRecord | null>(null);
 
 	return (
-		<PlansContext.Provider value={{ open, setOpen, currentRow, setCurrentRow }}>
+		<AdminsContext.Provider value={{ open, setOpen, currentRow, setCurrentRow }}>
 			{children}
-		</PlansContext.Provider>
+		</AdminsContext.Provider>
 	);
 }
 
-/** Accesses the plans dialog context. */
-export const usePlans = () => {
-	const context = React.useContext(PlansContext);
+/** Accesses the admins dialog context. */
+export const useAdmins = () => {
+	const context = React.useContext(AdminsContext);
 	if (!context) {
-		throw new Error("usePlans must be used within a PlansProvider");
+		throw new Error("useAdmins must be used within a AdminsProvider");
 	}
 	return context;
 };
