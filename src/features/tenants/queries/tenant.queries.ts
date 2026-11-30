@@ -5,7 +5,7 @@ import { TENANT_KEYS } from "#/features/tenants/queries/tenant.keys.ts";
 import {
 	fetchPaginatedTenants,
 	fetchTenant,
-	fetchTenantOptions,
+	fetchTenants,
 } from "#/features/tenants/service/tenants.service.ts";
 
 /** Paginated tenants, keyed by the current table state. */
@@ -29,7 +29,7 @@ export function useTenantQuery(id?: string, enabled = true) {
 export function useTenantOptionsQuery() {
 	return useQuery({
 		queryKey: TENANT_KEYS.options(),
-		queryFn: fetchTenantOptions,
+		queryFn: fetchTenants,
 		staleTime: 1000 * 60 * 5,
 	});
 }

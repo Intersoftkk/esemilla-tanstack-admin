@@ -57,10 +57,10 @@ function StatusBadge({ status }: { status: PlanStatus }) {
 	return (
 		<Badge
 			variant="outline"
-			className={cn("gap-1.5 border-transparent", config.className)}
+			className={cn("gap-1.5 border-transparent", config?.className)}
 		>
 			<span className="h-1.5 w-1.5 rounded-full bg-current" />
-			{config.label}
+			{config?.label}
 		</Badge>
 	);
 }

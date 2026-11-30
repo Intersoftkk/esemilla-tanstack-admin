@@ -1,7 +1,6 @@
 // #/features/tenants/server/tenants.server.ts
 
 import type {
-	TenantOption,
 	TenantRecord,
 } from "#/features/tenants/types/tenants.type.ts";
 import { api } from "#/server/api.server.ts";
@@ -34,21 +33,4 @@ export async function fetchTenant(
 		`/admin/tenants/${encodeURIComponent(id)}${qs}`,
 	);
 	return data.data;
-}
-
-/**
- * Fetch tenant options for assignment pickers.
- */
-export async function fetchTenantOptions(
-	perPage = 100,
-): Promise<TenantOption[]> {
-	try {
-		const { data } = await api.get<TenantOption[]>(
-			`/admin/tenants${buildQueryString({ perPage })}`,
-		);
-		return data;
-	} catch (error) {
-		console.error("Failed to load tenants:", error);
-		return [];
-	}
 }
