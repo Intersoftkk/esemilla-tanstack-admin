@@ -1,85 +1,96 @@
+// #/features/schools/server/school.server.ts
+
 import type {
 	OnboardSchoolPayload,
 	Plan,
 	School,
-	SchoolListFilters,
 	SchoolStatus,
 	SlugAvailability,
 	UpdateSchoolPayload,
 } from "#/features/schools/types/schools.type.ts";
 import { ApiError, api } from "#/server/api.server.ts";
+import type { PaginatedResponse } from "#/types";
+import type { QueryBuilderInput } from "#/utils/query-builder.ts";
+import { buildQueryString } from "#/utils/query-builder.ts";
 
 /**
- * Fetches schools from the backend with optional list filters.
+ * Fetch paginated schools using Spatie QueryBuilder query parameters.
+ */
+export async function fetchPaginatedSchools(
+	params?: QueryBuilderInput,
+): Promise<PaginatedResponse<School>> {
+	const qs = params ? buildQueryString(params) : "";
+	const { data } = await api.get<PaginatedResponse<School>>(
+		`/admin/tenants${qs}`,
+	);
+	return data;
+}
+
+/**
+ * Fetch all schools (searchable / unpaginated) using Spatie QueryBuilder query parameters.
  */
 export async function fetchSchools(
-	filters?: SchoolListFilters,
+	params?: QueryBuilderInput,
 ): Promise<School[]> {
-	const { data } = await api.get<School[]>("/admin/tenants", {
-		params: {
-			include: "plan",
-			per_page: 100,
-			...(filters?.search ? { "filter[search]": filters.search } : {}),
-			...(filters?.status ? { "filter[status]": filters.status } : {}),
-		},
-	});
-
+	const qs = params ? buildQueryString(params) : "";
+	const { data } = await api.get<School[]>(`/admin/tenants${qs}`);
 	return data;
 }
 
 /**
- * Fetches a school by ID, including its plan relation.
+ * Fetch a single school by ID with optional includes and sparse fields.
  */
-export async function fetchSchoolById(id: string): Promise<School> {
-	const { data } = await api.get<School>(
-		`/admin/tenants/${encodeURIComponent(id)}`,
-		{ params: { include: "plan" } },
+export async function fetchSchoolById(
+	id: string,
+	params?: Pick<QueryBuilderInput, "include" | "fields">,
+): Promise<School> {
+	const qs = params ? buildQueryString(params) : "";
+	const { data } = await api.get<{ data: School }>(
+		`/admin/tenants/${encodeURIComponent(id)}${qs}`,
 	);
-
-	return data;
+	return data.data;
 }
 
 /**
- * Creates a school using the supplied onboarding payload.
+ * Create a new school from the onboarding payload.
  */
 export async function createSchoolRequest(
 	payload: OnboardSchoolPayload,
-): Promise<School | null> {
-	const { data } = await api.post<School | null>("/admin/tenants", payload);
-
-	return data;
+): Promise<School> {
+	const { data } = await api.post<{ data: School }>("/admin/tenants", payload);
+	return data.data;
 }
 
 /**
- * Updates a school using its ID and submitted payload.
+ * Update an existing school.
  */
 export async function updateSchoolRequest(
 	id: string,
 	payload: UpdateSchoolPayload,
-): Promise<School | null> {
-	const { data } = await api.put<School | null>(
+): Promise<School> {
+	const { data } = await api.put<{ data: School }>(
 		`/admin/tenants/${encodeURIComponent(id)}`,
 		payload,
 	);
-	return data;
+	return data.data;
 }
 
 /**
- * Updates the status of a school.
+ * Update the status of a school.
  */
 export async function updateSchoolStatusRequest(
 	id: string,
 	status: SchoolStatus,
-): Promise<School | null> {
-	const { data } = await api.patch<School | null>(
+): Promise<School> {
+	const { data } = await api.patch<{ data: School }>(
 		`/admin/tenants/${encodeURIComponent(id)}/status`,
 		{ status },
 	);
-	return data;
+	return data.data;
 }
 
 /**
- * Deletes a school from the backend.
+ * Delete a school.
  */
 export async function deleteSchoolRequest(
 	id: string,
@@ -89,7 +100,7 @@ export async function deleteSchoolRequest(
 }
 
 /**
- * Checks the backend for school slug availability.
+ * Check whether a school slug is available.
  */
 export async function checkSlugAvailability(
 	slug: string,
@@ -97,9 +108,7 @@ export async function checkSlugAvailability(
 	try {
 		const { data } = await api.get<SlugAvailability>(
 			"/admin/tenants/slug-availability",
-			{
-				params: { slug },
-			},
+			{ params: { slug } },
 		);
 		return data;
 	} catch (error) {
@@ -114,7 +123,7 @@ export async function checkSlugAvailability(
 }
 
 /**
- * Fetches the plans available for school onboarding.
+ * Fetch the plans available for school onboarding.
  */
 export async function fetchSchoolPlans(): Promise<Plan[]> {
 	const { data } = await api.get<Plan[]>("/plans");
