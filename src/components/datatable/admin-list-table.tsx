@@ -38,10 +38,10 @@ interface AdminListTableProps<T> {
 		placeholder?: string;
 	};
 	meta?: {
-		page: number;
-		lastPage: number;
+		current_page: number;
+		last_page: number;
 		total: number;
-		perPage: number;
+		per_page: number;
 	};
 	onPageChange?: (page: number) => void;
 	onRowClick?: (row: T) => void;
@@ -167,7 +167,7 @@ export function AdminListTable<T>({
 			{meta && meta.total > 0 && (
 				<div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
 					<span className="tabular-nums">
-						Page {meta.page} of {Math.max(meta.lastPage, 1)} · {meta.total}{" "}
+						Page {meta.current_page} of {Math.max(meta.last_page, 1)} · {meta.total}{" "}
 						total
 					</span>
 					{onPageChange && (
@@ -175,8 +175,8 @@ export function AdminListTable<T>({
 							<Button
 								variant="outline"
 								size="sm"
-								onClick={() => onPageChange(meta.page - 1)}
-								disabled={meta.page <= 1}
+								onClick={() => onPageChange(meta.current_page - 1)}
+								disabled={meta.current_page <= 1}
 							>
 								<ChevronLeft className="size-3.5" aria-hidden="true" />
 								Previous
@@ -184,8 +184,8 @@ export function AdminListTable<T>({
 							<Button
 								variant="outline"
 								size="sm"
-								onClick={() => onPageChange(meta.page + 1)}
-								disabled={meta.page >= meta.lastPage}
+								onClick={() => onPageChange(meta.current_page + 1)}
+								disabled={meta.current_page >= meta.last_page}
 							>
 								Next
 								<ChevronRight className="size-3.5" aria-hidden="true" />

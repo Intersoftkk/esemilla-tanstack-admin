@@ -84,7 +84,7 @@ export function DomainsPage() {
 
 			<AdminListTable
 				columns={columns}
-				rows={data?.items ?? []}
+				rows={data?.data ?? []}
 				getRowId={(row) => row.id}
 				isLoading={isLoading}
 				errorMessage={error instanceof Error ? error.message : null}
@@ -97,7 +97,7 @@ export function DomainsPage() {
 					},
 					placeholder: "Search domains…",
 				}}
-				meta={data?.meta}
+				meta={data}
 				onPageChange={setPage}
 			/>
 		</div>

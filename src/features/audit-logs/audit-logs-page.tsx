@@ -158,7 +158,7 @@ export function AuditLogsPage() {
 
 			<AdminListTable
 				columns={columns}
-				rows={data?.items ?? []}
+				rows={data?.data ?? []}
 				getRowId={(row) => row.id}
 				isLoading={isLoading}
 				errorMessage={error instanceof Error ? error.message : null}
@@ -171,7 +171,7 @@ export function AuditLogsPage() {
 					},
 					placeholder: "Search the audit trail…",
 				}}
-				meta={data?.meta}
+				meta={data}
 				onPageChange={setPage}
 				onRowClick={setSelected}
 			/>
@@ -260,7 +260,7 @@ export function AuditLogsPage() {
 								{recordHistory.isLoading && (
 									<Skeleton className="h-10 w-full" />
 								)}
-								{recordHistory.data?.map((entry) => (
+								{recordHistory.data?.data.map((entry) => (
 									<div
 										key={entry.id}
 										className="flex items-center justify-between gap-2 rounded-lg border border-border/60 px-2.5 py-1.5 text-xs"
@@ -271,7 +271,7 @@ export function AuditLogsPage() {
 										</span>
 									</div>
 								))}
-								{recordHistory.data?.length === 0 && (
+								{recordHistory.data?.data.length === 0 && (
 									<p className="text-xs text-muted-foreground">
 										No other entries for this record.
 									</p>

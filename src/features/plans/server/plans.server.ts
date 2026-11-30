@@ -1,6 +1,5 @@
 // #/features/plans/server/plans.server.ts
 
-import { normalizeFeature } from "#/features/features/server/features.server.ts";
 import type { PlanFormData } from "#/features/plans/schema/plans-form.schema.ts";
 import type { PlansListParams } from "#/features/plans/schema/plans-search.schema.ts";
 import type { FeatureRecord } from "#/features/plans/types/features.type.ts";
@@ -8,70 +7,10 @@ import type {
 	CompanyOption,
 	PlanOption,
 	PlanRecord,
-	PlanStatus,
 } from "#/features/plans/types/plans.type.ts";
-import {
-	asRecord,
-	readList,
-	readText,
-	unwrapEntity,
-	unwrapList,
-} from "#/lib/payload.ts";
 import { buildQueryParams } from "#/lib/query-builder.ts";
 import { api } from "#/server/api.server.ts";
 import type { PaginatedResponse } from "#/types";
-
-const PLAN_STATUSES: PlanStatus[] = [
-	"draft",
-	"active",
-	"completed",
-	"archived",
-];
-
-/** Maps an API status value onto the plan status union. */
-function normalizeStatus(value: unknown): PlanStatus {
-	const status = readText(value)?.toLowerCase();
-	return PLAN_STATUSES.find((item) => item === status) ?? "draft";
-}
-
-/** Normalizes an API payload into a plan record. */
-export function normalizePlan(value: unknown): PlanRecord | null {
-	const record = asRecord(value);
-	const id = readText(record.id, record.uuid);
-	if (!id) return null;
-
-	const company = asRecord(record.company);
-
-	return {
-		id,
-		company_id:
-			readText(record.company_id, record.companyId) ??
-			readText(company.id) ??
-			"",
-		company: Object.keys(company).length
-			? {
-					id: readText(company.id) ?? "",
-					name: readText(company.name),
-				}
-			: null,
-		name: readText(record.name) ?? "Untitled plan",
-		description: readText(record.description),
-		start_date: readText(record.start_date, record.startDate),
-		end_date: readText(record.end_date, record.endDate),
-		status: normalizeStatus(record.status),
-		features: readList(record.features)
-			.map(normalizeFeature)
-			.filter((item): item is FeatureRecord => item !== null),
-	};
-}
-
-/** Normalizes an API payload into a company option. */
-function normalizeCompany(value: unknown): CompanyOption | null {
-	const record = asRecord(value);
-	const id = readText(record.id, record.uuid);
-	if (!id) return null;
-	return { id, name: readText(record.name) };
-}
 
 /** Fetches a paginated list of plans from the backend. */
 export async function fetchPlans(
@@ -82,55 +21,26 @@ export async function fetchPlans(
 		filters: params.filters,
 		pagination: params.pagination,
 	});
-
-	const { data } = await api.get<unknown>(
+	const { data } = await api.get<PaginatedResponse<PlanRecord>>(
 		`/admin/plans${queryString ? `?${queryString}` : ""}`,
 	);
-
-	const root = asRecord(data);
-	const envelope = asRecord(root.data);
-	const payload = Object.keys(envelope).length ? envelope : root;
-	const records = unwrapList(payload)
-		.map(normalizePlan)
-		.filter((item): item is PlanRecord => item !== null);
-
-	const total = Number(payload.total ?? records.length);
-	const perPage = Number(payload.per_page ?? params.pagination?.pageSize ?? 10);
-	const currentPage = Number(payload.current_page ?? 1);
-
-	return {
-		current_page: currentPage,
-		from: Number(payload.from ?? 0),
-		last_page: Number(
-			payload.last_page ?? Math.ceil(total / Math.max(perPage, 1)),
-		),
-		links: Array.isArray(payload.links) ? payload.links : [],
-		path: readText(payload.path) ?? "/admin/plans",
-		per_page: perPage,
-		to: Number(payload.to ?? 0),
-		total,
-		data: records,
-	};
+	return data;
 }
 
 /** Fetches a single plan by ID. */
 export async function fetchPlan(id: string): Promise<PlanRecord> {
-	const { data } = await api.get<unknown>(
+	const { data } = await api.get<{ data: PlanRecord }>(
 		`/admin/plans/${encodeURIComponent(id)}`,
 	);
-	const plan = normalizePlan(unwrapEntity(data) ?? data);
-	if (!plan) throw new Error("Plan record could not be parsed.");
-	return plan;
+	return data.data;
 }
 
 /** Creates a plan in the backend. */
 export async function createPlanRequest(
 	payload: PlanFormData,
 ): Promise<PlanRecord> {
-	const { data } = await api.post<unknown>("/admin/plans", payload);
-	const plan = normalizePlan(unwrapEntity(data) ?? data);
-	if (!plan) throw new Error("Created plan could not be parsed.");
-	return plan;
+	const { data } = await api.post<{ data: PlanRecord }>("/admin/plans", payload);
+	return data.data;
 }
 
 /** Updates an existing plan in the backend. */
@@ -138,13 +48,11 @@ export async function updatePlanRequest(
 	id: string,
 	payload: PlanFormData,
 ): Promise<PlanRecord> {
-	const { data } = await api.put<unknown>(
+	const { data } = await api.put<{ data: PlanRecord }>(
 		`/admin/plans/${encodeURIComponent(id)}`,
 		payload,
 	);
-	const plan = normalizePlan(unwrapEntity(data) ?? data);
-	if (!plan) throw new Error("Updated plan could not be parsed.");
-	return plan;
+	return data.data;
 }
 
 /** Deletes a plan from the backend. */
@@ -155,12 +63,10 @@ export async function deletePlanRequest(id: string): Promise<void> {
 /** Fetches companies available for plan assignment. */
 export async function fetchCompanies(): Promise<CompanyOption[]> {
 	try {
-		const { data } = await api.get<unknown>("/companies", {
+		const { data } = await api.get<CompanyOption[]>("/companies", {
 			params: { per_page: 100 },
 		});
-		return unwrapList(data)
-			.map(normalizeCompany)
-			.filter((item): item is CompanyOption => item !== null);
+		return data;
 	} catch (error) {
 		console.error("Failed to load companies for plans:", error);
 		return [];
@@ -169,13 +75,11 @@ export async function fetchCompanies(): Promise<CompanyOption[]> {
 
 /** Fetches the features currently assigned to a plan. */
 export async function fetchPlanFeatures(id: string): Promise<FeatureRecord[]> {
-	const { data } = await api.get<unknown>(
+	const { data } = await api.get<{ data: PlanRecord }>(
 		`/admin/plans/${encodeURIComponent(id)}`,
 		{ params: { include: "features" } },
 	);
-
-	const plan = normalizePlan(unwrapEntity(data) ?? data);
-	return plan?.features ?? [];
+	return data.data.features ?? [];
 }
 
 /** Attaches features to a plan without removing existing ones. */
@@ -183,12 +87,11 @@ export async function attachPlanFeatures(
 	id: string,
 	featureIds: string[],
 ): Promise<PlanRecord> {
-	const { data } = await api.post<unknown>(
+	const { data } = await api.post<{ data: PlanRecord }>(
 		`/admin/plans/${encodeURIComponent(id)}/attach-features`,
 		{ feature_ids: featureIds },
 	);
-
-	return normalizePlan(unwrapEntity(data) ?? data) ?? fetchPlan(id);
+	return data.data;
 }
 
 /** Replaces a plan's features with exactly the given list. */
@@ -196,31 +99,20 @@ export async function syncPlanFeatures(
 	id: string,
 	featureIds: string[],
 ): Promise<PlanRecord> {
-	const { data } = await api.post<unknown>(
+	const { data } = await api.post<{ data: PlanRecord }>(
 		`/admin/plans/${encodeURIComponent(id)}/sync-features`,
 		{ feature_ids: featureIds },
 	);
-
-	return normalizePlan(unwrapEntity(data) ?? data) ?? fetchPlan(id);
+	return data.data;
 }
 
-/** Normalizes a plan row into a picker option. */
-function normalizePlanOption(value: unknown): PlanOption | null {
-	const record = asRecord(value);
-	const id = readText(record.id, record.uuid);
-	if (!id) return null;
-	return { id, name: readText(record.name) };
-}
-
-/** `GET /admin/plans` reduced to the options used by assignment pickers. */
+/** `GET /admin/plans` reduced to the option fields used by assignment pickers. */
 export async function fetchPlanOptions(perPage = 100): Promise<PlanOption[]> {
 	try {
-		const { data } = await api.get<unknown>("/admin/plans", {
+		const { data } = await api.get<PlanOption[]>("/admin/plans", {
 			params: { per_page: perPage },
 		});
-		return unwrapList(data)
-			.map(normalizePlanOption)
-			.filter((item): item is PlanOption => item !== null);
+		return data;
 	} catch (error) {
 		console.error("Failed to load plans:", error);
 		return [];
