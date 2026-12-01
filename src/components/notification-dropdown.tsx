@@ -13,17 +13,17 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "#/components/ui/dropdown-menu.tsx";
-import { NOTIFICATION_KEYS } from "#/features/notification/queries/notification.keys.ts";
+import { NOTIFICATION_KEYS } from "#/features/notifications/queries/notification.keys.ts";
 import {
 	useMarkAllNotificationsReadMutation,
 	useMarkNotificationReadMutation,
 	useNotificationsQuery,
-} from "#/features/notification/queries/notification.queries.ts";
+} from "#/features/notifications/queries/user-notifications.queries.ts";
+import { usePrivateChannel } from "#/hooks/use-echo.ts";
 import type {
 	NotificationRecord,
 	NotificationsResponse,
-} from "#/features/notification/types/notification.type.ts";
-import { usePrivateChannel } from "#/hooks/use-echo.ts";
+} from "#/types/notification.d.ts";
 
 export function NotificationDropdown() {
 	const { user } = useRouteContext({ from: "__root__" });
@@ -61,7 +61,10 @@ export function NotificationDropdown() {
 					}
 					return {
 						...old,
-						unread_count: old.unread_count + 1,
+						unread_count:
+							(old.unread_count ??
+								old.data.filter((notification) => !notification.read_at)
+									.length) + 1,
 						total: (old.total ?? old.data.length) + 1,
 						data: [parsed, ...old.data],
 					};
