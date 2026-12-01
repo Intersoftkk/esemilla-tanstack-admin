@@ -7,12 +7,14 @@ import {
 	checkSlugAvailabilityFn,
 	createSchoolFn,
 	deleteSchoolFn,
+	getPaginatedSchoolsFn,
 	getSchoolByIdFn,
 	getSchoolPlansFn,
 	getSchoolsFn,
 	updateSchoolFn,
 	updateSchoolStatusFn,
 } from "#/features/schools/server/school.functions.ts";
+import type { SchoolsListParams } from "#/features/schools/schema/schools-search.schema.ts";
 import type {
 	OnboardSchoolPayload,
 	SchoolListFilters,
@@ -20,6 +22,14 @@ import type {
 	UpdateSchoolPayload,
 } from "#/features/schools/types/schools.type.ts";
 import { getApiErrorMessage } from "#/features/schools/utils/school.utils.ts";
+
+export function usePaginatedSchoolsQuery(params: SchoolsListParams) {
+	const getSchools = useServerFn(getPaginatedSchoolsFn);
+	return useQuery({
+		queryKey: [...SCHOOL_KEYS.all, "paginated", params],
+		queryFn: () => getSchools({ data: params }),
+	});
+}
 
 export function useSchoolsQuery(filters?: SchoolListFilters) {
 	const getSchools = useServerFn(getSchoolsFn);

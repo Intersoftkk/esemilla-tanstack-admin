@@ -1,5 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 
+import { schoolsListParamsSchema } from "#/features/schools/schema/schools-search.schema.ts";
+import { toQueryBuilderInput } from "#/utils/query-builder.ts";
 import {
 	onboardSchoolPayloadSchema,
 	schoolIdSchema,
@@ -14,6 +16,7 @@ import {
 	deleteSchoolRequest,
 	fetchSchoolById,
 	fetchSchoolPlans,
+	fetchPaginatedSchools,
 	fetchSchools,
 	updateSchoolRequest,
 	updateSchoolStatusRequest,
@@ -23,6 +26,15 @@ import type {
 	School,
 	SlugAvailability,
 } from "#/features/schools/types/schools.type.ts";
+
+/** Fetches a paginated school list for the admin table. */
+export const getPaginatedSchoolsFn = createServerFn({ method: "GET" })
+	.validator((data: unknown) => schoolsListParamsSchema.parse(data ?? {}))
+	.handler(async ({ data }) => {
+		const params = toQueryBuilderInput(data);
+		if (params.filters?.status === "all") delete params.filters.status;
+		return fetchPaginatedSchools({ ...params, include: ["plan"] });
+	});
 
 /**
  * Fetches the school list with optional search and status filters.

@@ -10,10 +10,11 @@ import {
 
 interface SchoolsStatsProps {
 	schools: School[];
+	total?: number;
 	isLoading: boolean;
 }
 
-export function SchoolsStats({ schools, isLoading }: SchoolsStatsProps) {
+export function SchoolsStats({ schools, total, isLoading }: SchoolsStatsProps) {
 	if (isLoading) {
 		return (
 			<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -33,7 +34,7 @@ export function SchoolsStats({ schools, isLoading }: SchoolsStatsProps) {
 	const items = [
 		{
 			label: "Total schools",
-			value: String(stats.total),
+			value: String(total ?? stats.total),
 			icon: Building2,
 			tone: "text-primary",
 			bg: "bg-primary/10",
