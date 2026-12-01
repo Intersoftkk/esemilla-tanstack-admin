@@ -57,7 +57,7 @@ export function SubscriptionsViewDialog({
 	const featuresQuery = useSubscriptionFeaturesQuery(currentRow?.id, open);
 	const features = featuresQuery.data?.length
 		? featuresQuery.data
-		: (currentRow?.features ?? []);
+		: (currentRow?.plan?.features ?? []);
 
 	if (!currentRow) return null;
 
@@ -82,13 +82,13 @@ export function SubscriptionsViewDialog({
 						<div className="relative flex items-start justify-between gap-3">
 							<div className="min-w-0">
 								<p className="text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
-									Subscription name
+									Subscription
 								</p>
 								<p className="mt-1 truncate text-lg font-semibold">
-									{currentRow.name}
+									{currentRow.plan?.name || "Subscription"}
 								</p>
 								<p className="mt-1 text-sm text-muted-foreground">
-									{currentRow.owner?.name || "No owner"}
+									{currentRow.subscribable?.name || "No tenant"}
 								</p>
 							</div>
 							{getStatusBadge(currentRow.status)}
@@ -98,18 +98,12 @@ export function SubscriptionsViewDialog({
 					<div className="grid grid-cols-2 gap-3">
 						<div className="rounded-lg border bg-muted/20 p-3">
 							<p className="mb-1 text-[11px] font-medium text-muted-foreground">
-								Owner
-							</p>
-							<p className="truncate font-medium">
-								{currentRow.owner?.name || "—"}
-							</p>
-						</div>
-						<div className="rounded-lg border bg-muted/20 p-3">
-							<p className="mb-1 text-[11px] font-medium text-muted-foreground">
 								Tenant
 							</p>
-							<p className="truncate font-medium tabular-nums">
-								{currentRow.tenant_id || "—"}
+							<p className="truncate font-medium">
+								{currentRow.subscribable?.name ||
+									currentRow.subscribableId ||
+									"—"}
 							</p>
 						</div>
 						<div className="rounded-lg border bg-muted/20 p-3">
@@ -126,7 +120,7 @@ export function SubscriptionsViewDialog({
 								Start date
 							</p>
 							<p className="font-medium tabular-nums">
-								{formatDate(currentRow.start_date)}
+								{formatDate(currentRow.startsAt)}
 							</p>
 						</div>
 						<div className="rounded-lg border bg-muted/20 p-3">
@@ -135,21 +129,10 @@ export function SubscriptionsViewDialog({
 								End date
 							</p>
 							<p className="font-medium tabular-nums">
-								{formatDate(currentRow.end_date)}
+								{formatDate(currentRow.endsAt)}
 							</p>
 						</div>
 					</div>
-
-					{currentRow.description && (
-						<div className="rounded-lg border p-3">
-							<p className="mb-1 text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
-								Description
-							</p>
-							<p className="text-sm leading-relaxed text-foreground">
-								{currentRow.description}
-							</p>
-						</div>
-					)}
 
 					<div className="rounded-lg border p-3">
 						<p className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">

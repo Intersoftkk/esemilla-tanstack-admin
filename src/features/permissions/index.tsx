@@ -1,29 +1,28 @@
-// #/features/permissions/role-permissions-page.tsx
+// #/features/permissions/index.tsx
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Check, Loader2, ShieldCheck } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-
-import { PageHeader } from "#/components/page-header.tsx";
 import { SelectField } from "#/components/fields/select-field.tsx";
+import { PageHeader } from "#/components/page-header.tsx";
 import { Button } from "#/components/ui/button.tsx";
 import { Checkbox } from "#/components/ui/checkbox.tsx";
 import { Field, FieldLabel } from "#/components/ui/field.tsx";
 import { PLATFORM_PERMISSIONS } from "#/config/permissions.config.ts";
 import { PermissionGuard } from "#/features/auth/components/permission-guard.tsx";
+import { getPermissionsFn } from "#/features/permissions/server/permission.functions.ts";
+import { getRolesFn } from "#/features/permissions/server/role.functions.ts";
 import {
 	getRolePermissionsFn,
 	syncRolePermissionsFn,
 } from "#/features/permissions/server/role-permission.functions.ts";
-import { getPermissionsFn } from "#/features/permissions/server/permission.functions.ts";
-import { getRolesFn } from "#/features/permissions/server/role.functions.ts";
 import {
 	getUserPermissionsFn,
 	syncUserPermissionsFn,
 } from "#/features/permissions/server/user-permission.functions.ts";
-import { getUsersFn } from "#/features/users/server/users.functions.ts";
 import type { PermissionRecord } from "#/features/permissions/types/permissions.type.ts";
+import { getUsersFn } from "#/features/users/server/users.functions.ts";
 
 type AssignmentTarget = "role" | "user";
 

@@ -16,30 +16,17 @@ function escapeCsv(value: string | number | null | undefined): string {
 export function subscriptionsToCsv(
 	subscriptions: SubscriptionRecord[],
 ): string {
-	const header = [
-		"ID",
-		"Name",
-		"Owner",
-		"Tenant",
-		"Plan",
-		"Description",
-		"Start Date",
-		"End Date",
-		"Status",
-	]
+	const header = ["ID", "Tenant", "Plan", "Start Date", "End Date", "Status"]
 		.map(escapeCsv)
 		.join(",");
 
 	const rows = subscriptions.map((subscription) =>
 		[
 			subscription.id,
-			subscription.name,
-			subscription.owner?.name ?? "",
-			subscription.tenant_id ?? "",
-			subscription.plan?.name ?? "",
-			subscription.description ?? "",
-			subscription.start_date ?? "",
-			subscription.end_date ?? "",
+			subscription.subscribable?.name ?? subscription.subscribableId ?? "",
+			subscription.plan?.name ?? subscription.planId ?? "",
+			subscription.startsAt ?? "",
+			subscription.endsAt ?? "",
 			subscription.status,
 		]
 			.map(escapeCsv)
@@ -72,6 +59,10 @@ export function countSubscriptionsByStatus(
 		archived: 0,
 	};
 
-	for (const subscription of subscriptions) counts[subscription.status] += 1;
+	for (const subscription of subscriptions) {
+		if (subscription.status in counts) {
+			counts[subscription.status as SubscriptionStatus] += 1;
+		}
+	}
 	return counts;
 }

@@ -18,13 +18,13 @@ import { Input } from "#/components/ui/input.tsx";
 import { Skeleton } from "#/components/ui/skeleton.tsx";
 import { PLATFORM_PERMISSIONS } from "#/config/permissions.config.ts";
 import { PermissionGuard } from "#/features/auth/components/permission-guard.tsx";
+import type { FeatureRecord } from "#/features/features/types/features.type.ts";
 import {
 	useCreateFeatureMutation,
 	useDeleteFeatureMutation,
 	useFeaturesQuery,
 	useUpdateFeatureMutation,
 } from "#/features/subscriptions/queries/subscription.queries.ts";
-import type { FeatureRecord } from "#/features/subscriptions/types/features.type.ts";
 
 interface Props {
 	open: boolean;

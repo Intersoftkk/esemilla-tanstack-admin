@@ -10,7 +10,6 @@ import {
 } from "react-hook-form";
 import { ComboboxField } from "#/components/fields/combobox-field.tsx";
 import { DateField } from "#/components/fields/date-field.tsx";
-import { InputField } from "#/components/fields/input-field.tsx";
 import { SelectField } from "#/components/fields/select-field.tsx";
 import { Button } from "#/components/ui/button.tsx";
 import {
@@ -22,12 +21,9 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "#/components/ui/dialog.tsx";
-import { Field, FieldError, FieldLabel } from "#/components/ui/field.tsx";
-import { Textarea } from "#/components/ui/textarea.tsx";
 import { subscriptionStatusOptions } from "#/features/subscriptions/data/subscription.constant";
 import {
 	useCreateSubscriptionMutation,
-	useOwnersQuery,
 	usePlansQuery,
 	useTenantsQuery,
 	useUpdateSubscriptionMutation,
@@ -35,6 +31,7 @@ import {
 import {
 	type SubscriptionFormData,
 	subscriptionSchema,
+	subscriptionStatusSchema,
 } from "#/features/subscriptions/schema/subscriptions-form.schema.ts";
 import type { SubscriptionRecord } from "#/features/subscriptions/types/subscriptions.type.ts";
 import type { Option } from "#/types";
@@ -61,22 +58,15 @@ export function SubscriptionsActionDialog({
 	const form = useForm<SubscriptionFormData>({
 		resolver: standardSchemaResolver(subscriptionSchema),
 		defaultValues: {
-			owner_id: currentRow?.owner_id ? String(currentRow.owner_id) : "",
-			tenant_id: currentRow?.tenant_id ? String(currentRow.tenant_id) : "",
-			plan_id: currentRow?.plan_id ? String(currentRow.plan_id) : "",
-			name: currentRow?.name ?? "",
-			description: currentRow?.description ?? "",
-			start_date: toDateInput(currentRow?.start_date),
-			end_date: toDateInput(currentRow?.end_date),
-			status: currentRow?.status ?? "draft",
+			subscribableId: currentRow?.subscribableId
+				? String(currentRow.subscribableId)
+				: "",
+			planId: currentRow?.planId ? String(currentRow.planId) : "",
+			startsAt: toDateInput(currentRow?.startsAt),
+			endsAt: toDateInput(currentRow?.endsAt),
+			status: subscriptionStatusSchema.catch("draft").parse(currentRow?.status),
 		},
 	});
-
-	const {
-		data: owners = [],
-		isLoading: ownersLoading,
-		isError: ownersError,
-	} = useOwnersQuery();
 
 	const {
 		data: tenants = [],
@@ -89,11 +79,6 @@ export function SubscriptionsActionDialog({
 		isLoading: plansLoading,
 		isError: plansError,
 	} = usePlansQuery();
-
-	const ownerOptions: Option[] = owners.map((owner) => ({
-		value: String(owner.id),
-		label: owner.name ?? `Owner ${owner.id}`,
-	}));
 
 	const tenantOptions: Option[] = tenants.map((tenant) => ({
 		value: String(tenant.id),
@@ -162,24 +147,7 @@ export function SubscriptionsActionDialog({
 					<div className="sm:col-span-2">
 						<ComboboxField
 							control={form.control as unknown as Control<any>}
-							name="owner_id"
-							label="Owner"
-							options={ownerOptions}
-							placeholder={
-								ownersLoading
-									? "Loading..."
-									: ownersError
-										? "Could not load owners"
-										: "Select owner..."
-							}
-							required
-						/>
-					</div>
-
-					<div className="sm:col-span-2">
-						<ComboboxField
-							control={form.control as unknown as Control<any>}
-							name="tenant_id"
+							name="subscribableId"
 							label="Tenant"
 							options={tenantOptions}
 							placeholder={
@@ -189,13 +157,14 @@ export function SubscriptionsActionDialog({
 										? "Could not load tenants"
 										: "Select tenant..."
 							}
+							required
 						/>
 					</div>
 
 					<div className="sm:col-span-2">
 						<ComboboxField
 							control={form.control as unknown as Control<any>}
-							name="plan_id"
+							name="planId"
 							label="Plan"
 							options={planOptions}
 							placeholder={
@@ -205,51 +174,20 @@ export function SubscriptionsActionDialog({
 										? "Could not load plans"
 										: "Select plan..."
 							}
-						/>
-					</div>
-
-					<div className="sm:col-span-2">
-						<InputField
-							control={form.control}
-							name="name"
-							label="Subscription Name"
-							placeholder="e.g. Mid-Year Review 2026"
 							required
-						/>
-					</div>
-
-					<div className="sm:col-span-2">
-						<Controller
-							control={form.control}
-							name="description"
-							render={({ field, fieldState }) => (
-								<Field data-invalid={fieldState.invalid ? "true" : undefined}>
-									<FieldLabel>Description</FieldLabel>
-									<Textarea
-										{...field}
-										rows={3}
-										value={field.value ?? ""}
-										placeholder="Enter subscription description"
-										aria-invalid={fieldState.invalid}
-									/>
-									{fieldState.error && (
-										<FieldError>{fieldState.error.message}</FieldError>
-									)}
-								</Field>
-							)}
 						/>
 					</div>
 
 					<DateField
 						control={form.control as unknown as Control<any>}
-						name="start_date"
+						name="startsAt"
 						label="Start Date"
 						required
 					/>
 
 					<DateField
 						control={form.control as unknown as Control<any>}
-						name="end_date"
+						name="endsAt"
 						label="End Date"
 						required
 					/>

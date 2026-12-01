@@ -1,7 +1,7 @@
 // #/features/subscriptions/server/subscriptions.server.ts
 
+import type { FeatureRecord } from "#/features/features/types/features.type.ts";
 import type { SubscriptionFormData } from "#/features/subscriptions/schema/subscriptions-form.schema.ts";
-import type { FeatureRecord } from "#/features/subscriptions/types/features.type.ts";
 import type { SubscriptionRecord } from "#/features/subscriptions/types/subscriptions.type.ts";
 import { api } from "#/server/api.server.ts";
 import type { PaginatedResponse } from "#/types";
@@ -79,9 +79,9 @@ export async function fetchSubscriptionFeatures(
 	id: string,
 ): Promise<FeatureRecord[]> {
 	const qs = buildQueryString({ include: ["features"] });
-	const { data } = await api.get<{ data: SubscriptionRecord }>(
-		`/admin/subscriptions/${encodeURIComponent(id)}${qs}`,
-	);
+	const { data } = await api.get<{
+		data: SubscriptionRecord & { features?: FeatureRecord[] };
+	}>(`/admin/subscriptions/${encodeURIComponent(id)}${qs}`);
 	return data.data.features ?? [];
 }
 
