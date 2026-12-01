@@ -25,6 +25,7 @@ import { Route as AuthedInvoicesRouteImport } from './routes/_authed/invoices'
 import { Route as AuthedOwnersRouteImport } from './routes/_authed/owners'
 import { Route as AuthedSchoolsRouteImport } from './routes/_authed/schools'
 import { Route as AuthedSettingsRouteImport } from './routes/_authed/settings'
+import { Route as AuthedTenantsRouteImport } from './routes/_authed/tenants'
 import { Route as AuthedNotificationsIndexRouteImport } from './routes/_authed/notifications.index'
 import { Route as AuthedPaymentsIndexRouteImport } from './routes/_authed/payments.index'
 import { Route as AuthedPermissionsIndexRouteImport } from './routes/_authed/permissions.index'
@@ -36,6 +37,8 @@ import { Route as AuthedSchoolsNewRouteImport } from './routes/_authed/schools_.
 import { Route as AuthedSecurityIndexRouteImport } from './routes/_authed/security.index'
 import { Route as AuthedSubscriptionsIndexRouteImport } from './routes/_authed/subscriptions.index'
 import { Route as AuthedSupportIndexRouteImport } from './routes/_authed/support.index'
+import { Route as AuthedTenantsTenantIdRouteImport } from './routes/_authed/tenants_.$tenantId'
+import { Route as AuthedTenantsNewRouteImport } from './routes/_authed/tenants_.new'
 import { Route as AuthedUsersIndexRouteImport } from './routes/_authed/users.index'
 
 const IndexRoute = IndexRouteImport.update({
@@ -116,6 +119,11 @@ const AuthedSettingsRoute = AuthedSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AuthedRoute,
 } as any)
+const AuthedTenantsRoute = AuthedTenantsRouteImport.update({
+  id: '/tenants',
+  path: '/tenants',
+  getParentRoute: () => AuthedRoute,
+} as any)
 const AuthedNotificationsIndexRoute =
   AuthedNotificationsIndexRouteImport.update({
     id: '/notifications/',
@@ -174,6 +182,16 @@ const AuthedSupportIndexRoute = AuthedSupportIndexRouteImport.update({
   path: '/support/',
   getParentRoute: () => AuthedRoute,
 } as any)
+const AuthedTenantsTenantIdRoute = AuthedTenantsTenantIdRouteImport.update({
+  id: '/tenants_/$tenantId',
+  path: '/tenants/$tenantId',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedTenantsNewRoute = AuthedTenantsNewRouteImport.update({
+  id: '/tenants_/new',
+  path: '/tenants/new',
+  getParentRoute: () => AuthedRoute,
+} as any)
 const AuthedUsersIndexRoute = AuthedUsersIndexRouteImport.update({
   id: '/users/',
   path: '/users/',
@@ -195,9 +213,12 @@ export interface FileRoutesByFullPath {
   '/owners': typeof AuthedOwnersRoute
   '/schools': typeof AuthedSchoolsRoute
   '/settings': typeof AuthedSettingsRoute
+  '/tenants': typeof AuthedTenantsRoute
   '/profile/change-password': typeof AuthedProfileChangePasswordRoute
   '/schools/$schoolId': typeof AuthedSchoolsSchoolIdRoute
   '/schools/new': typeof AuthedSchoolsNewRoute
+  '/tenants/$tenantId': typeof AuthedTenantsTenantIdRoute
+  '/tenants/new': typeof AuthedTenantsNewRoute
   '/notifications/': typeof AuthedNotificationsIndexRoute
   '/payments/': typeof AuthedPaymentsIndexRoute
   '/permissions/': typeof AuthedPermissionsIndexRoute
@@ -223,9 +244,12 @@ export interface FileRoutesByTo {
   '/owners': typeof AuthedOwnersRoute
   '/schools': typeof AuthedSchoolsRoute
   '/settings': typeof AuthedSettingsRoute
+  '/tenants': typeof AuthedTenantsRoute
   '/profile/change-password': typeof AuthedProfileChangePasswordRoute
   '/schools/$schoolId': typeof AuthedSchoolsSchoolIdRoute
   '/schools/new': typeof AuthedSchoolsNewRoute
+  '/tenants/$tenantId': typeof AuthedTenantsTenantIdRoute
+  '/tenants/new': typeof AuthedTenantsNewRoute
   '/notifications': typeof AuthedNotificationsIndexRoute
   '/payments': typeof AuthedPaymentsIndexRoute
   '/permissions': typeof AuthedPermissionsIndexRoute
@@ -254,9 +278,12 @@ export interface FileRoutesById {
   '/_authed/owners': typeof AuthedOwnersRoute
   '/_authed/schools': typeof AuthedSchoolsRoute
   '/_authed/settings': typeof AuthedSettingsRoute
+  '/_authed/tenants': typeof AuthedTenantsRoute
   '/_authed/profile/change-password': typeof AuthedProfileChangePasswordRoute
   '/_authed/schools_/$schoolId': typeof AuthedSchoolsSchoolIdRoute
   '/_authed/schools_/new': typeof AuthedSchoolsNewRoute
+  '/_authed/tenants_/$tenantId': typeof AuthedTenantsTenantIdRoute
+  '/_authed/tenants_/new': typeof AuthedTenantsNewRoute
   '/_authed/notifications/': typeof AuthedNotificationsIndexRoute
   '/_authed/payments/': typeof AuthedPaymentsIndexRoute
   '/_authed/permissions/': typeof AuthedPermissionsIndexRoute
@@ -284,9 +311,12 @@ export interface FileRouteTypes {
     | '/owners'
     | '/schools'
     | '/settings'
+    | '/tenants'
     | '/profile/change-password'
     | '/schools/$schoolId'
     | '/schools/new'
+    | '/tenants/$tenantId'
+    | '/tenants/new'
     | '/notifications/'
     | '/payments/'
     | '/permissions/'
@@ -312,9 +342,12 @@ export interface FileRouteTypes {
     | '/owners'
     | '/schools'
     | '/settings'
+    | '/tenants'
     | '/profile/change-password'
     | '/schools/$schoolId'
     | '/schools/new'
+    | '/tenants/$tenantId'
+    | '/tenants/new'
     | '/notifications'
     | '/payments'
     | '/permissions'
@@ -342,9 +375,12 @@ export interface FileRouteTypes {
     | '/_authed/owners'
     | '/_authed/schools'
     | '/_authed/settings'
+    | '/_authed/tenants'
     | '/_authed/profile/change-password'
     | '/_authed/schools_/$schoolId'
     | '/_authed/schools_/new'
+    | '/_authed/tenants_/$tenantId'
+    | '/_authed/tenants_/new'
     | '/_authed/notifications/'
     | '/_authed/payments/'
     | '/_authed/permissions/'
@@ -476,6 +512,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedSettingsRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/tenants': {
+      id: '/_authed/tenants'
+      path: '/tenants'
+      fullPath: '/tenants'
+      preLoaderRoute: typeof AuthedTenantsRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/_authed/notifications/': {
       id: '/_authed/notifications/'
       path: '/notifications'
@@ -553,6 +596,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedSupportIndexRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/tenants_/$tenantId': {
+      id: '/_authed/tenants_/$tenantId'
+      path: '/tenants/$tenantId'
+      fullPath: '/tenants/$tenantId'
+      preLoaderRoute: typeof AuthedTenantsTenantIdRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/tenants_/new': {
+      id: '/_authed/tenants_/new'
+      path: '/tenants/new'
+      fullPath: '/tenants/new'
+      preLoaderRoute: typeof AuthedTenantsNewRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/_authed/users/': {
       id: '/_authed/users/'
       path: '/users'
@@ -589,9 +646,12 @@ interface AuthedRouteChildren {
   AuthedOwnersRoute: typeof AuthedOwnersRoute
   AuthedSchoolsRoute: typeof AuthedSchoolsRoute
   AuthedSettingsRoute: typeof AuthedSettingsRoute
+  AuthedTenantsRoute: typeof AuthedTenantsRoute
   AuthedProfileChangePasswordRoute: typeof AuthedProfileChangePasswordRoute
   AuthedSchoolsSchoolIdRoute: typeof AuthedSchoolsSchoolIdRoute
   AuthedSchoolsNewRoute: typeof AuthedSchoolsNewRoute
+  AuthedTenantsTenantIdRoute: typeof AuthedTenantsTenantIdRoute
+  AuthedTenantsNewRoute: typeof AuthedTenantsNewRoute
   AuthedNotificationsIndexRoute: typeof AuthedNotificationsIndexRoute
   AuthedPaymentsIndexRoute: typeof AuthedPaymentsIndexRoute
   AuthedPermissionsIndexRoute: typeof AuthedPermissionsIndexRoute
@@ -613,9 +673,12 @@ const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedOwnersRoute: AuthedOwnersRoute,
   AuthedSchoolsRoute: AuthedSchoolsRoute,
   AuthedSettingsRoute: AuthedSettingsRoute,
+  AuthedTenantsRoute: AuthedTenantsRoute,
   AuthedProfileChangePasswordRoute: AuthedProfileChangePasswordRoute,
   AuthedSchoolsSchoolIdRoute: AuthedSchoolsSchoolIdRoute,
   AuthedSchoolsNewRoute: AuthedSchoolsNewRoute,
+  AuthedTenantsTenantIdRoute: AuthedTenantsTenantIdRoute,
+  AuthedTenantsNewRoute: AuthedTenantsNewRoute,
   AuthedNotificationsIndexRoute: AuthedNotificationsIndexRoute,
   AuthedPaymentsIndexRoute: AuthedPaymentsIndexRoute,
   AuthedPermissionsIndexRoute: AuthedPermissionsIndexRoute,

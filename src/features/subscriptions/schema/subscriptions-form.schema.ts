@@ -1,22 +1,26 @@
 // #/features/subscriptions/schema/subscriptions-form.schema.ts
 import { z } from "zod";
 
+export const subscriptionStatusSchema = z.enum([
+	"draft",
+	"active",
+	"completed",
+	"archived",
+]);
+
 export const subscriptionSchema = z
 	.object({
-		owner_id: z.string().min(1, "Owner is required"),
-		tenant_id: z.string().optional(),
-		plan_id: z.string().optional(),
-		name: z.string().min(1, "Subscription name is required"),
-		description: z.string().optional(),
-		start_date: z.string().min(1, "Start date is required"),
-		end_date: z.string().min(1, "End date is required"),
-		status: z.enum(["draft", "active", "completed", "archived"]),
+		subscribableId: z.string().min(1, "Tenant is required"),
+		planId: z.string().min(1, "Plan is required"),
+		startsAt: z.string().min(1, "Start date is required"),
+		endsAt: z.string().min(1, "End date is required"),
+		status: subscriptionStatusSchema,
 	})
 	.superRefine((data, ctx) => {
-		if (data.end_date < data.start_date) {
+		if (data.endsAt < data.startsAt) {
 			ctx.addIssue({
 				code: "custom",
-				path: ["end_date"],
+				path: ["endsAt"],
 				message: "End date must be on or after the start date",
 			});
 		}

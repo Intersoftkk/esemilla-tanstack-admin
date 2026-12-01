@@ -1,7 +1,7 @@
 // #/routes/_authed/subscriptions.index.tsx
 import { createFileRoute } from "@tanstack/react-router";
+import SubscriptionsPage from "#/features/subscriptions/index.tsx";
 import { subscriptionSearchSchema } from "#/features/subscriptions/schema/subscriptions-search.schema.ts";
-import SubscriptionsPage from "#/features/subscriptions/subscriptions-page.tsx";
 import type { NavigateFn } from "#/hooks/use-table-url-state";
 import { pageHead } from "#/lib/head";
 

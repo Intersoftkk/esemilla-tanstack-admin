@@ -54,8 +54,11 @@ const statusConfig: Record<
 };
 
 /** Renders a compact, colour-coded status badge. */
-function StatusBadge({ status }: { status: SubscriptionStatus }) {
-	const config = statusConfig[status];
+function StatusBadge({ status }: { status: string }) {
+	const config = statusConfig[status as SubscriptionStatus] ?? {
+		label: status || "Unknown",
+		className: "bg-muted text-muted-foreground",
+	};
 
 	return (
 		<Badge
@@ -104,26 +107,24 @@ export const columns = columnHelper.columns([
 		},
 	}),
 
-	columnHelper.accessor("name", {
+	columnHelper.accessor("subscribableId", {
 		header: ({ column }) => (
-			<DataTableColumnHeader
-				column={asAnyColumn(column)}
-				title="Subscription Name"
-			/>
+			<DataTableColumnHeader column={asAnyColumn(column)} title="Tenant" />
 		),
-		cell: ({ row }) => (
-			<div className="flex min-w-[240px] items-center gap-3">
-				<div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-xs font-semibold text-primary ring-1 ring-inset ring-primary/10">
-					{row.original.name.charAt(0).toUpperCase()}
+		cell: ({ row }) => {
+			const name =
+				row.original.subscribable?.name ?? row.original.subscribableId;
+			return (
+				<div className="flex min-w-[240px] items-center gap-3">
+					<div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-xs font-semibold text-primary ring-1 ring-inset ring-primary/10">
+						{name.charAt(0).toUpperCase()}
+					</div>
+					<div className="max-w-xs truncate font-medium" title={name}>
+						{name}
+					</div>
 				</div>
-				<div
-					className="max-w-xs truncate font-medium"
-					title={row.original.name}
-				>
-					{row.original.name}
-				</div>
-			</div>
-		),
+			);
+		},
 		meta: {
 			className: cn(
 				"sticky left-6",
@@ -132,21 +133,7 @@ export const columns = columnHelper.columns([
 		},
 	}),
 
-	columnHelper.accessor("owner", {
-		header: ({ column }) => (
-			<DataTableColumnHeader column={asAnyColumn(column)} title="Owner" />
-		),
-		cell: ({ row }) => (
-			<div
-				className="max-w-40 truncate text-muted-foreground"
-				title={row.original.owner?.name ?? ""}
-			>
-				{row.original.owner?.name || "—"}
-			</div>
-		),
-	}),
-
-	columnHelper.accessor("plan", {
+	columnHelper.accessor("planId", {
 		header: ({ column }) => (
 			<DataTableColumnHeader column={asAnyColumn(column)} title="Plan" />
 		),
@@ -160,52 +147,24 @@ export const columns = columnHelper.columns([
 		),
 	}),
 
-	columnHelper.accessor("tenant_id", {
-		header: ({ column }) => (
-			<DataTableColumnHeader column={asAnyColumn(column)} title="Tenant" />
-		),
-		cell: ({ row }) => (
-			<div
-				className="max-w-40 truncate text-muted-foreground tabular-nums"
-				title={row.original.tenant_id ?? ""}
-			>
-				{row.original.tenant_id || "—"}
-			</div>
-		),
-	}),
-
-	columnHelper.accessor("description", {
-		header: ({ column }) => (
-			<DataTableColumnHeader column={asAnyColumn(column)} title="Description" />
-		),
-		cell: ({ row }) => (
-			<div
-				className="max-w-xs truncate text-muted-foreground"
-				title={row.original.description ?? ""}
-			>
-				{row.original.description || "—"}
-			</div>
-		),
-	}),
-
-	columnHelper.accessor("start_date", {
+	columnHelper.accessor("startsAt", {
 		header: ({ column }) => (
 			<DataTableColumnHeader column={asAnyColumn(column)} title="Start Date" />
 		),
 		cell: ({ row }) => (
 			<div className="text-muted-foreground tabular-nums">
-				{formatDate(row.original.start_date)}
+				{formatDate(row.original.startsAt)}
 			</div>
 		),
 	}),
 
-	columnHelper.accessor("end_date", {
+	columnHelper.accessor("endsAt", {
 		header: ({ column }) => (
 			<DataTableColumnHeader column={asAnyColumn(column)} title="End Date" />
 		),
 		cell: ({ row }) => (
 			<div className="text-muted-foreground tabular-nums">
-				{formatDate(row.original.end_date)}
+				{formatDate(row.original.endsAt)}
 			</div>
 		),
 	}),

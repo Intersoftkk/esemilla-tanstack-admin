@@ -1,4 +1,4 @@
-// #/features/subscriptions/subscriptions-page.tsx
+// #/features/subscriptions/index.tsx
 import { CalendarRange, Sparkles } from "lucide-react";
 
 import { PageHeader } from "#/components/page-header.tsx";

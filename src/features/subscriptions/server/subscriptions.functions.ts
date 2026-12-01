@@ -9,6 +9,7 @@ import {
 } from "#/features/features/server/features.server.ts";
 import type { FeatureRecord } from "#/features/features/types/features.type.ts";
 import { getOwnerOptionsFn } from "#/features/owners/server/owners.functions.ts";
+import type { OwnerOption } from "#/features/owners/types/owners.type.ts";
 import { getPlanOptionsFn } from "#/features/plans/server/plans.functions.ts";
 import type { PlanOption } from "#/features/plans/types/plans.type.ts";
 import {
@@ -27,7 +28,6 @@ import {
 	syncSubscriptionFeatures,
 	updateSubscriptionRequest,
 } from "#/features/subscriptions/server/subscriptions.server.ts";
-import type { OwnerOption } from "#/features/subscriptions/types/subscriptions.type.ts";
 import { getTenantOptionsFn } from "#/features/tenants/server/tenants.functions.ts";
 import type { TenantOption } from "#/features/tenants/types/tenants.type.ts";
 import { toQueryBuilderInput } from "#/utils/query-builder.ts";
