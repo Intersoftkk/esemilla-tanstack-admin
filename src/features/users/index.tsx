@@ -17,7 +17,7 @@ interface UsersPageProps {
 }
 
 /** Users page entry point. */
-export default function UsersPage({ search, navigate }: UsersPageProps) {
+export default function Index({ search, navigate }: UsersPageProps) {
 	return (
 		<UsersProvider>
 			<UsersPageContent search={search} navigate={navigate} />

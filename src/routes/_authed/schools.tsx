@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { schoolsSearchSchema } from "#/features/schools/schema/schools-search.schema.ts";
-import { SchoolsPage } from "#/features/schools/schools-page.tsx";
+import { Index } from "#/features/schools";
 import { pageHead } from "#/lib/head";
 
 export const Route = createFileRoute("/_authed/schools")({
@@ -13,7 +13,7 @@ function SchoolsRoute() {
 	const search = Route.useSearch();
 	const navigate = Route.useNavigate();
 	return (
-		<SchoolsPage
+		<Index
 			searchState={search}
 			onSearchChange={(patch) =>
 				void navigate({

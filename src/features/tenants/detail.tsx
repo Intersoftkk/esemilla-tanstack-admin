@@ -18,7 +18,7 @@ import { TenantDetailSettings } from "#/features/tenants/components/tenant-detai
 import { TenantStatusBadge } from "#/features/tenants/components/tenant-status-badge.tsx";
 import { useTenantQuery } from "#/features/tenants/queries/tenant.queries.ts";
 
-export function TenantDetailPage({ tenantId }: { tenantId: string }) {
+export function Detail({ tenantId }: { tenantId: string }) {
 	const navigate = useNavigate();
 	const tenantQuery = useTenantQuery(tenantId);
 	const tenant = tenantQuery.data;

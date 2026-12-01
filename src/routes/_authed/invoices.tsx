@@ -1,7 +1,7 @@
 // #/routes/_authed/invoices.tsx
 import { createFileRoute } from "@tanstack/react-router";
 
-import InvoicesPage from "#/features/invoices/invoices-page.tsx";
+import Index from "#/features/invoices";
 import { invoiceSearchSchema } from "#/features/invoices/schema/invoices-search.schema.ts";
 import type { NavigateFn } from "#/hooks/use-table-url-state";
 import { pageHead } from "#/lib/head";
@@ -17,5 +17,5 @@ function InvoicesRoute() {
 	const search = Route.useSearch();
 	const navigate = Route.useNavigate() as unknown as NavigateFn;
 
-	return <InvoicesPage search={search} navigate={navigate} />;
+	return <Index search={search} navigate={navigate} />;
 }

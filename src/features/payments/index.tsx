@@ -17,7 +17,7 @@ interface PaymentsPageProps {
 }
 
 /** Payments page entry point. */
-export default function PaymentsPage({ search, navigate }: PaymentsPageProps) {
+export default function Index({ search, navigate }: PaymentsPageProps) {
 	return (
 		<PaymentsProvider>
 			<PaymentsPageContent search={search} navigate={navigate} />

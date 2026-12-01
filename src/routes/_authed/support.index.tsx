@@ -1,7 +1,7 @@
 // #/routes/_authed/support.index.tsx
 import { createFileRoute } from "@tanstack/react-router";
 import { supportSearchSchema } from "#/features/support/schema/support-search.schema.ts";
-import SupportPage from "#/features/support/support-page.tsx";
+import Index from "#/features/support";
 import type { NavigateFn } from "#/hooks/use-table-url-state";
 import { pageHead } from "#/lib/head";
 
@@ -16,5 +16,5 @@ function SupportRoute() {
 	const search = Route.useSearch();
 	const navigate = Route.useNavigate() as unknown as NavigateFn;
 
-	return <SupportPage search={search} navigate={navigate} />;
+	return <Index search={search} navigate={navigate} />;
 }

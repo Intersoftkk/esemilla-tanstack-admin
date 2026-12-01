@@ -18,7 +18,7 @@ import { SchoolDetailSettings } from "#/features/schools/components/school-detai
 import { SchoolStatusBadge } from "#/features/schools/components/school-status-badge.tsx";
 import { useSchoolQuery } from "#/features/schools/queries/school.queries.ts";
 
-export function SchoolDetailPage({ schoolId }: { schoolId: string }) {
+export function Detail({ schoolId }: { schoolId: string }) {
 	const navigate = useNavigate();
 	const schoolQuery = useSchoolQuery(schoolId);
 	const school = schoolQuery.data;

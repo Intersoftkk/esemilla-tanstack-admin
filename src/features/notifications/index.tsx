@@ -15,7 +15,7 @@ interface NotificationsPageProps {
 }
 
 /** Notifications page entry point. */
-export default function NotificationsPage({
+export default function Index({
 	search,
 	navigate,
 }: NotificationsPageProps) {

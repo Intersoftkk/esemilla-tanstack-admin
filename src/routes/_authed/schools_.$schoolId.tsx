@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { SchoolDetailPage } from "#/features/schools/school-detail-page";
+import { Detail } from "#/features/schools/detail.tsx";
 import { pageHead } from "#/lib/head";
 
 export const Route = createFileRoute("/_authed/schools_/$schoolId")({
@@ -9,5 +9,5 @@ export const Route = createFileRoute("/_authed/schools_/$schoolId")({
 
 function SchoolDetailRoute() {
 	const { schoolId } = Route.useParams();
-	return <SchoolDetailPage schoolId={schoolId} />;
+	return <Detail schoolId={schoolId} />;
 }

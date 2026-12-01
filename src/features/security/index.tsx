@@ -258,7 +258,7 @@ function ComplianceCard() {
 }
 
 /** Platform security posture: auth policies, SSO, audit trail and compliance. */
-export function SecurityPage() {
+export function Index() {
 	return (
 		<div className="space-y-6">
 			<PageHeader

@@ -1,7 +1,7 @@
 // #/routes/_authed/users.index.tsx
 import { createFileRoute } from "@tanstack/react-router";
 import { userSearchSchema } from "#/features/users/schema/users-search.schema.ts";
-import UsersPage from "#/features/users/users-page.tsx";
+import Index from "#/features/users";
 import type { NavigateFn } from "#/hooks/use-table-url-state";
 import { pageHead } from "#/lib/head";
 
@@ -16,5 +16,5 @@ function UsersRoute() {
 	const search = Route.useSearch();
 	const navigate = Route.useNavigate() as unknown as NavigateFn;
 
-	return <UsersPage search={search} navigate={navigate} />;
+	return <Index search={search} navigate={navigate} />;
 }

@@ -14,7 +14,7 @@ import type { DomainRecord } from "#/features/domains/types/domains.type.ts";
 import { formatDate } from "#/lib/format.ts";
 
 /** Custom domains attached to tenants, from `/admin/domains`. */
-export function DomainsPage() {
+export function Index() {
 	const [page, setPage] = useState(1);
 	const [searchInput, setSearchInput] = useState("");
 	const search = useDeferredValue(searchInput);

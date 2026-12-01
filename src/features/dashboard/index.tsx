@@ -13,7 +13,7 @@ import { RecentTenants } from "#/features/dashboard/components/recent-tenants.ts
 import { RevenueChart } from "#/features/dashboard/components/revenue-chart.tsx";
 
 /** Platform admin overview: revenue, tenants and support at a glance. */
-export function DashboardPage() {
+export function Index() {
 	const { user } = usePermission();
 	const firstName = user?.name?.trim().split(/\s+/)[0];
 

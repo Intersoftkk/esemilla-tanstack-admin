@@ -20,7 +20,7 @@ interface InvoicesPageProps {
 }
 
 /** Invoices page entry point. */
-export default function InvoicesPage({ search, navigate }: InvoicesPageProps) {
+export default function Index({ search, navigate }: InvoicesPageProps) {
 	return (
 		<InvoicesProvider>
 			<InvoicesPageContent search={search} navigate={navigate} />

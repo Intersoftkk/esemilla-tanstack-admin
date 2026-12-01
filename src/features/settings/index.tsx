@@ -32,7 +32,7 @@ import type {
 const SKELETON_CARD_KEYS = ["one", "two", "three", "four"] as const;
 
 /** Platform settings, grouped by section, persisted through the admin API. */
-export function SettingsPage() {
+export function Index() {
 	const { hasPermission } = usePermission();
 	const canEdit = hasPermission(PLATFORM_PERMISSIONS.PlatformSettingEdit);
 	const queryClient = useQueryClient();

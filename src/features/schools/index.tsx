@@ -10,7 +10,7 @@ import { useDeleteSchoolMutation } from "#/features/schools/queries/school.queri
 import type { SchoolsSearch } from "#/features/schools/schema/schools-search.schema.ts";
 import type { School } from "#/features/schools/types/schools.type.ts";
 
-export function SchoolsPage({
+export function Index({
 	searchState,
 	onSearchChange,
 }: {

@@ -14,7 +14,7 @@ import {
 import { TenantForm } from "#/features/tenants/components/tenant-form.tsx";
 import { useCreateTenantMutation } from "#/features/tenants/queries/tenant.queries.ts";
 
-export function TenantCreatePage() {
+export function Create() {
 	const navigate = useNavigate();
 	const create = useCreateTenantMutation();
 

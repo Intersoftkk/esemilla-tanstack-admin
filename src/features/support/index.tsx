@@ -15,7 +15,7 @@ interface SupportPageProps {
 }
 
 /** Support page entry point. */
-export default function SupportPage({ search, navigate }: SupportPageProps) {
+export default function Index({ search, navigate }: SupportPageProps) {
 	return (
 		<SupportProvider>
 			<SupportPageContent search={search} navigate={navigate} />

@@ -40,7 +40,7 @@ function eventVariant(event: string) {
 }
 
 /** Audit trail of every platform action, served by `/admin/audit-logs`. */
-export function AuditLogsPage() {
+export function Index() {
 	const [page, setPage] = useState(1);
 	const [searchInput, setSearchInput] = useState("");
 	const search = useDeferredValue(searchInput);

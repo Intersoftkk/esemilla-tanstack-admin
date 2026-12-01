@@ -27,7 +27,7 @@ function usagePercent(row: FeatureUsageRecord): number {
 }
 
 /** Consumption of each plan feature per tenant, from `/admin/feature-usage`. */
-export function FeatureUsagePage() {
+export function Index() {
 	const { hasPermission } = usePermission();
 	const canEdit = hasPermission(PLATFORM_PERMISSIONS.PlatformFeatureUsageEdit);
 	const queryClient = useQueryClient();

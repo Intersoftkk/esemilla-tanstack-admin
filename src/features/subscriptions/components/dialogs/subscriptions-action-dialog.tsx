@@ -80,7 +80,7 @@ export function SubscriptionsActionDialog({
 		isError: plansError,
 	} = usePlansQuery();
 
-	const tenantOptions: Option[] = tenants.map((tenant) => ({
+	const tenantOptions: Option[] = tenants?.map((tenant) => ({
 		value: String(tenant.id),
 		label: tenant.name ?? `Tenant ${tenant.id}`,
 	}));

@@ -1,7 +1,7 @@
 // #/routes/_authed/notifications.index.tsx
 import { createFileRoute } from "@tanstack/react-router";
 
-import NotificationsPage from "#/features/notifications/notifications-page.tsx";
+import Index from "#/features/notifications";
 import { notificationSearchSchema } from "#/features/notifications/schema/notifications-search.schema.ts";
 import type { NavigateFn } from "#/hooks/use-table-url-state";
 import { pageHead } from "#/lib/head";
@@ -17,5 +17,5 @@ function NotificationsRoute() {
 	const search = Route.useSearch();
 	const navigate = Route.useNavigate() as unknown as NavigateFn;
 
-	return <NotificationsPage search={search} navigate={navigate} />;
+	return <Index search={search} navigate={navigate} />;
 }

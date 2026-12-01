@@ -5,7 +5,7 @@ import { PageHeader } from "#/components/page-header.tsx";
 import { Button } from "#/components/ui/button.tsx";
 import { OnboardingWizard } from "#/features/schools/components/onboarding-wizard.tsx";
 
-export function SchoolOnboardingPage() {
+export function Onboarding() {
 	const navigate = useNavigate();
 
 	return (
